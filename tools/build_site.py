@@ -1,5 +1,5 @@
 """Genera index.html (pagina del corso) dai dati dei capitoli. Esegui dalla radice del repo: python3 tools/build_site.py"""
-import os, html
+import os, html, re
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHAPTERS=[
  dict(id="db",num="Milestone",title="I decibel",
@@ -297,13 +297,23 @@ for k,c in enumerate(CHAPTERS):
 <section class="chapter"><div class="wrap"><div class="path p{n}">{steps}</div>{cards}{pg}</div></section>
 {FOOT}</body></html>''')
 # --- pagine dei moduli
+def slide_text(m):
+    f=os.path.join(ROOT,"tools","slides",m["dir"].replace("/","__")+".html")
+    if not os.path.exists(f): return ""
+    return f'''<section class="sltext" id="testo"><h2>Le slide in testo</h2>
+<p class="vnote">Il contenuto delle slide, estratto dal PDF: per leggerlo senza aprire la presentazione, cercarci dentro o tradurlo. Gli schemi e i grafici sono solo nelle slide.</p>
+<div class="slgrid">{open(f).read()}</div></section>
+'''
+def mdesc(c,m):
+    d=f'{m["title"]}: {m["meta"]}. '+"; ".join(re.sub("<[^>]+>","",x) for x in m["learn"])
+    return d if len(d)<=158 else d[:155].rsplit(" ",1)[0]+"…"
 for k,(c,i,m) in enumerate(ALL):
     x=sec_of(c); up="../../"; ch=f'{up}{cdir(c)}/index.html'
     pv=ALL[k-1] if k>0 else None; nx=ALL[k+1] if k+1<len(ALL) else None
     lk=lambda t:(f'{up}{t[2]["dir"]}/index.html',t[2]["title"])
     pg=pager(lk(pv) if pv else None,lk(nx) if nx else None)
     others="".join(f'<a class="{"on" if j+1==i else ""}" href="{up}{mm["dir"]}/index.html"><small>Modulo {j+1}</small>{mm["short"]}</a>' for j,mm in enumerate(c["mods"]))
-    W(os.path.join(ROOT,m["dir"],"index.html"),head(f'{m["title"]} · Ham Radio Pills',f'{c["num"]} · {c["title"]}: {m["meta"]}',up)+topbar(up,[("Home",f"{up}index.html"),("Corso",f"{up}corso/index.html"),(c["title"],ch),(m["short"],None)])+f'''
+    W(os.path.join(ROOT,m["dir"],"index.html"),head(f'{m["title"]} · Ham Radio Pills',mdesc(c,m),up)+topbar(up,[("Home",f"{up}index.html"),("Corso",f"{up}corso/index.html"),(c["title"],ch),(m["short"],None)])+f'''
 <header class="chero"><div class="wrap"><span class="kicker">{c["num"]} · {c["title"]} · Modulo {i} di {len(c["mods"])}</span><h1>{m["title"]}</h1>
 <p class="lead">{m["slides"]} slide · {m["meta"]}</p>
 <div class="btns"><a class="btn primary" href="{m["pdf"]}" download>⬇ Scarica PDF</a><a class="btn ghost" href="{m["pdf"]}" target="_blank" rel="noopener">Apri a schermo intero</a></div></div></header>
@@ -315,7 +325,7 @@ for k,(c,i,m) in enumerate(ALL):
 <h2>Cosa imparerai</h2><ul class="learn">{"".join(f"<li>{t}</li>" for t in m["learn"])}</ul>
 <div class="tags">{"".join(f"<span>{t}</span>" for t in m["tags"])}</div></div>
 <aside class="siblings"><h4>Nel capitolo</h4>{others}<a class="back" href="{ch}">← Torna al capitolo</a></aside></div>
-
+{slide_text(m)}
 {pg}</div></section>
 {FOOT}</body></html>''')
 # --- homepage

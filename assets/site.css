@@ -266,3 +266,14 @@ html[data-theme=dark] .door{background:#131d2e;border-color:var(--line)}html[dat
 .nl-read b.bad{color:#d62f2f}.nl-read b.ok{color:#2a9d5c}
 html[data-theme=dark] .nl-read b.bad{color:#ff5c5c}html[data-theme=dark] .nl-read b.ok{color:#4fc27a}
 @media (max-width:860px){.nl[data-w=eloop] .nl-row,.nl[data-w=etherm] .nl-row{grid-template-columns:1fr}}
+/* testo delle slide nelle pagine dei moduli */
+.sltext{margin-top:46px}
+.slgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:16px;margin-top:16px}
+.sl{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 20px;font-size:15px;line-height:1.55}
+.sl h3{font-size:17px;margin:0 0 8px}.sl h3 span{display:inline-block;font-size:12px;font-weight:700;color:var(--mute,#64748b);margin-right:6px;letter-spacing:.03em;text-transform:uppercase}
+.sl h4{font-size:15px;margin:12px 0 4px}.sl p{margin:6px 0}.sl p.sl-eq{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;background:rgba(21,147,209,.08);padding:4px 8px;border-radius:6px;display:inline-block}
+.sl-tab{border-collapse:collapse;margin:8px 0;font-size:14px;width:100%}.sl-tab td{border-bottom:1px solid var(--line,#e3e8ef);padding:4px 8px;vertical-align:top}
+.sl-tab tr:first-child td{font-weight:600}
+@media (max-width:520px){.slgrid{grid-template-columns:1fr}}
+html[data-theme=dark] .sl{background:#131d2e}html[data-theme=dark] .sl h3,html[data-theme=dark] .sl h4{color:#eaf2fb}
+.sl h3{color:var(--navy)}.sl h4{color:var(--navy2)}
