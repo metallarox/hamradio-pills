@@ -1,0 +1,106 @@
+<section class="prj"><div class="wrap">
+<div class="prj-intro"><div>
+<img class="sc-logo" src="img/logo.png" alt="Scatolator">
+<h2>Scatole a incastro per il taglio laser, in pochi minuti</h2>
+<p>Chi ha un laser prima o poi deve fare una scatola: per un alimentatore, un accordatore, un piccolo strumento di laboratorio. Le scatole con <b>incastri a dita</b> (finger joint) si montano senza viti e reggono bene, ma disegnarle a mano è lungo, e basta sbagliare un dente perché i pannelli non chiudano.</p>
+<p><b>Scatolator</b> lo fa al posto tuo. Imposti le misure, lo spessore del materiale e la larghezza dei denti; il programma calcola gli incastri su tutti e sei i lati, ti lascia aggiungere fori, finestre e scritte trascinandoli con il mouse, e salva i pannelli in <b>DXF o SVG</b>, pronti per LightBurn o qualunque altro programma per il laser. C'è anche una <b>macro per FreeCAD</b>.</p>
+<p>Gira su <b>Windows e Linux</b>, è scritto in Python ed è gratuito. L'interfaccia e il manuale sono in inglese.</p>
+<div class="btns"><a class="btn primary" href="download/Scatolator-v1.4.1-linux-x86_64" download>⬇ Linux, eseguibile pronto</a><a class="btn ghost" href="download/Scatolator-1.4.1-source.zip" download>⬇ Codice sorgente (Windows e Linux)</a><a class="btn ghost" href="download/Scatolator_Manual.pdf" target="_blank" rel="noopener">Manuale (PDF, 14 pagine)</a><a class="btn ghost" href="https://github.com/metallarox/scatolator" target="_blank" rel="noopener">GitHub</a></div>
+<p class="vnote">Versione <b>1.4.1</b> del 21 dicembre 2026. L'eseguibile per Linux è di circa 19 MB e contiene tutto. Per Windows, per ora, si parte dal codice sorgente con <code>install.bat</code> (vedi <a href="#installare">Installare</a>).</p>
+</div>
+<a class="prj-hero" href="img/editor.png" target="_blank" rel="noopener"><img src="img/editor.png" alt="L'editor dei pannelli di Scatolator"></a></div>
+
+<h2>Cosa fa</h2>
+<div class="grid3 prj-cards">
+<div class="card"><h4>La scatola</h4><p>Con o senza coperchio e fondo, misure esterne o interne, compensazione del <b>kerf</b> del laser. I denti sono distribuiti in modo uniforme su ogni lato, e i pannelli chiudono sempre: lo verificano i test automatici, in 3D.</p></div>
+<div class="card"><h4>L'editor</h4><p>Fori tondi, finestre rettangolari e scritte che <b>trascini con il mouse</b>, con aggancio alla griglia, frecce per i piccoli spostamenti, annulla e ripeti, zoom con la rotella.</p></div>
+<div class="card"><h4>Le scritte</h4><p>Le scritte finiscono su un livello di <b>incisione</b> separato, convertite in tracciati pieni con fontTools: il laser le incide invece di tagliarle, e non serve avere il font sul computer del laser.</p></div>
+<div class="card"><h4>Il pannello maggiorato</h4><p>Un frontale (o un altro pannello) <b>più grande della scatola</b>: al posto dei denti vengono tagliate solo le asole in cui entrano i denti degli altri pannelli. Comodo per un pannello frontale che sporge.</p></div>
+<div class="card"><h4>L'esportazione</h4><p>DXF o SVG con tre livelli: <b>CUT</b> (rosso: contorni, fori, asole), <b>ENGRAVE</b> (blu: scritte) e <b>LABELS</b> (verde: nomi dei pannelli, facoltativi). Tutti i pezzi in un file disposti sul foglio, oppure un file per pannello.</p></div>
+<div class="card"><h4>Anteprime e temi</h4><p>Disposizione sul foglio e scatola montata in 3D, da ruotare con il mouse. Tema chiaro o scuro con ogni colore personalizzabile, schermata di avvio con il logo.</p></div>
+</div>
+
+<h3>Le schermate</h3>
+<div class="gallery">
+<a href="img/3d.png" target="_blank" rel="noopener"><img src="img/3d.png" alt="" loading="lazy"><span>La scatola montata in 3D, con fori, finestre e incastri.</span></a>
+<a href="img/layout.png" target="_blank" rel="noopener"><img src="img/layout.png" alt="" loading="lazy"><span>La disposizione sul foglio, esattamente come verrà esportata.</span></a>
+<a href="img/text.png" target="_blank" rel="noopener"><img src="img/text.png" alt="" loading="lazy"><span>Una scritta selezionata: riquadro rosso e coordinate del punto di riferimento.</span></a>
+<a href="img/oversized.png" target="_blank" rel="noopener"><img src="img/oversized.png" alt="" loading="lazy"><span>Il frontale maggiorato: 10 mm in più per lato, solo asole al posto dei denti.</span></a>
+<a href="img/3d_oversized.png" target="_blank" rel="noopener"><img src="img/3d_oversized.png" alt="" loading="lazy"><span>Lo stesso frontale maggiorato sulla scatola montata.</span></a>
+<a href="img/dark.png" target="_blank" rel="noopener"><img src="img/dark.png" alt="" loading="lazy"><span>Il tema scuro.</span></a>
+<a href="img/export_svg.png" target="_blank" rel="noopener"><img src="img/export_svg.png" alt="" loading="lazy"><span>Un SVG esportato: tagli in rosso, incisioni in blu, nomi dei pannelli in verde.</span></a>
+<a href="img/tab_box.png" target="_blank" rel="noopener"><img src="img/tab_box.png" alt="" loading="lazy"><span>La scheda Box: misure, spessore, dente, kerf, coperchio e fondo.</span></a>
+<a href="img/colours.png" target="_blank" rel="noopener"><img src="img/colours.png" alt="" loading="lazy"><span>La finestra dei colori del tema.</span></a>
+</div>
+
+<h2>Una scatola, passo per passo</h2>
+<div class="sc-steps">
+<div class="sc-step"><b>1</b><div><h4>Misura il materiale</h4><p>Con il calibro: il compensato «da 3 mm» è spesso tra 2,8 e 3,2 mm, e lo spessore entra in ogni dente.</p></div></div>
+<div class="sc-step"><b>2</b><div><h4>Imposta la scatola</h4><p>Nella scheda <b>Box</b>: larghezza, profondità, altezza, spessore, larghezza voluta del dente e kerf. In basso compaiono le misure interne e i denti reali di ogni lato.</p></div></div>
+<div class="sc-step"><b>3</b><div><h4>Aggiungi fori e scritte</h4><p>Nella scheda <b>Elements</b> scegli il pannello, poi foro, finestra o scritta. Le coordinate partono dall'angolo in basso a sinistra del pannello visto da fuori.</p></div></div>
+<div class="sc-step"><b>4</b><div><h4>Controlla</h4><p>Guarda la disposizione sul foglio e la scatola in 3D. Gli avvisi in rosso segnalano denti troppo stretti o elementi fuori dal pannello.</p></div></div>
+<div class="sc-step"><b>5</b><div><h4>Esporta e taglia</h4><p>Dalla scheda <b>Export</b>, DXF o SVG. In LightBurn ogni colore è un livello: ENGRAVE in modalità Fill, LABELS spento se non vuoi incidere i nomi.</p></div></div>
+<div class="sc-step"><b>6</b><div><h4>Salva il progetto</h4><p>Il file <code>.scatolator.json</code> conserva tutto, fori e scritte compresi, e si apre anche dalla macro di FreeCAD.</p></div></div>
+</div>
+</div></section>
+
+<section class="vezzo" id="incastri"><div class="wrap">
+<span class="kicker">Approfondimento</span>
+<h2>Come si fanno gli incastri</h2>
+<p class="lead2">Il problema sembra banale: dividere un lato in denti. Ma perché una scatola chiuda davvero, due pannelli che si incontrano devono avere denti e vuoti perfettamente complementari, e i lati devono iniziare e finire nello stesso modo. Scatolator segue una regola semplice, che vale per ogni spigolo.</p>
+<div class="mgrid2"><div>
+<h3>1 · Il tratto interno</h3>
+<p>Alle due estremità di un lato c'è lo spigolo della scatola, spesso quanto il materiale. I denti stanno nel resto:</p>
+<div class="nl-eq">tratto interno = L − 2·t</div>
+<h3>2 · Un numero dispari di denti</h3>
+<p>Il tratto interno viene diviso in <b>n parti uguali</b>, con n il più vicino possibile alla larghezza voluta del dente f:</p>
+<div class="nl-eq">n ≈ (L − 2·t) / f,  con n dispari<br>dente reale = (L − 2·t) / n</div>
+<p>Se l'arrotondamento dà un numero pari, si prova quello sotto e quello sopra e si tiene quello che dà il dente più vicino a f. Le parti si alternano tra i due pannelli: con n dispari, <b>la prima e l'ultima sono dello stesso pannello</b>, quindi il lato è simmetrico e i due spigoli sono uguali.</p>
+</div><div>
+<h3>3 · Chi ha i denti alle estremità</h3>
+<p>Su ogni spigolo uno dei due pannelli ha i denti alle estremità e l'altro le asole. La scelta è fissa per coppia di pannelli, sempre la stessa:</p>
+<table><tr><th>Spigolo tra…</th><th>Denti alle estremità</th></tr>
+<tr><td>fianchi e fronte/retro</td><td>fianchi</td></tr>
+<tr><td>fianchi e coperchio/fondo</td><td>fianchi</td></tr>
+<tr><td>fronte/retro e coperchio/fondo</td><td>fronte e retro</td></tr></table>
+<p>Così ogni cubetto d'angolo appartiene a un solo pannello. I test automatici controllano, su decine di scatole casuali, che ogni punto delle pareti stia in <b>esattamente un</b> pannello: niente sovrapposizioni, niente buchi.</p>
+<h3>4 · Il kerf</h3>
+<p>Il laser porta via una striscia di materiale larga quanto il suo fascio, il <b>kerf</b> (0,1–0,2 mm con un diodo da 20 W). Scatolator allarga i contorni e restringe i fori di metà kerf: i pezzi escono della misura giusta e i denti entrano a pressione.</p>
+</div></div>
+
+<div class="nl-box"><h4>▶ Prova tu: dividi un lato</h4>
+<p class="small">Cambia lunghezza, spessore e larghezza voluta del dente e guarda come cambiano il numero di denti e la loro larghezza reale. Il pannello azzurro sale e si incastra in quello color legno; con il kerf i denti di entrambi crescono, e l'incastro diventa a pressione. Con la scatola d'esempio (120 × 50 × 70 mm, 3 mm, dente da 10 mm) i lati da 120 mm hanno 11 denti da 10,36 mm, proprio come nella barra in basso del programma.</p>
+<div class="nl" data-w="fingers"></div></div>
+</div></section>
+
+<section class="prj"><div class="wrap">
+<h2 id="installare">Installare</h2>
+<table><tr><th>Come</th><th>Cosa fare</th></tr>
+<tr><td><b>Linux, senza installare niente</b></td><td>Scarica <a href="download/Scatolator-v1.4.1-linux-x86_64" download>Scatolator-v1.4.1-linux-x86_64</a>, rendilo eseguibile (<code>chmod +x</code>, oppure Proprietà → Consenti l'esecuzione) e fai doppio clic. Dentro c'è tutto, fontTools compreso.</td></tr>
+<tr><td><b>Windows, dal sorgente</b></td><td>Scarica lo <a href="download/Scatolator-1.4.1-source.zip" download>ZIP del sorgente</a>, estrailo e fai doppio clic su <code>install.bat</code>: trova o installa Python (con winget), installa fontTools, controlla tkinter e crea un collegamento sul desktop con l'icona. Poi si avvia con <code>Scatolator.pyw</code>.</td></tr>
+<tr><td><b>Linux, dal sorgente</b></td><td>Nella cartella estratta, <code>./install.sh</code>: installa Python, tkinter e fontTools con apt, dnf, pacman o zypper e aggiunge Scatolator al menu delle applicazioni e al desktop.</td></tr>
+<tr><td><b>A mano</b></td><td>Python 3.8 o più recente, poi <code>pip install fonttools</code> e <code>python Scatolator.py</code>. Su Linux, se manca, tkinter: <code>sudo apt install python3-tk</code>.</td></tr>
+<tr><td><b>Riga di comando</b></td><td><code>python scatolator_core.py scatola.dxf</code> esporta la scatola d'esempio senza interfaccia. Il motore di calcolo si può usare anche nei propri script.</td></tr></table>
+<p class="vnote">L'eseguibile non è firmato digitalmente: Windows, la prima volta, può mostrare «Il PC è stato protetto». Si apre con <b>Ulteriori informazioni → Esegui comunque</b>.</p>
+
+<h2>La macro per FreeCAD</h2>
+<div class="mgrid2"><div>
+<p>Copia <code>Scatolator_FreeCAD.FCMacro</code> e <code>scatolator_core.py</code> nella cartella delle macro di FreeCAD (Macro → Macro… → «Percorso delle macro utente») ed esegui la macro.</p>
+<ul><li><b>Scatola completa:</b> inserisci le misure o carica un progetto salvato con Scatolator, fori, scritte e pannelli maggiorati compresi. La macro crea il gruppo <code>Box_3D</code> con la scatola montata e <code>Cutting_layout</code> con gli stessi pannelli in piano.</li>
+<li><b>Pannello singolo:</b> crea uno Sketch con il contorno a incastro; per ogni lato scegli denti, asole o dritto, e volendo anche il Pad. Un lato «denti» si incastra con un lato «asole» della stessa lunghezza, spessore e dente.</li></ul>
+</div><div>
+<a class="prj-hero hw" href="img/tab_export.png" target="_blank" rel="noopener"><img src="img/tab_export.png" alt="La scheda Export di Scatolator" loading="lazy" style="max-width:340px"></a>
+</div></div>
+
+<h2>Le versioni</h2>
+<table><tr><th>Versione</th><th>Che cosa cambia</th></tr>
+<tr><td>1.4.1</td><td>Autore indicato come IV3HGA ovunque: finestra, schermata di avvio, file esportati, macro, documentazione.</td></tr>
+<tr><td>1.4.0</td><td>Schermata di avvio, avvio con doppio clic, eseguibili in un solo file (PyInstaller), compilazione automatica su GitHub.</td></tr>
+<tr><td>1.3.1</td><td>Installatori <code>install.sh</code> (Linux) e <code>install.bat</code> (Windows).</td></tr>
+<tr><td>1.3.0</td><td>Menu View: tema chiaro e scuro, colori personalizzabili.</td></tr>
+<tr><td>1.2.0</td><td>Tutto in inglese: interfaccia, livelli CUT / ENGRAVE / LABELS, macro, manuale.</td></tr>
+<tr><td>1.1.0</td><td>Il nome Scatolator, editor con trascinamento, scritte sul livello di incisione, pannello maggiorato, annulla e ripeti, manuale.</td></tr>
+<tr><td>1.0.0</td><td>Prima versione, con il nome BoxGen.</td></tr></table>
+<p>Scatolator usa il versionamento semantico: cambia la prima cifra solo se i progetti salvati non sono più compatibili.</p>
+<div class="btns"><a class="btn primary" href="download/Scatolator-v1.4.1-linux-x86_64" download>⬇ Scarica per Linux</a><a class="btn ghost" href="download/Scatolator-1.4.1-source.zip" download>⬇ Codice sorgente</a><a class="btn ghost" href="download/Scatolator_Manual.pdf" target="_blank" rel="noopener">Manuale</a></div>
+</div></section>

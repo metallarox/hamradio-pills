@@ -331,16 +331,22 @@ for k,(c,i,m) in enumerate(ALL):
 # --- homepage
 # --- progetti
 PROJECTS=[
- dict(id="hydra",dir="progetti/fluke-hydra-monitor",title="Fluke Hydra Monitor",img="prj-hydra.jpg",
+ dict(id="hydra",cat="lab",dir="progetti/fluke-hydra-monitor",title="Fluke Hydra Monitor",img="prj-hydra.jpg",
   meta="Python · ESP8266 · RS-232 · stampa 3D",repo="https://github.com/metallarox/fluke_hydra_monitor",
   intro="Un'interfaccia moderna per l'acquisitore Fluke Hydra 2620A / 2625A: lettura in grande, strumento analogico a bobina mobile, grafico, acquisizione su più canali e CSV. Con un ESP8266 diventa anche una pagina web, raggiungibile dal telefono, montata sul retro dello strumento con un supporto stampato in 3D.",
   tags=["Fluke Hydra","RS-232","Python","ESP8266","stampa 3D","FreeCAD"],body="tools/progetti/fluke-hydra-monitor.html"),
- dict(id="eload",dir="progetti/eload-60v",title="eload-60v · carico elettronico a 4 canali",img="prj-eload.jpg",
+ dict(id="eload",cat="lab",dir="progetti/eload-60v",title="eload-60v · carico elettronico a 4 canali",img="prj-eload.jpg",
   meta="KiCad · ESP8266 · 60 V 20 A 300 W",repo="https://github.com/metallarox/eload-60v",
   intro="Un carico elettronico da banco open hardware: quattro canali a corrente costante da 5 A, fino a 60 V e 300 W, misura a 20 bit su ogni canale, protezioni in hardware indipendenti dal firmware e controllo WiFi con un ESP8266. Con il modello 3D della scheda e due approfondimenti animati sull'anello di corrente e sul calore.",
   tags=["carico elettronico","KiCad","MOSFET lineari","anello di controllo","ESP8266","SOA"],body="tools/progetti/eload-60v.html"),
+ dict(id="scatolator",cat="sw",dir="progetti/scatolator",title="Scatolator · scatole a incastro per il laser",img="prj-scatolator.jpg",
+  meta="Python · DXF/SVG · FreeCAD · Windows e Linux",repo="https://github.com/metallarox/scatolator",
+  intro="Un programma per generare scatole con incastri a dita da tagliare al laser: misure, spessore e kerf, fori, finestre e scritte trascinati con il mouse, anteprima in 3D ed esportazione DXF o SVG per LightBurn. Con una macro per FreeCAD e un approfondimento animato su come si calcolano i denti.",
+  tags=["taglio laser","finger joint","Python","DXF","SVG","FreeCAD","LightBurn"],body="tools/progetti/scatolator.html"),
 ]
-PRJ_INTRO="Strumenti software e lavori di laboratorio di IV3HGA: progetti completi, con il codice su GitHub."
+PRJ_CATS=[("lab","Strumenti e laboratorio","Strumenti da banco e hardware: schede, schemi, modelli 3D e le misure."),
+          ("sw","Software e utility","Programmi e piccoli strumenti software per il laboratorio e per il banco, da scaricare e usare.")]
+PRJ_INTRO="Strumenti da laboratorio e software di IV3HGA: progetti completi, con schemi, codice e file da scaricare."
 def prj_card(pr,up):
     return f'''<article class="mod"><a class="shot" href="{up}{pr["dir"]}/index.html"><img src="{up}assets/{pr["img"]}" alt="{html.escape(pr["title"])}" loading="lazy"></a>
 <div><div class="num">Progetto</div><h3><a class="plain" href="{up}{pr["dir"]}/index.html">{pr["title"]}</a></h3><div class="meta">{pr["meta"]}</div><p>{pr["intro"]}</p>
@@ -348,7 +354,7 @@ def prj_card(pr,up):
 <div class="btns"><a class="btn primary" href="{up}{pr["dir"]}/index.html">Apri il progetto →</a><a class="btn ghost" href="{pr["repo"]}" target="_blank" rel="noopener">GitHub</a></div></div></article>'''
 W(os.path.join(ROOT,"progetti","index.html"),head("Progetti · Ham Radio Pills",PRJ_INTRO,"../")+topbar("../",[("Home","../index.html"),("Progetti",None)])+f'''
 <header class="chero"><div class="wrap"><span class="kicker">Ham Radio Pills</span><h1>Progetti</h1><p class="lead">{PRJ_INTRO}</p><div class="cstats">{len(PROJECTS)} {"progetto" if len(PROJECTS)==1 else "progetti"}</div></div></header>
-<section class="chapter"><div class="wrap">{"".join(prj_card(pr,"../") for pr in PROJECTS)}<div style="height:50px"></div></div></section>
+{"".join(f'''<section class="chapter prjgroup" id="{k}"><div class="wrap"><span class="kicker">Progetti</span><h2>{t}</h2><p class="sub">{d}</p>{"".join(prj_card(pr,"../") for pr in PROJECTS if pr["cat"]==k)}</div></section>''' for k,t,d in PRJ_CATS)}<div style="height:50px"></div>
 {FOOT}</body></html>''')
 for k,pr in enumerate(PROJECTS):
     up="../../"; body=open(os.path.join(ROOT,pr["body"])).read()
@@ -357,9 +363,9 @@ for k,pr in enumerate(PROJECTS):
     W(os.path.join(ROOT,pr["dir"],"index.html"),head(f'{pr["title"]} · Progetti · Ham Radio Pills',pr["intro"],up)+topbar(up,[("Home",f"{up}index.html"),("Progetti",f"{up}progetti/index.html"),(pr["title"],None)])+f'''
 <header class="chero"><div class="wrap"><span class="kicker">Progetti · {pr["meta"]}</span><h1>{pr["title"]}</h1><p class="lead">{pr["intro"]}</p>
 <div class="tags dark">{"".join(f"<span>{t}</span>" for t in pr["tags"])}</div></div></header>
-{body}<script type="importmap">{{"imports":{{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}}}</script><script type="module" src="{up}assets/viewer3d.js?v={_v('assets/viewer3d.js')}"></script><script src="{up}assets/needle-lab.js?v={_v('assets/needle-lab.js')}" defer></script><script src="{up}assets/eload-lab.js?v={_v('assets/eload-lab.js')}" defer></script><div class="wrap">{pg}<div style="height:30px"></div></div>
+{body}<script type="importmap">{{"imports":{{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}}}</script><script type="module" src="{up}assets/viewer3d.js?v={_v('assets/viewer3d.js')}"></script><script src="{up}assets/needle-lab.js?v={_v('assets/needle-lab.js')}" defer></script><script src="{up}assets/eload-lab.js?v={_v('assets/eload-lab.js')}" defer></script><script src="{up}assets/box-lab.js?v={_v('assets/box-lab.js')}" defer></script><div class="wrap">{pg}<div style="height:30px"></div></div>
 {FOOT}</body></html>''')
-LATEST=[("Progetto",pr["title"],pr["intro"],f'{pr["dir"]}/index.html') for pr in PROJECTS[::-1]]+[(c["num"],c["title"],c["intro"],f'{cdir(c)}/index.html') for c in (_byid["lcr"],)]
+LATEST=[("Progetto",pr["title"],pr["intro"],f'{pr["dir"]}/index.html') for pr in PROJECTS[::-1]]
 sect="".join(f'''<div class="secblock" id="{x["id"]}"><span class="kicker">{x["kicker"]}</span><h2>{x["title"]}</h2><p class="sub">{x["intro"]}</p><div class="toc">'''+"".join(f'<a href="../{cdir(c)}/index.html"><small>{c["num"]} · {len(c["mods"])} {"modulo" if len(c["mods"])==1 else "moduli"}</small><h3>{c["title"]}</h3><p>{c["intro"]}</p><span class="go">Vai al capitolo →</span></a>' for c in (_byid[i] for i in x["ids"]))+'</div></div>' for x in SECTIONS)
 COURSE_INTRO="Un corso in pillole di elettronica e radiofrequenza per il laboratorio e la stazione: il multimetro e l'oscilloscopio, l'LCR meter, il VNA e la carta di Smith, l'analizzatore di spettro, il generatore e il wattmetro RF, e poi decibel, modulazioni, FT8, accesso multiplo, telefonia, rumore e correnti di modo comune."
 W(os.path.join(ROOT,"corso","index.html"),head("Il corso · Ham Radio Pills",COURSE_INTRO,"../")+topbar("../",[("Home","../index.html"),("Corso",None)])+f'''

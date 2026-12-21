@@ -277,3 +277,14 @@ html[data-theme=dark] .nl-read b.bad{color:#ff5c5c}html[data-theme=dark] .nl-rea
 @media (max-width:520px){.slgrid{grid-template-columns:1fr}}
 html[data-theme=dark] .sl{background:#131d2e}html[data-theme=dark] .sl h3,html[data-theme=dark] .sl h4{color:#eaf2fb}
 .sl h3{color:var(--navy)}.sl h4{color:var(--navy2)}
+/* Scatolator */
+.sc-logo{width:280px;max-width:70%;display:block;margin:0 0 14px}
+html[data-theme=dark] .sc-logo{background:#e9eef4;border-radius:12px;padding:10px 14px}
+.sc-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:10px 0 30px}
+.sc-step{display:grid;grid-template-columns:44px 1fr;gap:12px;background:var(--ice);border-radius:12px;padding:16px 18px;border-left:5px solid var(--cyan)}
+.sc-step>b{font-size:30px;line-height:1;color:var(--blue)}.sc-step h4{margin:2px 0 6px;font-size:17px;color:var(--navy)}.sc-step p{margin:0;font-size:15px;color:var(--mute)}
+html[data-theme=dark] .sc-step h4{color:#eaf2fb}
+.nl[data-w=fingers] .nl-cv{height:270px}
+@media (max-width:860px){.sc-steps{grid-template-columns:1fr}}
+/* sottosezioni della pagina Progetti */
+.prjgroup{padding-top:36px}.prjgroup h2{margin:0 0 4px}.prjgroup .sub{margin-bottom:8px}
