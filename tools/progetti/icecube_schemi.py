@@ -2,7 +2,9 @@
 """Schemi della pagina IceCube: scrive img/*.svg (tema chiaro) e li inserisce in icecube.html
 tra i marcatori <!--svg:nome--> e <!--/svg-->, con i colori che seguono il tema del sito.
 I tempi del cronogramma vengono da icecube_trace.csv, prodotto da icecube_trace.cpp con gli header del firmware."""
-import os, re, csv, math
+import os, re, csv, math, sys
+sys.dont_write_bytecode=True; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import icecube_calcoli as calc
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.dirname(os.path.dirname(HERE)); IMG=os.path.join(ROOT,"progetti/icecube/img")
 LIGHT=dict(ink="#1b2430",mute="#5a6676",line="#b9c4d2",card="#ffffff",bg="#f7fbfe",blue="#1593d1",blueS="#dff2fc",amb="#b8720a",ambS="#fff1d9",red="#cf3a2a",redS="#fde6e2",wat="#58b9e6",grn="#23864f",grnS="#dff5e8",ice="#cdeefc")
 DARK=dict(ink="#e6eef7",mute="#9fb0c5",line="#3c4f69",card="#17233a",bg="#101a2b",blue="#4cc3f5",blueS="#143651",amb="#f0b04e",ambS="#3a2c12",red="#ff7a66",redS="#43201d",wat="#2f8fbf",grn="#58cc88",grnS="#15382a",ice="#a9def5")
@@ -299,7 +301,70 @@ def cablaggio():
     s.t(720,500,"I GPIO 4, 16, 17, 18 e 19 sono liberi:",""); s.t(720,520,"li userà il pannello, la V11 non li gestisce ancora.","m")
     return s
 
-ALL=[pannello(),cablaggio(),macchina(),blocchi(),collegamenti(),motore(),stati(),cronogramma(),vite(),rete()]
+# ---------------------------------------------------------------- 10 · banco di condensatori
+def banco():
+    s=S("banco",1120,430,"Banco di condensatori sui 12 V e diodi sui motori"); R=s.raw
+    s.box(30,95,150,230,"Alimentatore",["switching","12 V, 3 A"],"ba")
+    R('<path d="M180 125H930" class="la"/><path d="M180 295H930" class="ln"/>'); s.t(196,115,"+12 V","m"); s.t(196,314,"massa","m")
+    for i,(n,v,k) in enumerate([("C1","2200 µF","elettrolitico"),("C2","220 µF","elettrolitico"),("C3","10 µF","ceramico"),("C4","1 µF","ceramico"),("C5","100 nF","ceramico")]):
+        x=270+i*106; R(f'<path d="M{x} 125V203M{x} 215V295" class="ln"/><path d="M{x-17} 203h34M{x-17} 215h34" class="ln" style="stroke-width:3"/><circle cx="{x}" cy="125" r="4" class="fa"/><circle cx="{x}" cy="295" r="4" fill="var(--s-ink)"/>')
+        s.t(x+22,200,n,"t"); s.t(x+22,226,v,"m"); s.t(x,336,k,"m c")
+        if i<2: s.t(x-24,199,"+","t e")
+    R('<path d="M252 350v8H396v-8M464 350v8H712v-8" class="lm"/>'); s.t(324,378,"riserva e ripple","c"); s.t(588,378,"spike, vicino alla scheda","c")
+    R('<path d="M812 125V152M812 172V200M812 172L826 154M812 240V295M812 186H872V210M872 230V256H812" class="ln"/><circle cx="812" cy="220" r="20" class="bb"/><circle cx="812" cy="125" r="4" class="fa"/><circle cx="812" cy="295" r="4" fill="var(--s-ink)"/><path d="M862 230H882L872 211z" class="fb"/><path d="M862 211H882" class="ln" style="stroke-width:3"/>')
+    s.t(812,225,"M","t c"); s.t(800,160,"relè","m e"); s.t(812,275,"","m"); s.t(840,336,"motore con diodo, su ogni","m c"); s.t(840,353,"pompa e sulla ventola","m c")
+    s.box(932,95,158,230,"Scheda ESP32",["morsetto 7–30 V","e GND"],"bb")
+    s.t(560,416,"Il diodo dà una strada alla corrente del motore quando il relè si apre: in quel momento il banco, da solo, non può farci niente.","m c")
+    return s
+
+# ---------------------------------------------------------------- 11 · impedenza del banco
+def impedenza():
+    s=S("impedenza",1120,470,"Impedenza calcolata del banco di condensatori in funzione della frequenza"); R=s.raw
+    X=lambda f:90+(math.log10(f)-2)/6*840; Y=lambda z:400-(math.log10(z)+2.3)/3.6*330
+    for a,b,t in [(100,1e4,"spunti dei motori"),(5e4,5e5,"ripple dello switching"),(1e6,1e8,"spike e disturbi")]:
+        R(f'<rect x="{X(a):.0f}" y="62" width="{X(b)-X(a):.0f}" height="338" fill="var(--s-blueS)" opacity=".55"/>'); s.t((X(a)+X(b))/2,54,t,"m c")
+    for v,t in [(.01,"10 mΩ"),(.1,"100 mΩ"),(1,"1 Ω"),(10,"10 Ω")]: R(f'<path d="M90 {Y(v):.1f}H930" class="lm"/>'); s.t(82,Y(v)+4,t,"m e")
+    for i,t in enumerate(["100 Hz","1 kHz","10 kHz","100 kHz","1 MHz","10 MHz","100 MHz"]): R(f'<path d="M{X(10**(i+2)):.0f} 400v6" class="ln"/>'); s.t(X(10**(i+2)),424,t,"m c")
+    R('<path d="M90 400H930" class="ln"/>')
+    for bk,c in ((calc.BANCO[:1],"la"),(calc.BANCO,"lb")):
+        d="M"+"L".join(f"{X(10**(2+i/60)):.1f} {Y(calc.z(10**(2+i/60),bk)):.1f}" for i in range(361)); R(f'<path d="{d}" class="{c}"/>')
+    s.t(940,Y(calc.z(1e8,calc.BANCO[:1]))+4,"solo C1, 2200 µF","t"); s.t(940,Y(calc.z(1e8))+4,"tutto il banco","t")
+    s.t(510,456,"Più l'impedenza è bassa, meno la tensione si muove. Curve calcolate con ESR ed ESL tipici, non misurate.","m c")
+    return s
+
+# ---------------------------------------------------------------- 12 · forze sulla vaschetta
+def leve():
+    s=S("leve",1180,540,"Rotazione della vaschetta e coppia richiesta in funzione dell'angolo"); R=s.raw; K=2.5; r=calc.R*K; e=calc.ecc*K; b=calc.B/2*K; h=calc.H*K
+    def vasca(x,y,rot,acqua):
+        g=f'<g transform="translate({x} {y}) rotate({rot})">'
+        if acqua: g+=f'<path d="M{-b} 0A{r:.1f} {r:.1f} 0 1 0 {b} 0z" fill="var(--s-wat)" opacity=".45"/>'
+        g+=f'<path d="M{-b} 0A{r:.1f} {r:.1f} 0 1 0 {b} 0" class="ln" style="stroke-width:4"/></g>'
+        R(g); an=math.radians(rot); hx,hy=x-b*math.cos(an),y-b*math.sin(an)   # cerniera della pala
+        R(f'<path d="M{hx:.1f} {hy:.1f}V{hy+42*K:.1f}" class="la" style="stroke-width:4"/><circle cx="{hx:.1f}" cy="{hy:.1f}" r="5" class="fa"/>')
+        for dx in (-17,17): R(f'<circle cx="{x+dx*K}" cy="{y-10}" r="11" class="bx" style="stroke-width:2"/><rect x="{x+dx*K-8}" y="{y}" width="16" height="72" rx="8" style="fill:var(--s-line);stroke:var(--s-ink)"/>')
+        R(f'<circle cx="{x}" cy="{y}" r="6" class="fr"/>')
+        return hx,hy
+    s.t(160,34,"Congelamento, servo a 132°","t c"); s.t(470,34,"Sghiaccio, servo a 0°","t c")
+    x,y=165,190; vasca(x,y,0,True)
+    R(f'<path d="M{x-b} {y-30}V{y-56}M{x+b} {y-6}V{y-56}" class="lm"/>'); s.p(f"M{x-b} {y-50}H{x+b}","lm","n","n"); s.t(x,y-58,"80","m c"); s.p(f"M{x+b+30} {y}V{y+h}","lm","n","n"); s.t(x+b+38,y+h/2,"50","m"); s.t(x,y+h+26,"lunga 160 mm, circa 540 cm³ a filo","m c")
+    s.p(f"M{x} {y+calc.ecc*K+0:.1f}V{y+h-16}","lr","r"); s.t(x+13,y+h-28,"peso","m")
+    x2,y2=470,260; vasca(x2,y2,132,False)
+    for dx in (-17,17): R(f'<ellipse cx="{x2+dx*K}" cy="{y2+118}" rx="15" ry="20" fill="var(--s-ice)" stroke="var(--s-blue)"/>'); s.p(f"M{x2+dx*K} {y2+146}v22","lb","b")
+    s.t(x2,y2+190,"il ghiaccio cade libero","m c")
+    s.t(20,404,"In arancio la pala a pettine, incernierata al bordo.","m"); s.t(20,422,"In rosso il perno, con le dita dell'evaporatore ai lati.","m")
+    # grafico
+    X=lambda d:720+d/132*330; Y=lambda v:400-v/.3*300; s.t(700,34,"Coppia statica sul perno, kg·cm","t")
+    for v in (0,.1,.2,.3): R(f'<path d="M720 {Y(v)}H1050" class="lm"/>'); s.t(712,Y(v)+4,f"{v:.1f}".replace(".",","),"m e")
+    for d in (0,30,60,90,132): R(f'<path d="M{X(d):.0f} 400v6" class="ln"/>'); s.t(X(d),424,f"{d}°","m c")
+    s.t(885,446,"rotazione della vaschetta","m c")
+    P=[(d,)+calc.coppia(math.radians(d))[:2] for d in range(0,133,2)]
+    for k,c in ((lambda q:q[1],"lb"),(lambda q:q[2],"la"),(lambda q:q[1]+q[2],"ln")): R('<path d="M'+"L".join(f"{X(q[0]):.1f} {Y(k(q)):.1f}" for q in P)+f'" class="{c}" style="stroke-width:2.4"/>')
+    s.t(X(40),Y(.272)-12,"totale","t c"); s.t(X(100)+16,Y(.25)-6,"vaschetta vuota","t"); s.t(X(62),Y(.062),"acqua","t")
+    s.t(590,500,"Il servo ne dichiara 13: su questa scala la sua linea starebbe 40 volte più in alto del bordo del grafico.".replace("40 volte più in alto del bordo del grafico","più di 40 volte sopra lo 0,3"),"c")
+    s.t(590,522,"Pesi della vaschetta stimati, acqua alla capienza massima. Non comprende inerzia, attriti, pala e ghiaccio: sono nella tabella.","m c")
+    return s
+
+ALL=[banco(),impedenza(),leve(),pannello(),cablaggio(),macchina(),blocchi(),collegamenti(),motore(),stati(),cronogramma(),vite(),rete()]
 if __name__=="__main__":
     f=os.path.join(HERE,"icecube.html"); h=open(f).read()
     for s in ALL:
