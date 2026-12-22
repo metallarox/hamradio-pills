@@ -343,9 +343,14 @@ PROJECTS=[
   meta="Python · DXF/SVG · FreeCAD · Windows e Linux",repo="https://github.com/metallarox/scatolator",
   intro="Un programma per generare scatole con incastri a dita da tagliare al laser: misure, spessore e kerf, fori, finestre e scritte trascinati con il mouse, anteprima in 3D ed esportazione DXF o SVG per LightBurn. Con una macro per FreeCAD e un approfondimento animato su come si calcolano i denti.",
   tags=["taglio laser","finger joint","Python","DXF","SVG","FreeCAD","LightBurn"],body="tools/progetti/scatolator.html"),
+ dict(id="icecube",cat="casa",dir="progetti/icecube",title="IceCube · macchina del ghiaccio con ESP32",img="prj-icecube.jpg",
+  meta="ESP32 · 8 relè · servo · web e OTA",repo="https://github.com/metallarox/hamradio-pills/tree/main/progetti/icecube",
+  intro="Una macchina del ghiaccio guasta rimessa al lavoro con una scheda ESP32 a 8 relè e un servo: ciclo automatico, erogazione di ghiaccio e acqua dal telefono e aggiornamenti via Wi-Fi. Con gli schemi, il ciclo animato e due approfondimenti sui comandi via rete e sul servo senza feedback.",
+  tags=["ESP32","relè","servo","macchina a stati","FreeRTOS","OTA","riparazione"],body="tools/progetti/icecube.html"),
 ]
 PRJ_CATS=[("lab","Strumenti e laboratorio","Strumenti da banco e hardware: schede, schemi, modelli 3D e le misure."),
-          ("sw","Software e utility","Programmi e piccoli strumenti software per il laboratorio e per il banco, da scaricare e usare.")]
+          ("sw","Software e utility","Programmi e piccoli strumenti software per il laboratorio e per il banco, da scaricare e usare."),
+          ("casa","Riparazioni e automazione","Apparecchi guasti rimessi in funzione con un'elettronica nuova.")]
 PRJ_INTRO="Strumenti da laboratorio e software di IV3HGA: progetti completi, con schemi, codice e file da scaricare."
 def prj_card(pr,up):
     return f'''<article class="mod"><a class="shot" href="{up}{pr["dir"]}/index.html"><img src="{up}assets/{pr["img"]}" alt="{html.escape(pr["title"])}" loading="lazy"></a>
@@ -365,7 +370,7 @@ for k,pr in enumerate(PROJECTS):
 <div class="tags dark">{"".join(f"<span>{t}</span>" for t in pr["tags"])}</div></div></header>
 {body}<script type="importmap">{{"imports":{{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}}}</script><script type="module" src="{up}assets/viewer3d.js?v={_v('assets/viewer3d.js')}"></script><script src="{up}assets/needle-lab.js?v={_v('assets/needle-lab.js')}" defer></script><script src="{up}assets/eload-lab.js?v={_v('assets/eload-lab.js')}" defer></script><script src="{up}assets/box-lab.js?v={_v('assets/box-lab.js')}" defer></script><div class="wrap">{pg}<div style="height:30px"></div></div>
 {FOOT}</body></html>''')
-LATEST=[("Progetto",pr["title"],pr["intro"],f'{pr["dir"]}/index.html') for pr in PROJECTS[::-1]]
+LATEST=[("Progetto",pr["title"],pr["intro"],f'{pr["dir"]}/index.html') for pr in PROJECTS[::-1][:3]]
 sect="".join(f'''<div class="secblock" id="{x["id"]}"><span class="kicker">{x["kicker"]}</span><h2>{x["title"]}</h2><p class="sub">{x["intro"]}</p><div class="toc">'''+"".join(f'<a href="../{cdir(c)}/index.html"><small>{c["num"]} · {len(c["mods"])} {"modulo" if len(c["mods"])==1 else "moduli"}</small><h3>{c["title"]}</h3><p>{c["intro"]}</p><span class="go">Vai al capitolo →</span></a>' for c in (_byid[i] for i in x["ids"]))+'</div></div>' for x in SECTIONS)
 COURSE_INTRO="Un corso in pillole di elettronica e radiofrequenza per il laboratorio e la stazione: il multimetro e l'oscilloscopio, l'LCR meter, il VNA e la carta di Smith, l'analizzatore di spettro, il generatore e il wattmetro RF, e poi decibel, modulazioni, FT8, accesso multiplo, telefonia, rumore e correnti di modo comune."
 W(os.path.join(ROOT,"corso","index.html"),head("Il corso · Ham Radio Pills",COURSE_INTRO,"../")+topbar("../",[("Home","../index.html"),("Corso",None)])+f'''

@@ -1,0 +1,257 @@
+"""Pannello frontale Klarstein - modello parametrico (CadQuery).
+Creato per Elia Parussini. Quote in mm ricavate da fotogrammetria su foglio a quadretti.
+
+Uso:  pip install cadquery
+      python pannello_klarstein.py                          -> replica originale
+      python pannello_klarstein.py --finestra 70x28         -> nuova finestra
+      python pannello_klarstein.py --finestra 70x28 --centro 0,22 --nome nuovo
+
+      python pannello_klarstein.py --oled                   -> OLED 2.42", encoder, 3 pulsanti
+
+Assi: X destra (visto dal fronte), Y verso l'alto, Z verso il retro.
+Z=0 e' il punto piu' sporgente della faccia lucida; origine XY sul marchio."""
+import argparse, math
+import cadquery as cq
+
+P = dict(
+    # --- schermo -------------------------------------------------------
+    fin_w=63.5, fin_h=26.4, fin_r=1.5,      # apertura passante
+    fin_x=0.0, fin_y=23.0,                  # centro apertura
+    svaso_x=6.7, svaso_su=3.3, svaso_giu=5.0,  # svaso frontale, oltre l'apertura
+    svaso_z=3.7,                            # profondita' a cui finisce lo svaso
+    cornice_z=5.5, cornice_bordo=2.0,       # battuta posteriore del display
+    perni=True, perno_dx=3.0, perno_y=23.7, perno_d=2.0, perno_z=9.0,
+    # --- contorno ------------------------------------------------------
+    largh_alto=113.0, largh_basso=86.4,     # basso = prolungando i lati
+    y_alto=44.2, y_basso=-39.2, r_basso=20.0, r_alto=2.5,
+    spess=2.5, bombatura=450.0,
+    raggio_fronte=0.8, raggio_alto=2.0,     # spigoli della faccia lucida
+    bordo=6.3, bordo_scalino=0.5,           # fascia perimetrale piu' sottile
+    # --- aletta superiore ad arco --------------------------------------
+    al_z=19.6, al_sporge=8.6, al_spess=2.0, al_z_lati=4.5,
+    # --- pulsanti ------------------------------------------------------
+    puls=[(33.8, -3.4), (-33.8, -3.4), (27.9, -22.3), (-27.9, -22.3)],
+    puls_d=10.8, puls_de=12.6,
+    asola=(0.0, -24.4), asola_w=20.2, asola_h=11.0, puls_bordo=0.9,
+    puls_z=5.0,
+    # --- colonnine: (x, y, quota di testa) -----------------------------
+    col=[(39.7, 38.3, 12.4), (-39.7, 38.3, 12.4), (24.9, -12.1, 12.4), (-24.9, -12.1, 12.4),
+         (49.9, 28.9, 10.5), (-49.9, 28.9, 10.5), (0, -35.1, 10.5)],
+    col_d=5.2, col_foro=2.2, col_fondo=2.5,
+)
+
+def rrect(w, h, r, x, y, z):
+    return cq.Workplane("XY", origin=(x, y, z)).sketch().rect(w, h).vertices().fillet(r).finalize()
+
+def svaso(w0, h, su, giu, r0, z0, w1, h1, r1, z1, x, y):
+    """tronco di piramide: base (z0) piu' alta di su/giu rispetto ad h, sommita' w1 x h1 a z1"""
+    dy = (su - giu)/2; hh = h + su + giu
+    # facce piane esatte: poliedro a 4 lati + raccordo degli spigoli
+    A = [cq.Vector(x + i*w0/2, y + dy + j*hh/2, z0) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    B = [cq.Vector(x + i*w1/2, y + j*h1/2, z1) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    F = lambda *v: cq.Face.makeFromWires(cq.Wire.makePolygon([*v, v[0]]))
+    facce = [F(*A), F(*B)] + [F(A[i], A[(i + 1) % 4], B[(i + 1) % 4], B[i]) for i in range(4)]
+    sol = cq.Solid.makeSolid(cq.Shell.makeShell(facce))
+    sol = cq.Workplane(obj=sol.fix())
+    return sol.edges("not #Z").fillet(r1)
+
+def contorno(p, d=0.0, zmax=40):
+    """prisma del contorno, rientrato di d (bordo alto escluso dal rientro)"""
+    a, b, yt, yb = p["largh_alto"]/2, p["largh_basso"]/2, p["y_alto"], p["y_basso"]
+    m = (a - b)/(yt - yb); k = math.hypot(1, m)*d
+    top = yt + (5 if d else 0); y0 = yb + d
+    xa = b + m*(top - yb) - k; xb = b + m*(y0 - yb) - k
+    w = cq.Workplane("XY").polyline([(-xa, top), (xa, top), (xb, y0), (-xb, y0)]).close().extrude(zmax)
+    w = w.edges("|Z and <Y").fillet(p["r_basso"] - d)
+    return w
+
+def dietro(p, off):
+    """semispazio dietro la superficie bombata traslata di off"""
+    R = p["bombatura"]
+    return (cq.Workplane("XZ", origin=(0, 100, 0)).moveTo(-90, off + R - math.sqrt(R*R - 8100))
+            .threePointArc((0, off), (90, off + R - math.sqrt(R*R - 8100)))
+            .lineTo(90, 60).lineTo(-90, 60).close().extrude(200))
+
+def controlla(p):
+    w, h, x, y = p["fin_w"], p["fin_h"], p["fin_x"], p["fin_y"]
+    err, avv = [], []
+    L, B = w/2 + p["cornice_bordo"] + abs(x), y - h/2 - p["cornice_bordo"]
+    T = y + h/2 + p["cornice_bordo"]
+    r = p["col_d"]/2
+    def urta(cx, cy, rr, bx, by):
+        dx = max(abs(cx - x) - bx, 0); dy = max(abs(cy - y) - by, 0)
+        return math.hypot(dx, dy) < rr
+    for n, (cx, cy, _) in enumerate(p["col"]):
+        if urta(cx, cy, r, w/2, h/2): err.append(f"l'apertura taglia la colonnina {n+1} a ({cx}, {cy})")
+        elif urta(cx, cy, r, w/2 + p["cornice_bordo"], h/2 + p["cornice_bordo"]): avv.append(f"cornice a contatto con la colonnina {n+1} a ({cx}, {cy})")
+    for cx, cy in p["puls"]:
+        if urta(cx, cy, p["puls_de"]/2, w/2 + p["cornice_bordo"], h/2 + p["cornice_bordo"]): err.append(f"la cornice tocca il pulsante a ({cx}, {cy})")
+        elif urta(cx, cy, p["puls_d"]/2, w/2 + p["svaso_x"], h/2 + max(p["svaso_su"], p["svaso_giu"])): avv.append(f"lo svaso frontale raggiunge il pulsante a ({cx}, {cy}): riduci lo svaso con --svaso")
+    if T > p["y_alto"] - 2.5: err.append("la cornice arriva all'aletta superiore")
+    m = (p["largh_alto"] - p["largh_basso"])/2/(p["y_alto"] - p["y_basso"])
+    if L > p["largh_basso"]/2 + m*(B - p["y_basso"]) - 2: err.append("la cornice esce dai lati")
+    return err, avv
+
+def costruisci(p):
+    fuori = dietro(p, 0)
+    dentro, bordo = dietro(p, p["spess"]), dietro(p, p["spess"] - p["bordo_scalino"])
+    cont = contorno(p)
+    # raggi sugli spigoli lucidi
+    def smussa(c, quali, raggio):
+        try:
+            n = c.newObject(quali(c)).fillet(raggio)
+            if n.val().isValid(): return n
+        except Exception: pass
+        print("nota: raggio", raggio, "non applicato"); return c
+    yt = p["y_alto"]; sagx = lambda q: q*q/2/p["bombatura"]
+    def fronte(alto=False):
+        def q(c):
+            out = []
+            for e in c.edges().vals():
+                pts = [e.positionAt(k) for k in (0, .5, 1)]
+                if all(abs(v.z - sagx(v.x)) < .05 for v in pts):
+                    su = all(abs(v.y - yt) < .3 for v in pts)
+                    if su == alto: out.append(e)
+            return out
+        return q
+    pieno = cont.intersect(fuori)
+    if p["raggio_fronte"]: pieno = smussa(pieno, fronte(), p["raggio_fronte"])
+    # guscio: fascia perimetrale sottile + zona interna piena
+    corpo = pieno.cut(bordo)
+    corpo = corpo.union(pieno.intersect(contorno(p, p["bordo"])).cut(dentro))
+
+    # aletta ad arco, inclinata verso l'esterno
+    yt, zt, s = p["y_alto"], p["al_z"], p["al_sporge"]; t = p["al_spess"]
+    # profilo ruotato attorno all'asse della bombatura: segue la faccia curva
+    R = p["bombatura"]; ang = math.degrees(math.asin(75/R))
+    prof = (cq.Workplane("YZ").polyline([(yt, 0), (yt + s, zt), (yt + s - t, zt), (yt - t - .4, 0)]).close()
+            .revolve(2*ang, (0, R), (1, R)).rotate((0, 0, R), (0, 1, R), -ang))
+    a = p["largh_alto"]/2
+    arco = (cq.Workplane("XZ", origin=(0, 90, 0)).moveTo(-a, 0).lineTo(-a, p["al_z_lati"]).threePointArc((0, zt), (a, p["al_z_lati"]))
+            .lineTo(a, 0).close().extrude(90))
+    corpo = corpo.union(prof.intersect(arco).intersect(fuori))
+    if p["raggio_alto"]:                       # raggio faccia/aletta, ruotato come il profilo
+        r = p["raggio_alto"]; n = math.hypot(s, zt); u = (s/n, zt/n)
+        th = math.acos(-u[0]); q = r/math.tan(th/2)
+        p1, p2 = (yt - q, 0), (yt + q*u[0], q*u[1])
+        cen = (yt - q, r); d = math.hypot(yt - cen[0], cen[1]); mid = (cen[0] + r*(yt - cen[0])/d, cen[1] - r*cen[1]/d)
+        taglio = (cq.Workplane("YZ").moveTo(*p1).lineTo(p1[0], -1).lineTo(yt + 2, -1).lineTo(yt + 2, p2[1]).lineTo(*p2)
+                  .threePointArc(mid, p1).close().revolve(2*ang, (0, R), (1, R)).rotate((0, 0, R), (0, 1, R), -ang))
+        corpo = corpo.cut(taglio)
+    if p["r_alto"]:                            # spigoli arrotondati in pianta
+        q = p["r_alto"]; cy = yt + 1.0 - q
+        for k in (-1, 1):
+            cx = k*(a - q); m = q*math.sqrt(.5)
+            corpo = corpo.cut(cq.Workplane("XY", origin=(0, 0, -1)).moveTo(cx, cy + q).threePointArc((cx + k*m, cy + m), (cx + k*q, cy))
+                              .lineTo(cx + k*(q + 3), cy).lineTo(cx + k*(q + 3), cy + q + 3).lineTo(cx, cy + q + 3).close().extrude(40))
+    # gancio centrale e due dentini
+    fy = lambda z: yt - t + s*z/zt            # faccia interna dell'aletta
+    g = (cq.Workplane("YZ", origin=(-1.5, 0, 0)).polyline([(fy(13) + .5, 13), (43.9, 20.9), (45.0, 23.2), (48.2, 24.8), (49.6, 23.0), (fy(18) + .8, 18)])
+         .close().extrude(3))
+    corpo = corpo.union(g)
+    zl = lambda x: p["al_z_lati"] + (zt - p["al_z_lati"])*(1 - (x/a)**2)
+    for x in (-25, 25):
+        z = zl(25)
+        d = (cq.Workplane("YZ", origin=(x - 2, 0, 0)).polyline([(fy(z - 3) + .5, z - 3), (fy(z - 3) - .8, z - 2), (fy(z) - .8, z + 1.8), (fy(z) + .5, z + 1.8)]).close().extrude(4))
+        corpo = corpo.union(d)
+
+    if p["fin_w"]:
+        # cornice schermo
+        w, h, x, y = p["fin_w"], p["fin_h"], p["fin_x"], p["fin_y"]
+        R = p["bombatura"]; sx, sz = p["svaso_x"], p["svaso_z"]; su, giu = p["svaso_su"], p["svaso_giu"]
+        sag = (w/2 + sx)**2/2/R                    # la faccia ai lati e' piu' arretrata
+        kx = sx*sz/max(sz - sag, .5)
+        esterno = svaso(w + 2*(sx + 1.7), h, su - .2, giu + .1, 4, 2.0, w + 2*p["cornice_bordo"], h + 2*p["cornice_bordo"], 3, p["cornice_z"], x, y)
+        dentro_cont = contorno(p, 1.0)
+        corpo = corpo.union(esterno.intersect(fuori).intersect(dentro_cont))
+    # pulsanti
+    for cx, cy in p["puls"]:
+        corpo = corpo.union(cq.Workplane("XY", origin=(cx, cy, 2)).circle(p["puls_de"]/2).extrude(p["puls_z"] - 2).intersect(fuori))
+    b = p["puls_bordo"]
+    if p["asola"]:
+        ax, ay = p["asola"]
+        corpo = corpo.union(cq.Workplane("XY", origin=(ax, ay, 1)).slot2D(p["asola_w"] + 2*b, p["asola_h"] + 2*b).extrude(p["puls_z"] - 1))
+    # colonnine
+    for cx, cy, z in p["col"]:
+        corpo = corpo.union(cq.Workplane("XY", origin=(cx, cy, 1.0)).circle(p["col_d"]/2 + .25).workplane(offset=z - 1.0).circle(p["col_d"]/2).loft().intersect(dietro(p, 1.0)))
+    # perni ai lati del display
+    if p["perni"] and p["fin_w"]:
+        for q in (-1, 1):
+            corpo = corpo.union(cq.Workplane("XY", origin=(x + q*(w/2 + p["perno_dx"]), p["perno_y"], 3.0)).circle(p["perno_d"]/2).extrude(p["perno_z"] - 3.0))
+    # --- tagli ---
+    if p["fin_w"]:
+        corpo = corpo.cut(svaso(w + 2*kx, h, su, giu, 3.5, 0, w, h, p["fin_r"], sz, x, y))
+        corpo = corpo.cut(rrect(w, h, p["fin_r"], x, y, sz - .01).extrude(20))
+    for cx, cy in p["puls"]:
+        corpo = corpo.cut(cq.Workplane("XY", origin=(cx, cy, -1)).circle(p["puls_d"]/2).extrude(p["puls_z"] + 2))
+    if p["asola"]: corpo = corpo.cut(cq.Workplane("XY", origin=(ax, ay, -1)).slot2D(p["asola_w"], p["asola_h"]).extrude(p["puls_z"] + 2))
+    for cx, cy, z in p["col"]:
+        zf = p["col_fondo"] + cx*cx/2/R
+        corpo = corpo.cut(cq.Workplane("XY", origin=(cx, cy, zf)).circle(p["col_foro"]/2).extrude(z))
+    return corpo
+
+# ---------------------------------------------------------------- versione OLED
+O = dict(
+    # modulo 2.42" I2C "2.42OLED-IIC VER:1.1" (SSD1309)
+    pcb=(70.1, 48.1), pcb_c=(0.0, 17.2), pcb_sp=1.6,   # posizione del modulo sul pannello
+    telaio_w=62.3, telaio_su=20.05, telaio_giu=-19.7,  # cornice metallica, rispetto al centro PCB
+    gobba_w=39.5, gobba_giu=-20.6, telaio_h=4.3,       # sporgenza cornice dal PCB: DA MISURARE
+    gioco=0.4,
+    vista=(56.5, 29.0), vista_dy=2.9, smusso=1.6,      # finestra e suo centro rispetto al PCB
+    fondo_z=2.3,                                       # piano d'appoggio della cornice
+    fori=(65.6, 43.8), fori_asola=0.8, dist_d=4.8, dist_foro=2.1,  # distanziali per viti 2.5 autofilettanti
+    # colonnine originali da tenere: laterali e bassa (le 4 della vecchia scheda sono tolte)
+    col=[(49.9, 28.9, 10.5), (-49.9, 28.9, 10.5), (0, -35.1, 10.5)],
+    # comandi
+    enc=(0.0, -14.0), enc_d=7.2,
+    puls=[(-20.0, -27.5), (0.0, -27.5), (20.0, -27.5)], puls_d=7.2, lamatura_d=9.8, puls_sp=2.1,
+)
+
+def costruisci_oled(p, o):
+    q = dict(p, fin_w=0, puls=[], asola=None, col=o["col"])
+    c = costruisci(q); R = p["bombatura"]; x, y = o["pcb_c"]; g = o["gioco"]; z0 = o["fondo_z"]
+    zt = z0 + o["telaio_h"] + .1
+    # distanziali
+    for i in (-1, 1):
+        for j in (-1, 1):
+            hx, hy = x + i*o["fori"][0]/2, y + j*o["fori"][1]/2
+            c = c.union(cq.Workplane("XY", origin=(hx, hy, 2)).slot2D(o["dist_d"] + o["fori_asola"], o["dist_d"]).extrude(zt - 2))
+    # scanso della cornice metallica
+    def cavita(w, su, giu):
+        return cq.Workplane("XY", origin=(x, y + (su + giu)/2, z0)).rect(w + 2*g, su - giu + 2*g).extrude(zt + 5 - z0)
+    c = c.cut(cavita(o["telaio_w"], o["telaio_su"], o["telaio_giu"])).cut(cavita(o["gobba_w"], 0, o["gobba_giu"]))
+    for i in (-1, 1):
+        for j in (-1, 1):
+            hx, hy = x + i*o["fori"][0]/2, y + j*o["fori"][1]/2
+            c = c.cut(cq.Workplane("XY", origin=(hx, hy, 2.4)).slot2D(o["dist_foro"] + o["fori_asola"], o["dist_foro"]).extrude(20))
+    # finestra smussata
+    w, h = o["vista"]; k = o["smusso"]; vy = y + o["vista_dy"]
+    c = c.cut(svaso(w + 2*k*1.6, h, k, k, 1.5, 0, w, h, 1.0, 1.5, x, vy)).cut(rrect(w, h, 1.0, x, vy, 1.49).extrude(10))
+    # encoder e pulsanti
+    ex, ey = o["enc"]
+    c = c.cut(cq.Workplane("XY", origin=(ex, ey, -1)).circle(o["enc_d"]/2).extrude(10))
+    for bx, by in o["puls"]:
+        c = c.cut(cq.Workplane("XY", origin=(bx, by, -1)).circle(o["puls_d"]/2).extrude(10))
+        c = c.cut(cq.Workplane("XY", origin=(bx, by, bx*bx/2/R + o["puls_sp"])).circle(o["lamatura_d"]/2).extrude(4))
+    return c
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--finestra", help="LxH in mm, es. 70x28"); ap.add_argument("--centro", help="x,y")
+    ap.add_argument("--svaso", help="lati,su,giu dello svaso frontale"); ap.add_argument("--nome")
+    ap.add_argument("--oled", action="store_true", help="versione con OLED 2.42, encoder e 3 pulsanti")
+    a = ap.parse_args()
+    if a.finestra: P["fin_w"], P["fin_h"] = map(float, a.finestra.lower().split("x"))
+    if a.centro: P["fin_x"], P["fin_y"] = map(float, a.centro.split(","))
+    if a.svaso: P["svaso_x"], P["svaso_su"], P["svaso_giu"] = map(float, a.svaso.split(","))
+    a.nome = a.nome or ("pannello_oled" if a.oled else "pannello_originale")
+    err, avv = ([], []) if a.oled else controlla(P)
+    for m in avv: print("ATTENZIONE:", m)
+    for m in err: print("ERRORE:", m)
+    if err: raise SystemExit("Geometria non valida: nessun file scritto.")
+    c = costruisci_oled(P, O) if a.oled else costruisci(P); s = c.val(); bb = s.BoundingBox()
+    print(f"valido={s.isValid()} solidi={len(c.solids().vals())} volume={s.Volume()/1000:.1f} cm3 ingombro={bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f}")
+    cq.exporters.export(c, a.nome + ".step"); cq.exporters.export(c, a.nome + ".stl", tolerance=.03, angularTolerance=.15)
+    q = cq.importers.importStep(a.nome + ".step").val()
+    if q.isValid(): print("STEP riletto: ok")
+    else: print("ATTENZIONE: STEP con una faccia difettosa. Usa l'STL, oppure ritocca di qualche decimo --svaso o --centro e rigenera.")

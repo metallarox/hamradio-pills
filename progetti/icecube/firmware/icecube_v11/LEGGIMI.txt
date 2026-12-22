@@ -1,0 +1,65 @@
+ICECUBE V11 — firmware sperimentale
+Estrarre la cartella icecube_v11, aprire icecube_v11.ino in Arduino IDE.
+Mantenere board, libreria ESP32Servo e partizioni OTA della V10 funzionante.
+Esportare il binario e caricare solo icecube_v11.ino.bin dalla pagina /update.
+Prima di compilare scrivere nome e password della propria rete Wi-Fi in icecube_v11.ino.
+
+DEFAULT DELLA SCHERMATA DELL'UTENTE
+Carico 15 s, congelamento 60 s, apertura 3 s, sghiaccio 10 s,
+chiusura 3 s. Angolo congelamento 132°, apertura 0°, overshoot 145°
+per 500 ms, pausa compressore 60 s, ventola ON. Limite servo 150°.
+La V11 conserva config10, quindi mantiene le impostazioni salvate
+nella V10 e i valori di default della schermata. Programmi rapidi 60/180/300 secondi invariati.
+
+OVERSHOOT
+All'inizio e ad ogni chiusura: avvicinamento a 132° per il tempo di
+chiusura (default 3 s), comando 145° per 500 ms, ritorno 132° e
+attesa chiusura (3 s) prima del carico. Il nuovo avvicinamento aggiunge
+3 s al ciclo rispetto alla V9, senza cambiare i tempi della schermata.
+0 ms disattiva l'overshoot. Il contatore di comandi overshoot si azzera
+ad ogni avvio della produzione; registra il comando, non il movimento
+fisico. Il servo non dispone di feedback.
+
+LIVELLAMENTO GHIACCIO
+Pagina /auto: indietro 4000 ms, avanti 500 ms, ogni 1 ciclo di produzione.
+Tutti modificabili. 0 ms salta il relativo movimento, frequenza 0 spegne
+la funzione. Con N=3 il livellamento avviene nello sghiaccio dei cicli
+3,6,9... a partire da ogni nuovo avvio. Il compressore resta acceso.
+Se lo sghiaccio finisce prima della vite, R7 si spegne alla sua scadenza,
+la vaschetta rimane aperta fino al termine del movimento. Se il
+livellamento è previsto, ha priorità sull'erogazione manuale.
+
+EROGAZIONE
+Durante la pressione ritorna il comportamento precedente: vite avanti
+finché è mantenuto il comando. Al rilascio dopo un'erogazione effettiva,
+assestamento indietro 5000 ms, impulso avanti 0 ms, ogni 1 erogazione.
+Tutti modificabili. Frequenza N=3 significa dopo la terza, sesta ecc.
+0 ms salta la direzione, frequenza 0 disattiva l'assestamento.
+Il conteggio relativo all'assestamento si azzera quando si salvano i
+parametri o al riavvio ESP32. L'interfaccia mostra le erogazioni concluse
+dall'avvio ESP32. Le interruzioni anomale non sono conteggiate.
+Il timeout comando mantenuto 1200 ms, le pause 300/150 ms e gli arresti
+restano invariati. ARRESTO TUTTO e OTA annullano entrambi i cicli.
+R5 OFF avanti, R5 ON indietro, R6 accensione.
+
+EROGAZIONE ACQUA (V11)
+Pulsante EROGA ACQUA sulla pagina principale. Tenere premuto per
+attivare R4 (GPIO26, pompa bicchiere), rilasciare per spegnere subito.
+Indipendente dalla produzione (R1) e dall'erogatore ghiaccio (R5/R6).
+Non usa la vite, non cambia le fasi e non modifica i tempi del ciclo.
+Il pulsante resta disponibile durante la produzione automatica.
+Se si interrompe la connessione o il comando mantenuto manca per 1200 ms,
+la pompa viene spenta dal task indipendente. Anche ARRESTO TUTTO e OTA
+annullano l'erogazione. Non attiva il comando mantenuto se R4 e' gia'
+acceso manualmente. Durante l'erogazione dedicata R4 manuale e' bloccato.
+La misura di sicurezza software non sostituisce le protezioni hardware.
+
+VERIFICHE
+Test desktop del comando acqua: pressione, rilascio, timeout, token
+estranei, overflow millis e indipendenza dagli altri motori logici.
+Test C++ desktop di quattro overshoot, frequenze, tempi configurabili,
+impulsi 0, timeout; verifica sintattica JS. Non compilato per ESP32
+né collaudato fisicamente. Provare senza carichi prima di utilizzare
+la macchina; verificare corsa meccanica, ventilazione, tempi di
+inversione, sicurezza dell'accesso alla vite e interblocchi hardware.
+Il limite software non costituisce una protezione meccanica.

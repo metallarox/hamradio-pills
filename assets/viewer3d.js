@@ -28,7 +28,7 @@ async function init(box) {
   if (!yUp) camera.up.set(0, 0, 1);
   const home = new THREE.Vector3(...num(box.dataset.cam, [95, -150, 125]));
   const tgt = new THREE.Vector3(...num(box.dataset.target, [0, 0, 22]));
-  const ax = yUp ? 'y' : 'z';
+  const ax = box.dataset.axis || (yUp ? 'y' : 'z');   // asse dell'esploso
   camera.position.copy(home);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true; controls.target.copy(tgt); controls.update();
@@ -77,6 +77,7 @@ async function init(box) {
   const rot = box.querySelector('.v3d-rotate');
   rot?.addEventListener('click', () => { controls.autoRotate = !controls.autoRotate; rot.classList.toggle('on', controls.autoRotate); });
   for (const cb of box.querySelectorAll('.v3d-legend input')) cb.addEventListener('change', () => { for (const id of cb.value.split(',')) meshes[id].visible = cb.checked; });
+  for (const cb of box.querySelectorAll('.v3d-legend input')) for (const id of cb.value.split(',')) meshes[id].visible = cb.checked;
   const resize = () => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
   new ResizeObserver(resize).observe(stage); resize();
   box.classList.add('v3d-ready');
