@@ -147,7 +147,7 @@ QuadDecoder encoder;
 portMUX_TYPE encoderMux = portMUX_INITIALIZER_UNLOCKED;
 Button encoderButton, iceButton, waterButton;
 uint32_t iceSince = 0, waterSince = 0;
-bool panelBusy = false;          // protetto da dispenseMutex
+bool panelBusy = false, panelOther = false;   // protetti da dispenseMutex
 bool cycleFromPanel = false;     // il ciclo del pannello non dipende dal Wi-Fi
 bool oledOK = false;
 const char* panelNote = nullptr;
@@ -268,12 +268,19 @@ bool autoDischargeComplete() {
   return !autoScrewPending && !dispenser.automatic;
 }
 
+// Ghiaccio e acqua sono due funzioni separate: mai insieme, da nessun comando.
+// Da chiamare con dispenseMutex preso. R4 comprende anche il comando manuale.
+bool waterBusyLocked() { return water.active() || relays[3].stato; }
+// Il livellamento e il ritorno della vite non erogano, quindi non contano.
+bool iceBusyLocked() { return dispenser.holding() || (relays[5].stato && !dispenser.active()); }
+
 // Pulsanti fisici: letti nel task, cosi' rispondono anche se il loop e' occupato.
 void servicePanelButtonsLocked() {
   uint32_t now = millis();
   uint8_t ev = iceButton.update(digitalRead(BTN_ICE) == LOW, now);
   if (ev & BTN_PRESS) {
-    if (!otaWriting && !autoScrewPending && !relays[5].stato && dispenser.start(PANEL_TOKEN, now, relays[4].stato)) iceSince = now;
+    if (waterBusyLocked()) panelOther = true;
+    else if (!otaWriting && !autoScrewPending && !relays[5].stato && dispenser.start(PANEL_TOKEN, now, relays[4].stato)) iceSince = now;
     else panelBusy = true;
   }
   if (dispenser.holding() && dispenser.owner == PANEL_TOKEN) {
@@ -283,7 +290,8 @@ void servicePanelButtonsLocked() {
   }
   ev = waterButton.update(digitalRead(BTN_WATER) == LOW, now);
   if (ev & BTN_PRESS) {
-    if (!otaWriting && !relays[3].stato && water.start(PANEL_TOKEN, now)) { waterSince = now; setRelay(3, true); }
+    if (iceBusyLocked()) panelOther = true;
+    else if (!otaWriting && !relays[3].stato && water.start(PANEL_TOKEN, now)) { waterSince = now; setRelay(3, true); }
     else panelBusy = true;
   }
   if (water.owner == PANEL_TOKEN) {
@@ -454,7 +462,7 @@ void handleDispense() {
     serviceDispenserLocked(); // verifica scadenza prima di accettare keepalive
     if (uint32_t(epoch) == dispenseEpoch && WiFi.status() == WL_CONNECTED) {
       if (action == "start") {
-        if (!autoScrewPending && !relays[5].stato)
+        if (!autoScrewPending && !relays[5].stato && !waterBusyLocked())
           ok = dispenser.start(token, millis(), relays[4].stato);
       } else if (action == "hold") {
         ok = dispenser.hold(token, millis());
@@ -490,7 +498,7 @@ void handleWater() {
       uint32_t now = millis();
       if (action == "start") {
         // Non acquisire una pompa accesa tramite il comando manuale R4.
-        if (!relays[3].stato && water.start(token, now)) {
+        if (!relays[3].stato && !iceBusyLocked() && water.start(token, now)) {
           setRelay(3, true); ok = true;
         }
       } else if (action == "hold") {
@@ -566,10 +574,10 @@ void handleRelay() {
     {
       DispenseLock lock;
       serviceWaterLocked();
-      busy = water.active();
+      busy = water.active() || (state == 1 && iceBusyLocked());
       if (!busy) setRelay(3, state == 1);
     }
-    if (busy) server.send(409, "text/plain", "Erogazione acqua in funzione");
+    if (busy) server.send(409, "text/plain", "Erogazione in funzione");
     else server.send(200, "text/plain", state ? "1" : "0");
     return;
   }
@@ -578,10 +586,11 @@ void handleRelay() {
     {
       DispenseLock lock;
       if (dispenser.active() || autoScrewPending) error = 1;
+      else if (id == 5 && state == 1 && waterBusyLocked()) error = 3;
       else if (id == 4 && relays[5].stato && relays[4].stato != (state == 1)) error = 2;
       else setRelay(id, state == 1);
     }
-    if (error) server.send(409, "text/plain", error == 1 ? "Erogatore automatico in funzione" : "Spegni prima la vite di scarico");
+    if (error) server.send(409, "text/plain", error == 1 ? "Erogatore automatico in funzione" : error == 3 ? "Erogazione acqua in funzione" : "Spegni prima la vite di scarico");
     else server.send(200, "text/plain", state ? "1" : "0");
     return;
   }
@@ -807,6 +816,7 @@ void servicePanel() {
   {
     DispenseLock lock;
     dispensing = dispenser.active() || water.active();
+    if (panelOther) { panelOther = false; showNote("Una funzione per volta"); }
     if (panelBusy) { panelBusy = false; showNote("Occupata, riprova"); }
   }
   static uint32_t lastDraw = 0;

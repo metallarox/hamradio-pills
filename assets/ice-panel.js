@@ -45,7 +45,7 @@ class View {
   clock(y, ms) { const s = Math.floor((ms + 999) / 1000); this.center('b18', y, `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`); }
   draw(p) {
     this.b.fill(0); this.c = 1; const { ssid, ip } = p, D = n => { for (let i = 0; i < 6; i++) i === n ? this.box(38 + i * 9, 49, 7, 3) : this.frame(38 + i * 9, 49, 7, 3); };
-    if (p.ice || p.water) { this.title('EROGAZIONE', p.connected); if (p.ice && p.water) { this.center('b12', 28, 'GHIACCIO'); this.center('b12', 44, 'e ACQUA'); } else this.center('b18', 40, p.ice ? 'GHIACCIO' : 'ACQUA'); D(Math.floor(p.now / 200) % 6); this.center('r8', 62, 'rilascia per fermare'); }
+    if (p.ice || p.water) { this.title('EROGAZIONE', p.connected); this.center('b18', 40, p.ice ? 'GHIACCIO' : 'ACQUA'); D(Math.floor(p.now / 200) % 6); this.center('r8', 62, 'rilascia per fermare'); }
     else if (p.iceReturn) { this.title('EROGAZIONE', p.connected); this.center('b12', 35, 'Attendi'); this.center('r8', 52, 'la vite torna indietro'); }
     else switch (p.screen) {
       case BOOT: this.center('b12', 16, 'IceCube'); this.box(24, 21, 80, 1); this.center('r8', 34, p.connected ? 'Connesso a' : 'Connessione a'); this.center('b8', 45, ssid); if (!p.connected) for (let i = 0; i < Math.floor(p.now / 400) % 4; i++) this.box(57 + i * 6, 49, 2, 2); this.center('r8', 62, p.connected ? ip : 'premi per avviare'); break;
@@ -90,14 +90,14 @@ function panel(root) {
     e.addEventListener('keydown', v => { if (v.key === ' ' || v.key === 'Enter') { v.preventDefault(); if (!v.repeat) on(); } }); e.addEventListener('keyup', v => { if (v.key === ' ' || v.key === 'Enter') off(); }); e.addEventListener('blur', off); };
   const knob = $('.pn-knob'); bind(knob, () => { holdT = 0; sw = true; }, () => { if (!holdT) sw = false; });
   knob.addEventListener('keydown', v => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[v.key]; if (d) { v.preventDefault(); rot(d); } });
-  bind($('[data-b=water]'), () => { water = true; if (power && !M.w) { M.w = true; M.wl = M.t; } }, () => { if (water) { water = false; M.w = false; } });
-  bind($('[data-b=ice]'), () => { ice = true; if (power && (M.pend || !M.s.press(M.t))) { note = 'Occupata, riprova'; noteAt = M.t; } }, () => { if (ice) { ice = false; M.s.release(M.t); } });
+  bind($('[data-b=water]'), () => { water = true; if (power && M.s.hold) { note = 'Una funzione per volta'; noteAt = M.t; } else if (power && !M.w) { M.w = true; M.wl = M.t; } }, () => { if (water) { water = false; M.w = false; } });
+  bind($('[data-b=ice]'), () => { ice = true; if (power && M.w) { note = 'Una funzione per volta'; noteAt = M.t; } else if (power && (M.pend || !M.s.press(M.t))) { note = 'Occupata, riprova'; noteAt = M.t; } }, () => { if (ice) { ice = false; M.s.release(M.t); } });
   bind($('[data-b=off]'), () => { power = !power; if (power) boot(); }, () => {});
   const connected = () => net && M.t >= netAt;
   function sim(ms) {
     for (let k = 0; k < ms; k += 10) {
       if (holdT && M.t >= holdT) { sw = false; holdT = 0; }
-      if (ice) M.s.last = M.t; if (water && M.w) M.wl = M.t;
+      if (ice && M.s.hold) M.s.last = M.t; if (water && M.w) M.wl = M.t;
       const was = M.e.comp; M.step(); if (was && !M.e.comp) offAt = M.t; const e = M.e, t = M.t, ev = enc.update(sw, t);
       const a = ui.tick({ connected: connected(), running: e.phase !== STOP, finishing: e.finishing, finished: e.finished, steps, click: !!(ev & 4), long: !!(ev & 8) }, t); steps = 0;
       if (a === 'finish') e.finish(t); else if (a) { e.sec[1] = a; e.start(t, Math.max(0, 60000 - (t - offAt))); }

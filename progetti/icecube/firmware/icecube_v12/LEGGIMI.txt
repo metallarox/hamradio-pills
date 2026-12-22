@@ -18,6 +18,8 @@ sghiaccio con R7 e R8 per il tempo impostato (10 s) e livellamento della
 vite, poi tutti i rele' spenti e scritta "Puoi spegnere la macchina".
 Se il compressore e' ancora in pausa viene scaricata soltanto l'acqua.
 Tasti ACQUA e GHIACCIO: erogano finche' premuti, massimo 60 s per volta.
+Sono due funzioni separate: mai insieme, ne' dal pannello ne' dal web.
+Se una e' in corso, l'altra viene rifiutata e va ripremuta.
 Un ciclo avviato dal pannello non si ferma se cade il Wi-Fi; uno avviato
 dal web si ferma come nella V11. ON/OFF agisce sulla 230 V, non sull'ESP32.
 Impostazioni salvate: stessa chiave config10, restano quelle della V10/V11.
@@ -63,7 +65,7 @@ R5 OFF avanti, R5 ON indietro, R6 accensione.
 EROGAZIONE ACQUA (V11)
 Pulsante EROGA ACQUA sulla pagina principale. Tenere premuto per
 attivare R4 (GPIO26, pompa bicchiere), rilasciare per spegnere subito.
-Indipendente dalla produzione (R1) e dall'erogatore ghiaccio (R5/R6).
+Indipendente dalla produzione (R1). Dalla V12 non parte insieme al ghiaccio.
 Non usa la vite, non cambia le fasi e non modifica i tempi del ciclo.
 Il pulsante resta disponibile durante la produzione automatica.
 Se si interrompe la connessione o il comando mantenuto manca per 1200 ms,

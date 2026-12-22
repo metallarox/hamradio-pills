@@ -109,9 +109,7 @@ template <class G> struct PanelView {
     g.drawFrame(0, 0, 128, 64); g.drawFrame(2, 2, 124, 60); small(); center(17, "Arresto completato"); large(); center(34, "Puoi spegnere"); center(52, "la macchina");
   }
   void dispense(const PanelStatus& p) {
-    title("EROGAZIONE", p.connected); large();
-    if (p.ice && p.water) { center(28, "GHIACCIO"); center(44, "e ACQUA"); }
-    else { huge(); center(40, p.ice ? "GHIACCIO" : "ACQUA"); }
+    title("EROGAZIONE", p.connected); huge(); center(40, p.ice ? "GHIACCIO" : "ACQUA");
     int n = (p.now / 200) % 6; for (int i = 0; i < 6; ++i) if (i == n) g.drawBox(38 + i * 9, 49, 7, 3); else g.drawFrame(38 + i * 9, 49, 7, 3);
     small(); center(62, "rilascia per fermare");
   }
