@@ -37,9 +37,9 @@ def macchina():
     def badge(n,x,y): R(f'<g class="rl" data-r="{n}"><rect x="{x-17}" y="{y-12}" width="34" height="22" rx="6" class="bx"/><text x="{x}" y="{y+4}" class="c" style="font-size:12.5px;font-weight:700">R{n}</text></g>')
     # circuito frigorifero
     s.p("M105 402V350H105V306","la","")                                   # mandata
-    s.p("M105 182V70H215q0-14 8-14t8 14t8 0t8-14t8 14t8 0t8-14t8 14H470V90","lb","b") # liquido + capillare
-    s.p("M590 90V32H26V440H72","lb","b")                                    # aspirazione
-    R('<g class="hot"><path d="M105 350H205V256" class="la"/><path d="M205 224V101H424" class="la" marker-end="url(#macchinaa)"/></g>')
+    s.p("M105 182V70H215q0-14 8-14t8 14t8 0t8-14t8 14t8 0t8-14t8 14H474V146","lb","") # liquido + capillare
+    s.p("M526 146V32H26V440H72","lb","b")                                    # aspirazione
+    R('<g class="hot"><path d="M105 350H205V256" class="la"/><path d="M205 224V101H472" class="la" marker-end="url(#macchinaa)"/></g>')
     s.t(300,48,"liquido, capillare","m c"); s.t(300,24,"ritorno al compressore","m c"); s.t(312,92,"gas caldo","m c")
     R('<rect x="62" y="182" width="90" height="124" rx="6" class="bx"/><path d="M105 306V294H140V278H74V262H140V246H74V230H140V214H74V198H105V182" class="ln" style="stroke-width:2"/>')
     s.t(112,172,"condensatore","m")
@@ -47,27 +47,23 @@ def macchina():
     R('<g class="cmp"><rect x="72" y="402" width="76" height="82" rx="32" class="bx"/><path d="M96 443h28M110 429v28" class="ln" style="opacity:0"/><circle cx="110" cy="440" r="17" class="lm"/><path d="M103 430L122 440L103 450z" class="fa"/></g>')
     s.t(110,504,"compressore","m c"); badge(8,110,528)
     R('<g class="valve"><path d="M191 226L219 254H191L219 226z" class="bx" style="stroke:var(--s-amb)"/></g>'); badge(7,240,240); s.t(214,272,"valvola","m"); s.t(214,287,"termica","m")
-    # evaporatore
-    R('<rect x="430" y="90" width="180" height="24" rx="5" class="bx evap"/>')
-    for i in range(6):
-        x=448+29*i
-        R(f'<ellipse class="icep" data-i="{i}" cx="{x}" cy="143" rx="11" ry="24" fill="var(--s-ice)" stroke="var(--s-blue)" stroke-width="1"/><rect x="{x-4}" y="114" width="8" height="44" rx="4" class="ln evap" style="fill:var(--s-line);stroke-width:1"/>')
-    s.t(624,107,"evaporatore a dita","m")
-    # vaschetta
-    R('<g class="tray" data-px="390" data-py="150"><path class="trayw" d="M394 158H614V194H394z" fill="var(--s-wat)" opacity=".55"/><path d="M390 146V198H618V152" class="ln" style="stroke-width:3.5"/></g><circle cx="390" cy="150" r="6" class="fb"/>')
-    s.t(382,121,"servo","m e"); s.t(632,186,"vaschetta","m tl")
-    # ghiaccio che cade
-    R('<g class="fall"></g>')
-    # deposito + vite
-    R('<path d="M446 262V372H680V395M712 395V372H716V326H664V262" class="ln" style="stroke-width:2.5"/><g class="bin"></g>')
-    R('<g class="screw"><path d="M452 349H718" class="ln" style="stroke-width:3"/><path class="helix" d="'+" ".join(f"M{460+i*21} 366L{474+i*21} 332" for i in range(12))+'" class="ln" style="stroke:var(--s-ink);stroke-width:2.5;fill:none"/></g>')
+    # evaporatore in sezione: due tubi, ognuno con la sua fila di dita. Perno in (500,165), scala 1,5 px/mm, fronte a destra
+    for i,x in enumerate((474,526)):
+        R(f'<ellipse class="icep" data-i="{i}" cx="{x}" cy="190" rx="10" ry="24" fill="var(--s-ice)" stroke="var(--s-blue)" stroke-width="1"/><rect x="{x-4}" y="160" width="8" height="46" rx="4" class="ln evap" style="fill:var(--s-line);stroke-width:1"/><circle cx="{x}" cy="155" r="9" class="bx evap" style="stroke:var(--s-ink)"/>')
+    s.t(592,118,"evaporatore a dita","m")
+    # vaschetta: arco di raggio 61 con l'asse 13 px sotto il perno; la pala e' incernierata al bordo anteriore
+    R('<path class="trayw" d="M440.6 170A60 60 0 1 0 559.4 170z" fill="var(--s-wat)" opacity=".5"/><g class="tray"><path d="M440 165A61.5 61.5 0 1 0 560 165" class="ln" style="stroke-width:3.5"/></g><path class="pala" d="M560 165V231" class2="" style="fill:none;stroke:var(--s-amb);stroke-width:4;stroke-linecap:round"/><circle class="cern" cx="560" cy="165" r="4.5" class2="" fill="var(--s-amb)"/><circle cx="500" cy="165" r="5.5" class="fr"/>'.replace(' class2=""',''))
+    s.t(424,190,"servo","m e"); R('<path d="M428 186L493 167" class="lm"/>'); s.t(572,190,"pala a pettine","m tl"); s.t(572,234,"vaschetta","m tl")
+    # ripiano con lo scarico, deposito, vite
+    R('<g class="fall"></g><path d="M396 268V292H410V432M430 432V292H566V372H680V395M712 395V372H716V326H664V262" class="ln" style="stroke-width:2.5"/><g class="bin"></g>')
+    R('<g class="screw"><path d="M572 349H718" class="ln" style="stroke-width:3"/><path class="helix" d="'+" ".join(f"M{580+i*21} 366L{594+i*21} 332" for i in range(6))+'" class="ln" style="stroke:var(--s-ink);stroke-width:2.5;fill:none"/></g>')
     R('<rect x="718" y="328" width="50" height="42" rx="7" class="bx"/><text x="743" y="354" class="c" style="font-weight:700">M</text>'); badge(6,790,340); badge(5,790,366)
-    s.t(812,344,"accende la vite","m"); s.t(812,370,"sceglie il verso","m"); s.t(676,290,"deposito e vite","m")
+    s.t(812,344,"accende la vite","m"); s.t(812,370,"sceglie il verso","m"); s.t(676,290,"deposito e vite","m"); s.t(442,320,"scarico dell'acqua","m")
     # serbatoio
     R('<rect x="332" y="432" width="306" height="66" class="tankw" fill="var(--s-wat)" opacity=".5"/><path d="M330 412V500H640V412" class="ln" style="stroke-width:3"/>'); s.t(485,472,"serbatoio dell'acqua","c")
-    R('<path d="M332 478H266M266 446V132H402V142" class="lb pw1" style="stroke:var(--s-wat);stroke-width:3.5"/><circle cx="266" cy="462" r="17" class="bx"/><path d="M258 470L266 452L274 470z" class="fb"/>'); badge(1,228,462); s.t(258,506,"pompa vaschetta","m c")
+    R('<path d="M332 478H266M266 446V132H454V146" class="lb pw1" style="stroke:var(--s-wat);stroke-width:3.5"/><circle cx="266" cy="462" r="17" class="bx"/><path d="M258 470L266 452L274 470z" class="fb"/>'); badge(1,228,462); s.t(258,506,"pompa vaschetta","m c")
     R('<path d="M638 488H656V530H822V478M822 444V404H728V414" class="lb pw4" style="stroke:var(--s-wat);stroke-width:3.5"/><circle cx="822" cy="462" r="17" class="bx"/><path d="M814 470L822 452L830 470z" class="fb"/>'); badge(4,862,462); s.t(846,494,"pompa","m"); s.t(846,509,"bicchiere","m")
-    R('<path d="M680 432L688 512H730L738 432" class="ln" style="stroke-width:2.5"/><g class="glass"></g><rect class="glassw" x="688" y="510" width="42" height="0" fill="var(--s-wat)" opacity=".6"/><path class="jet" d="M728 416V505" style="stroke:var(--s-wat);stroke-width:4;opacity:0"/><path class="fill" d="M402 144V186" style="stroke:var(--s-wat);stroke-width:4;opacity:0"/><path class="pour" d="M404 372V432" style="stroke:var(--s-wat);stroke-width:7;opacity:0"/>')
+    R('<path d="M680 432L688 512H730L738 432" class="ln" style="stroke-width:2.5"/><g class="glass"></g><rect class="glassw" x="688" y="510" width="42" height="0" fill="var(--s-wat)" opacity=".6"/><path class="jet" d="M728 416V505" style="stroke:var(--s-wat);stroke-width:4;opacity:0"/><path class="fill" d="M454 148V176" style="stroke:var(--s-wat);stroke-width:4;opacity:0"/><path class="pour" d="M560 226V288H420V440" style="stroke:var(--s-wat);stroke-width:6;fill:none;opacity:0"/>')
     # cervello
     R('<rect x="742" y="40" width="186" height="104" rx="10" class="bb"/>'); s.t(835,68,"ESP32 Relay X8","t c"); s.t(835,90,"8 relè, 1 servo","m c"); s.t(835,108,"pagina web, OTA","m c"); s.t(835,130,"icecube.local","mo c")
     R('<rect x="812" y="196" width="46" height="78" rx="8" class="bx"/><path d="M828 264h14" class="ln"/>'); s.p("M835 192V148","lb da","b","b"); s.t(870,226,"telefono","m"); s.t(870,176,"Wi-Fi","m")
@@ -339,7 +335,7 @@ def leve():
         g=f'<g transform="translate({x} {y}) rotate({rot})">'
         if acqua: g+=f'<path d="M{-b} 0A{r:.1f} {r:.1f} 0 1 0 {b} 0z" fill="var(--s-wat)" opacity=".45"/>'
         g+=f'<path d="M{-b} 0A{r:.1f} {r:.1f} 0 1 0 {b} 0" class="ln" style="stroke-width:4"/></g>'
-        R(g); an=math.radians(rot); hx,hy=x-b*math.cos(an),y-b*math.sin(an)   # cerniera della pala
+        R(g); an=math.radians(rot); hx,hy=x+b*math.cos(an),y+b*math.sin(an)   # cerniera della pala
         R(f'<path d="M{hx:.1f} {hy:.1f}V{hy+42*K:.1f}" class="la" style="stroke-width:4"/><circle cx="{hx:.1f}" cy="{hy:.1f}" r="5" class="fa"/>')
         for dx in (-17,17): R(f'<circle cx="{x+dx*K}" cy="{y-10}" r="11" class="bx" style="stroke-width:2"/><rect x="{x+dx*K-8}" y="{y}" width="16" height="72" rx="8" style="fill:var(--s-line);stroke:var(--s-ink)"/>')
         R(f'<circle cx="{x}" cy="{y}" r="6" class="fr"/>')
@@ -351,7 +347,7 @@ def leve():
     x2,y2=470,260; vasca(x2,y2,132,False)
     for dx in (-17,17): R(f'<ellipse cx="{x2+dx*K}" cy="{y2+118}" rx="15" ry="20" fill="var(--s-ice)" stroke="var(--s-blue)"/>'); s.p(f"M{x2+dx*K} {y2+146}v22","lb","b")
     s.t(x2,y2+190,"il ghiaccio cade libero","m c")
-    s.t(20,404,"In arancio la pala a pettine, incernierata al bordo.","m"); s.t(20,422,"In rosso il perno, con le dita dell'evaporatore ai lati.","m")
+    s.t(20,404,"In arancio la pala a pettine, incernierata al bordo.","m"); s.t(20,422,"In rosso il perno. Il fronte della macchina è a destra.","m")
     # grafico
     X=lambda d:720+d/132*330; Y=lambda v:400-v/.3*300; s.t(700,34,"Coppia statica sul perno, kg·cm","t")
     for v in (0,.1,.2,.3): R(f'<path d="M720 {Y(v)}H1050" class="lm"/>'); s.t(712,Y(v)+4,f"{v:.1f}".replace(".",","),"m e")

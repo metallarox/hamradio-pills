@@ -62,7 +62,7 @@ const ROWS = [['Servo', null], ['R1 pompa', '--s-blue'], ['R8 compress.', '--s-a
 
 function ice(root) {
   const svg = root.querySelector('svg'), $ = q => svg.querySelector(q), NS = 'http://www.w3.org/2000/svg';
-  const M = new Machine(); let speed = 10, lost = false, ang = 132, grow = [0, 0, 0, 0, 0, 0], tray = 0, bin = 9, gi = 0, gw = 0, fall = [], hist = [], ka = 0, press = null, blade = 0, helix = 0, dumped = false;
+  const M = new Machine(); let speed = 10, lost = false, ang = 132, grow = [0, 0], tray = 0, bin = 6, gi = 0, gw = 0, fall = [], hist = [], ka = 0, press = null, blade = 0, helix = 0, dumped = false;
   root.append(el('<div class="nl-cv ice-strip"><canvas></canvas></div>'));
   root.append(el(`<div class="nl-ctl"><div class="nl-btns"><button data-f="60">Piccolo, 1 min</button><button data-f="180">Medio, 3 min</button><button data-f="300">Grande, 5 min</button><button data-stop>Arresto tutto</button>
     <span class="nl-seg"><span>velocità</span><button data-v="1">1×</button><button data-v="10">10×</button><button data-v="30">30×</button></span></div>
@@ -93,8 +93,8 @@ function ice(root) {
       M.step(); const e = M.e;
       if (e.phase === FILL) tray = Math.min(1, tray + .01 / e.sec[0]);
       if (e.phase === FREEZE) grow = grow.map(() => Math.sqrt((M.t - e.t0) / 300000));
-      if (e.phase === OPEN) tray = 0;
-      if (e.phase === DEICE && M.t - e.t0 > 3500 && !dumped) { dumped = true; const size = 5 + 6 * grow[0]; for (let i = 0; i < 6; i++) fall.push({ x: 448 + 29 * i, y: 143, v: 0, r: size }); grow.fill(0); }
+      if (e.phase === DEICE) tray = 0;
+      if (e.phase === DEICE && M.t - e.t0 > 3500 && !dumped) { dumped = true; const size = 5 + 5 * grow[0]; [474, 474, 474, 526, 526, 526].forEach((x, i) => fall.push({ x, y: 190 - (i % 3) * 14, to: x + (i % 3 - 1) * 12 + (x < 500 ? 10 : 0), v: 0, r: size })); grow.fill(0); }
       if (e.phase === FILL) dumped = false;
       if (M.s.r6 && !M.s.r5 && M.s.hold && M.t % 500 === 0 && bin > 0) { bin--; gi = Math.min(9, gi + 1); }
       if (M.w) gw = Math.min(1, gw + .0025);
@@ -104,16 +104,28 @@ function ice(root) {
   }
   function paint(dt = 0) {
     const e = M.e, s = M.s, target = e.phase === STOP && M.t === 0 ? 132 : e.angle;
-    ang += Math.max(-dt * 350, Math.min(dt * 350, target - ang));
-    $('.tray').setAttribute('transform', `rotate(${(132 - ang) * .63} 390 150)`);
-    const tw = $('.trayw'), y = 194 - 36 * tray; tw.setAttribute('d', `M394 ${y}H614V194H394z`); tw.style.opacity = ang > 100 ? .55 : 0; $('.tl').style.opacity = ang > 100 ? 1 : 0;
-    svg.querySelectorAll('.icep').forEach((p, i) => { p.setAttribute('rx', 4 + 9 * grow[i]); p.setAttribute('ry', 20 + 7 * grow[i]); p.style.opacity = grow[i] > .02 ? 1 : 0; });
-    fall.forEach(f => { f.v += dt * 900; f.y += f.v * dt; }); fall = fall.filter(f => f.y < 330 || (bin = Math.min(30, bin + 1), 0));
+    const rate = speed > 1 && !press ? 900 : 353;       // a 1x la velocita' del servo: 60 gradi in 0,17 s
+    ang += Math.max(-dt * rate, Math.min(dt * rate, target - ang));
+    // vaschetta: arco di raggio 61,5 px con l'asse 13,5 px sotto il perno (500,165). 132 gradi = sotto, 0 = capovolta sopra
+    const rot = 132 - ang, a = rot * Math.PI / 180, hx = 500 + 60 * Math.cos(a), hy = 165 + 60 * Math.sin(a), cx = 500 - 13.5 * Math.sin(a), cy = 165 + 13.5 * Math.cos(a), RR = 60;
+    $('.tray').setAttribute('transform', `rotate(${rot} 500 165)`);
+    const tilt = Math.max(-14, Math.min(14, (ang - prevAng) * 1.2)); prevAng = ang;      // la pala pende dalla cerniera e resta un po' indietro
+    const ta = tilt * Math.PI / 180; $('.pala').setAttribute('d', `M${hx} ${hy}L${hx - 66 * Math.sin(ta)} ${hy + 66 * Math.cos(ta)}`); $('.cern').setAttribute('cx', hx); $('.cern').setAttribute('cy', hy);
+    // acqua: pelo libero sempre orizzontale, il bordo che scende la fa uscire
+    const lowRim = Math.max(hy, 330 - hy), fillY = cy + RR - tray * (cy + RR - 171), lv = Math.max(fillY, lowRim), tw = $('.trayw'), wet = tray > .01 && rot < 92 && lv < cy + RR - 1;
+    if (wet) { const q = Math.sqrt(RR * RR - (lv - cy) ** 2); tw.setAttribute('d', `M${cx - q} ${lv}A${RR} ${RR} 0 ${lv < cy ? 1 : 0} 0 ${cx + q} ${lv}z`); } tw.style.opacity = wet ? .5 : 0;
+    const spill = wet && lowRim > fillY + 1; if (spill) pourT = .35; else pourT = Math.max(0, pourT - dt); $('.pour').setAttribute('d', `${spill ? `M${hx + 5} ${hy}V288` : 'M500 288'}H420V440`); $('.pour').style.opacity = pourT ? .7 : 0;
+    svg.querySelectorAll('.tl').forEach(x => x.style.opacity = ang > 110 ? 1 : 0);
+    svg.querySelectorAll('.icep').forEach((p, i) => { p.setAttribute('rx', 4 + 9 * grow[i]); p.setAttribute('ry', 22 + 6 * grow[i]); p.style.opacity = grow[i] > .02 ? 1 : 0; });
+    // cubetti: cadono sul ripiano, poi la pala che torna avanti li spinge nel deposito
+    fall.forEach(f => { const floor = f.x > 570 ? 330 : 290 - f.r; if (f.y < floor) { f.v += dt * 900; f.y = Math.min(floor, f.y + f.v * dt); } else f.v = 0;
+      if (f.x < 570) f.x += (f.to - f.x) * Math.min(1, dt * 8); if (e.phase !== DEICE && e.phase !== OPEN && f.y > 240 && f.x < hx + f.r + 6) f.x = f.to = hx + f.r + 6; });
+    fall = fall.filter(f => !(f.x > 570 && f.y >= 318) || (bin = Math.min(15, bin + 1), 0));
     dot($('.fall'), fall.length, i => [fall[i].x, fall[i].y], fall.length ? fall[0].r : 6);
-    dot($('.bin'), bin, i => [462 + (i % 10) * 20 + (Math.floor(i / 10) % 2) * 7, 322 - Math.floor(i / 10) * 18], 8.5);
+    dot($('.bin'), bin, i => [577 + (i % 5) * 18 + (Math.floor(i / 5) % 2) * 5, 322 - Math.floor(i / 5) * 17], 8);
     dot($('.glass'), gi, i => [698 + (i % 3) * 11, 500 - Math.floor(i / 3) * 17], 6.5);
     const gl = $('.glassw'); gl.setAttribute('y', 510 - 58 * gw); gl.setAttribute('height', 58 * gw); if (!press && !M.w && !s.active && (gi || gw) && ++idle > 240) { gi = 0; gw = 0; idle = 0; } else if (press) idle = 0;
-    $('.jet').style.opacity = M.w ? .9 : 0; $('.fill').style.opacity = e.pump ? .9 : 0; $('.pour').style.opacity = e.phase === OPEN && ang < 60 ? .7 : 0;
+    $('.jet').style.opacity = M.w ? .9 : 0; $('.fill').style.opacity = e.pump ? .9 : 0;
     if (e.comp) blade += dt * 500; $('.blade').setAttribute('transform', `rotate(${blade % 360})`);
     if (s.r6) helix += dt * (s.r5 ? -45 : 45); $('.helix').setAttribute('transform', `translate(${((helix % 21) + 21) % 21 - 10} 0)`);
     svg.querySelector('.hot').style.opacity = e.valve ? 1 : .22; svg.querySelectorAll('.evap').forEach(x => x.classList.toggle('hot-on', e.valve));
@@ -129,7 +141,7 @@ function ice(root) {
     const note = { ice: '<b class="bad">1200 ms senza messaggi: la vite si è fermata da sola</b>', water: '<b class="bad">1200 ms senza messaggi: la pompa si è spenta da sola</b>', lost: '<b class="bad">il comando non arriva: la rete non c\'è</b>', busy: '<b>la vite è impegnata, riprova tra poco</b>' }[M.msg] || '';
     rd.innerHTML = `<span><b>${NAMES[e.phase]}</b></span>${e.phase === STOP ? '' : `<span>mancano ${nf(e.left(M.t) / 1000, 1)} s</span>`}<span>servo ${e.angle}°</span><span>cicli completati ${e.cycles}</span>${press || s.hold || M.w ? '<span>durante l\'erogazione il tempo va a 1×</span>' : ''}<span>${note}</span>`;
   }
-  let idle = 0, vis = false, last = 0, raf = 0;
+  let idle = 0, prevAng = 132, pourT = 0, vis = false, last = 0, raf = 0;
   const loop = now => { const dt = Math.min(.05, (now - last) / 1000); last = now; const v = press || M.s.hold || M.w ? 1 : speed; acc += dt * 1000 * v; const n = Math.floor(acc / 10) * 10; acc -= n; sim(n); paint(dt); raf = vis ? requestAnimationFrame(loop) : 0; }; let acc = 0;
   go(60); if (matchMedia('(prefers-reduced-motion: reduce)').matches) speed = 1; mark(); sim(60000); ang = M.e.angle; paint();
   new IntersectionObserver(es => { vis = es[0].isIntersecting; if (!vis) up(); if (vis && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }).observe(root);
