@@ -114,7 +114,7 @@ function ice(root) {
     // acqua: pelo libero sempre orizzontale, il bordo che scende la fa uscire
     const lowRim = Math.max(hy, 330 - hy), fillY = cy + RR - tray * (cy + RR - 171), lv = Math.max(fillY, lowRim), tw = $('.trayw'), wet = tray > .01 && rot < 92 && lv < cy + RR - 1;
     if (wet) { const q = Math.sqrt(RR * RR - (lv - cy) ** 2); tw.setAttribute('d', `M${cx - q} ${lv}A${RR} ${RR} 0 ${lv < cy ? 1 : 0} 0 ${cx + q} ${lv}z`); } tw.style.opacity = wet ? .5 : 0;
-    const spill = wet && lowRim > fillY + 1; if (spill) pourT = .35; else pourT = Math.max(0, pourT - dt); $('.pour').setAttribute('d', `${spill ? `M${hx + 5} ${hy}V288` : 'M500 288'}H420V440`); $('.pour').style.opacity = pourT ? .7 : 0;
+    const spill = wet && lowRim > fillY + 1; if (spill) pourT = .35; else pourT = Math.max(0, pourT - dt); $('.pour').setAttribute('d', `${spill ? `M${hx + 5} ${hy}V288` : 'M500 288'}H545V440`); $('.pour').style.opacity = pourT ? .7 : 0;
     svg.querySelectorAll('.tl').forEach(x => x.style.opacity = ang > 110 ? 1 : 0);
     svg.querySelectorAll('.icep').forEach((p, i) => { p.setAttribute('rx', 4 + 9 * grow[i]); p.setAttribute('ry', 22 + 6 * grow[i]); p.style.opacity = grow[i] > .02 ? 1 : 0; });
     // cubetti: cadono sul ripiano, poi la pala che torna avanti li spinge nel deposito
