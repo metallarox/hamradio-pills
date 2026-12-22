@@ -75,7 +75,7 @@ def macchina():
 def blocchi():
     s=S("blocchi",1120,560,"Schema a blocchi di IceCube")
     s.box(30,60,190,92,"Telefono o PC",["browser, nessuna app","http://icecube.local"])
-    s.box(30,230,190,92,"Alimentazione",["12 V in continua","la scheda accetta 7–30 V"],"ba")
+    s.box(30,230,190,92,"Alimentazione",["switching 12 V, 3 A","con banco di condensatori"],"ba")
     s.raw('<rect x="330" y="30" width="370" height="500" rx="14" class="bb"/>'); s.t(515,58,"ESP32 Relay X8","t c")
     s.box(352,76,326,58,"Server web, porta 80",["pagine, comandi, stato in JSON, /update"])
     s.box(352,150,326,74,"loop(): ciclo di produzione",["macchina a stati del ghiaccio","nessun delay tra una fase e l'altra"])
@@ -100,8 +100,8 @@ def collegamenti():
     # P1
     for i,n in enumerate(["7–30 V","GND","5 V"]):
         x=170+i*62; R(f'<rect x="{x-26}" y="222" width="52" height="24" rx="4" class="bg"/><circle cx="{x}" cy="234" r="6" class="bx"/>'); s.t(x,264,n,"m c")
-    s.box(110,60,240,64,"Alimentatore 12 V",["12 V: anche pompe e ventola"],"ba"); s.p("M170 124V218","la","a"); s.p("M232 124V218","ln","n")
-    s.t(160,172,"+","t e"); s.t(242,172,"massa","m")
+    s.box(110,60,240,64,"Alimentatore switching 12 V, 3 A",["scheda, pompe e ventola"],"ba"); s.p("M170 124V218","la","a"); s.p("M232 124V218","ln","n")
+    s.t(160,172,"+","t e"); s.t(242,192,"massa","m"); R('<path d="M170 150H196M206 150H232M196 138v24M206 138v24" class="ln"/><circle cx="170" cy="150" r="4" class="fa"/><circle cx="232" cy="150" r="4" fill="var(--s-ink)"/>'); s.t(242,155,"banco di condensatori","m")
     # pin header
     for x,n in [(730,"23"),(792,"GND"),(890,"21"),(950,"22")]:
         R(f'<circle cx="{x}" cy="234" r="6" class="bx"/>'); s.t(x,258,n,"m c")
@@ -296,7 +296,7 @@ def cablaggio():
     P=[("OLED 2,42 pollici",["SDA 21 · SCL 22 · 3,3 V"],112,2),("Encoder con pulsante",["A 18 · B 19 · tasto 16"],192,1),("Tasto GHIACCIO",["GPIO17 verso massa"],272,1),("Tasto ACQUA",["GPIO4 verso massa"],352,1)]
     for n,q,y,k in P: s.box(960,y-24,176,56,n,q); s.p(f"M902 {y+4}H958" if k==2 else f"M958 {y+4}H902","lb","b",)
     R('<path d="M520 330V384H682V376H815V422" style="display:none"/>'); s.p("M445 360V382H682V440H815V422","la","a"); s.t(738,458,"12 V: scheda, pompe, ventola","m")
-    s.t(720,500,"I GPIO 4, 16, 17, 18 e 19 sono una proposta:",""); s.t(720,520,"il firmware V11 non li usa ancora.","m")
+    s.t(720,500,"I GPIO 4, 16, 17, 18 e 19 sono liberi:",""); s.t(720,520,"li userà il pannello, la V11 non li gestisce ancora.","m")
     return s
 
 ALL=[pannello(),cablaggio(),macchina(),blocchi(),collegamenti(),motore(),stati(),cronogramma(),vite(),rete()]
