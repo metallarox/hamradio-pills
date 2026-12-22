@@ -345,18 +345,21 @@ PROJECTS=[
   tags=["taglio laser","finger joint","Python","DXF","SVG","FreeCAD","LightBurn"],body="tools/progetti/scatolator.html"),
  dict(id="icecube",cat="casa",dir="progetti/icecube",title="IceCube · macchina del ghiaccio con ESP32",img="prj-icecube.jpg",
   meta="ESP32 · 8 relè · servo · web e OTA",repo="https://github.com/metallarox/hamradio-pills/tree/main/progetti/icecube",
-  intro="Una macchina del ghiaccio guasta rimessa al lavoro con una scheda ESP32 a 8 relè e un servo: ciclo automatico, erogazione di ghiaccio e acqua dal telefono e aggiornamenti via Wi-Fi. Con gli schemi, il ciclo animato e due approfondimenti sui comandi via rete e sul servo senza feedback.",
+  intro="Una macchina del ghiaccio guasta rimessa al lavoro con una scheda ESP32 a 8 relè e un servo: ciclo automatico, erogazione di ghiaccio e acqua dal telefono e aggiornamenti via Wi-Fi. Con gli schemi, il ciclo animato e tre approfondimenti: comandi via rete, FreeRTOS e servo senza feedback.",
   tags=["ESP32","relè","servo","macchina a stati","FreeRTOS","OTA","riparazione"],body="tools/progetti/icecube.html"),
 ]
 PRJ_CATS=[("lab","Strumenti e laboratorio","Strumenti da banco e hardware: schede, schemi, modelli 3D e le misure."),
           ("sw","Software e utility","Programmi e piccoli strumenti software per il laboratorio e per il banco, da scaricare e usare."),
           ("casa","Riparazioni e automazione","Apparecchi guasti rimessi in funzione con un'elettronica nuova.")]
 PRJ_INTRO="Strumenti da laboratorio e software di IV3HGA: progetti completi, con schemi, codice e file da scaricare."
+DEEP=[dict(of="icecube",dir="progetti/icecube/freertos",title="FreeRTOS sull'ESP32: due cose insieme",short="FreeRTOS",body="tools/progetti/icecube_freertos.html",
+  intro="Chi spegne la pompa se il programma è occupato? Task, priorità, mutex e interrupt spiegati su un caso vero, la macchina del ghiaccio IceCube, con una simulazione da provare.",
+  tags=["FreeRTOS","ESP32","task","priorità","mutex","interrupt"])]
 def prj_card(pr,up):
     return f'''<article class="mod"><a class="shot" href="{up}{pr["dir"]}/index.html"><img src="{up}assets/{pr["img"]}" alt="{html.escape(pr["title"])}" loading="lazy"></a>
 <div><div class="num">Progetto</div><h3><a class="plain" href="{up}{pr["dir"]}/index.html">{pr["title"]}</a></h3><div class="meta">{pr["meta"]}</div><p>{pr["intro"]}</p>
 <div class="tags">{"".join(f"<span>{t}</span>" for t in pr["tags"])}</div>
-<div class="btns"><a class="btn primary" href="{up}{pr["dir"]}/index.html">Apri il progetto →</a><a class="btn ghost" href="{pr["repo"]}" target="_blank" rel="noopener">GitHub</a></div></div></article>'''
+<div class="btns"><a class="btn primary" href="{up}{pr["dir"]}/index.html">Apri il progetto →</a><a class="btn ghost" href="{pr["repo"]}" target="_blank" rel="noopener">GitHub</a>{"".join(f'<a class="btn ghost" href="{up}{d["dir"]}/index.html">Approfondimento: {d["short"]}</a>' for d in DEEP if d["of"]==pr["id"])}</div></div></article>'''
 W(os.path.join(ROOT,"progetti","index.html"),head("Progetti · Ham Radio Pills",PRJ_INTRO,"../")+topbar("../",[("Home","../index.html"),("Progetti",None)])+f'''
 <header class="chero"><div class="wrap"><span class="kicker">Ham Radio Pills</span><h1>Progetti</h1><p class="lead">{PRJ_INTRO}</p><div class="cstats">{len(PROJECTS)} {"progetto" if len(PROJECTS)==1 else "progetti"}</div></div></header>
 {"".join(f'''<section class="chapter prjgroup" id="{k}"><div class="wrap"><span class="kicker">Progetti</span><h2>{t}</h2><p class="sub">{d}</p>{"".join(prj_card(pr,"../") for pr in PROJECTS if pr["cat"]==k)}</div></section>''' for k,t,d in PRJ_CATS)}<div style="height:50px"></div>
@@ -370,7 +373,15 @@ for k,pr in enumerate(PROJECTS):
 <div class="tags dark">{"".join(f"<span>{t}</span>" for t in pr["tags"])}</div></div></header>
 {body}<script type="importmap">{{"imports":{{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}}}</script><script type="module" src="{up}assets/viewer3d.js?v={_v('assets/viewer3d.js')}"></script><script src="{up}assets/needle-lab.js?v={_v('assets/needle-lab.js')}" defer></script><script src="{up}assets/eload-lab.js?v={_v('assets/eload-lab.js')}" defer></script><script src="{up}assets/box-lab.js?v={_v('assets/box-lab.js')}" defer></script><div class="wrap">{pg}<div style="height:30px"></div></div>
 {FOOT}</body></html>''')
-LATEST=[("Progetto",pr["title"],pr["intro"],f'{pr["dir"]}/index.html') for pr in PROJECTS[::-1][:3]]
+# --- approfondimenti: pagine figlie di un progetto
+for d in DEEP:
+    up="../../../"; pr=next(p for p in PROJECTS if p["id"]==d["of"]); name=pr["title"].split(" · ")[0]
+    W(os.path.join(ROOT,d["dir"],"index.html"),head(f'{d["title"]} · Ham Radio Pills',d["intro"],up)+topbar(up,[("Home",f"{up}index.html"),("Progetti",f"{up}progetti/index.html"),(name,"../index.html"),(d["short"],None)])+f'''
+<header class="chero"><div class="wrap"><span class="kicker">Approfondimento · {name}</span><h1>{d["title"]}</h1><p class="lead">{d["intro"]}</p>
+<div class="tags dark">{"".join(f"<span>{t}</span>" for t in d["tags"])}</div></div></header>
+{open(os.path.join(ROOT,d["body"])).read()}<div class="wrap"><div style="height:30px"></div></div>
+{FOOT}</body></html>''')
+LATEST=[("Approfondimento",d["title"],d["intro"],f'{d["dir"]}/index.html') for d in DEEP[::-1][:1]]+[("Progetto",pr["title"],pr["intro"],f'{pr["dir"]}/index.html') for pr in PROJECTS[::-1][:2]]
 sect="".join(f'''<div class="secblock" id="{x["id"]}"><span class="kicker">{x["kicker"]}</span><h2>{x["title"]}</h2><p class="sub">{x["intro"]}</p><div class="toc">'''+"".join(f'<a href="../{cdir(c)}/index.html"><small>{c["num"]} · {len(c["mods"])} {"modulo" if len(c["mods"])==1 else "moduli"}</small><h3>{c["title"]}</h3><p>{c["intro"]}</p><span class="go">Vai al capitolo →</span></a>' for c in (_byid[i] for i in x["ids"]))+'</div></div>' for x in SECTIONS)
 COURSE_INTRO="Un corso in pillole di elettronica e radiofrequenza per il laboratorio e la stazione: il multimetro e l'oscilloscopio, l'LCR meter, il VNA e la carta di Smith, l'analizzatore di spettro, il generatore e il wattmetro RF, e poi decibel, modulazioni, FT8, accesso multiplo, telefonia, rumore e correnti di modo comune."
 W(os.path.join(ROOT,"corso","index.html"),head("Il corso · Ham Radio Pills",COURSE_INTRO,"../")+topbar("../",[("Home","../index.html"),("Corso",None)])+f'''
