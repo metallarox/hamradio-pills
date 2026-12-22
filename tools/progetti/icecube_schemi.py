@@ -86,8 +86,8 @@ def blocchi():
     for i,(r,n,c,v) in enumerate(L):
         y=30+i*57; s.raw(f'<rect x="780" y="{y}" width="310" height="44" rx="9" class="{c}"/>'); s.t(796,y+27,r,"t"); s.t(870,y+27,n); s.t(1076,y+27,v,"m e"); s.p(f"M730 {y+22}H778","ln","n")
     s.raw('<path d="M730 394V457" class="ln"/>')
-    s.box(780,440,310,44,"Servo della vaschetta",[],"bb"); s.box(780,494,310,44,"Display ed encoder (in arrivo)",[],"bx")
-    s.p("M430 510V518H755V462H778","lb","b"); s.p("M430 518H755V516H778","lb da","b")
+    s.box(780,440,310,44,"Servo della vaschetta",[],"bb"); s.box(780,494,310,44,"Display, encoder e tasti",[],"bx")
+    s.p("M430 510V518H755V462H778","lb","b"); s.p("M430 518H755V516H778","lb","b")
     return s
 
 # ---------------------------------------------------------------- 3 · collegamenti
@@ -159,7 +159,7 @@ def stati():
         x=30+i*216; s.box(x,220,190,92,a,[b,c],k)
         if i<4: s.p(f"M{x+190} 266H{x+214}")
     s.p("M655 110V165H125V218"); s.p("M989 312V360H125V314"); s.t(557,352,"ciclo completato: si riparte dal carico","m c")
-    s.raw('<rect x="30" y="386" width="1054" height="60" rx="10" class="ba"/>'); s.t(557,411,"Compressore (R8) e ventola (R2) restano accesi in tutte le fasi, sghiaccio compreso","t c"); s.t(557,432,"ARRESTO TUTTO, aggiornamento firmware o Wi-Fi perso: da qualunque stato si torna a Fermo","m c")
+    s.raw('<rect x="30" y="386" width="1054" height="60" rx="10" class="ba"/>'); s.t(557,411,"Compressore (R8) e ventola (R2) restano accesi in tutte le fasi, sghiaccio compreso","t c"); s.t(557,432,"ARRESTO TUTTO, aggiornamento firmware o Wi-Fi perso in un ciclo avviato dal web: si torna subito a Fermo","m c")
     s.t(850,68,"L'overshoot si ripete a ogni","m"); s.t(850,85,"chiusura, prima di dare acqua.","m")
     return s
 
@@ -294,7 +294,7 @@ def cablaggio():
     P=[("OLED 2,42 pollici",["SDA 21 · SCL 22 · 3,3 V"],112,2),("Encoder con pulsante",["A 18 · B 19 · tasto 16"],192,1),("Tasto GHIACCIO",["GPIO17 verso massa"],272,1),("Tasto ACQUA",["GPIO4 verso massa"],352,1)]
     for n,q,y,k in P: s.box(960,y-24,176,56,n,q); s.p(f"M902 {y+4}H958" if k==2 else f"M958 {y+4}H902","lb","b",)
     R('<path d="M520 330V384H682V376H815V422" style="display:none"/>'); s.p("M445 360V382H682V440H815V422","la","a"); s.t(738,458,"12 V: scheda, servo, pompe, ventola","m")
-    s.t(720,500,"I GPIO 4, 16, 17, 18 e 19 sono liberi:",""); s.t(720,520,"li userà il pannello, la V11 non li gestisce ancora.","m")
+    s.t(720,500,"GPIO 4, 16, 17, 18 e 19:",""); s.t(720,520,"li usano encoder e tasti dalla V12.","m")
     return s
 
 # ---------------------------------------------------------------- 10 · banco di condensatori
@@ -360,7 +360,46 @@ def leve():
     s.t(590,522,"Pesi della vaschetta stimati, acqua alla capienza massima. Non comprende inerzia, attriti, pala e ghiaccio: sono nella tabella.","m c")
     return s
 
-ALL=[banco(),impedenza(),leve(),pannello(),cablaggio(),macchina(),blocchi(),collegamenti(),motore(),stati(),cronogramma(),vite(),rete()]
+# ---------------------------------------------------------------- 13 · collegamento di display, encoder e tasti
+def display():
+    s=S("display",1120,520,"Collegamento di display OLED, encoder e pulsanti all'ESP32"); R=s.raw
+    R('<rect x="430" y="40" width="190" height="440" rx="12" class="bb"/>'); s.t(525,70,"ESP32","t c"); s.t(525,90,"fori laterali della scheda","m c")
+    def pin(x,y,n,al): R(f'<circle cx="{x}" cy="{y}" r="5" class="bx"/>'); s.t(x+(-14 if al=="e" else 14),y+4,n,"mo "+al)
+    # OLED a sinistra
+    R('<rect x="40" y="110" width="250" height="170" rx="10" class="bx"/><rect x="60" y="150" width="150" height="86" rx="4" style="fill:#05090f;stroke:var(--s-line)"/>'); s.t(135,190,"128 × 64","m c"); s.t(60,136,"OLED 2,42 pollici, SSD1309","t"); s.t(60,262,"indirizzo I²C 0x3C","m")
+    for y,a,b,c in ((170,"VCC","3V3","la"),(195,"GND","GND","ln"),(220,"SCL","22","lb"),(245,"SDA","21","lb")):
+        s.p(f"M290 {y}H425",c,""); R(f'<circle cx="290" cy="{y}" r="5" class="bx"/>'); s.t(278,y+4,a,"mo e"); pin(430,y,b,"")
+    # destra: encoder e tasti
+    s.box(860,60,220,170,"",[],"bx"); s.t(970,88,"Encoder con pulsante","t c"); R('<circle cx="985" cy="150" r="38" class="bb"/><circle cx="985" cy="150" r="25" class="bx"/><path d="M985 128v10" class="ln" style="stroke-width:3"/>')
+    for y,a,b in ((115,"A","18"),(145,"B","19"),(175,"SW","16")): s.p(f"M620 {y}H860","lb",""); R(f'<circle cx="860" cy="{y}" r="5" class="bx"/>'); s.t(872,y+4,a,"mo"); pin(620,y,b,"e")
+    R('<circle cx="860" cy="205" r="5" class="bx"/>'); s.t(872,209,"GND","mo")
+    for y,n,b,c in ((290,"GHIACCIO","17","var(--s-ice)"),(370,"ACQUA","4","#2f9fd8")):
+        s.p(f"M620 {y}H880M920 {y}H1000","lb",""); R(f'<circle cx="880" cy="{y}" r="4" class="bx"/><circle cx="920" cy="{y}" r="4" class="bx"/><path d="M874 {y-12}H926M900 {y-12}v-10" class="ln"/><circle cx="900" cy="{y-28}" r="7" style="fill:{c};stroke:var(--s-ink)"/>'); s.t(918,y-24,n,"t"); pin(620,y,b,"e")
+    R('<path d="M860 205H820V440M1000 290V440M1000 370V440M620 440H1000" class="ln"/><circle cx="820" cy="440" r="4" fill="var(--s-ink)"/><circle cx="1000" cy="370" r="4" fill="var(--s-ink)"/>'); pin(620,440,"GND","e")
+    R('<path d="M640 115v-28M640 145v-58" style="display:none"/>'); s.t(640,470,"massa comune a encoder e tasti","m")
+    s.t(40,330,"I pull-up dei tasti sono quelli interni dell'ESP32:","m"); s.t(40,348,"a riposo il pin è alto, premuto va a massa.","m"); s.t(40,378,"Il display va a 3,3 V: così anche SDA e SCL","m"); s.t(40,396,"restano a 3,3 V, il massimo per l'ESP32.","m")
+    s.t(40,426,"ON/OFF non è qui: agisce sulla 230 V.","m")
+    return s
+
+# ---------------------------------------------------------------- 14 · mappa delle schermate (immagini generate dal firmware)
+def menu():
+    import base64
+    s=S("menu",1180,700,"Mappa delle schermate del display e dei comandi"); R=s.raw
+    def scr(n,x,y,cap):
+        d=base64.b64encode(open(os.path.join(IMG,"display",n+".png"),"rb").read()).decode()
+        R(f'<rect x="{x-6}" y="{y-6}" width="204" height="108" rx="8" style="fill:#05090f;stroke:var(--s-line);stroke-width:1.5"/><image x="{x}" y="{y}" width="192" height="96" href="data:image/png;base64,{d}" style="image-rendering:pixelated"/>'); s.t(x+96,y+122,cap,"t c")
+    scr("boot_ok",36,50,"Accensione"); scr("home",340,50,"Pronta"); scr("menu",644,50,"Menu"); scr("rete",948,50,"Rete")
+    scr("run_congela",340,270,"Ciclo"); scr("conferma_si",644,270,"Conferma"); scr("arresto_sghiaccio",948,270,"Scarico e sghiaccio"); scr("spegni",948,510,"Si può spegnere")
+    scr("ghiaccio",36,510,"Tasto GHIACCIO"); scr("acqua",340,510,"Tasto ACQUA")
+    s.p("M236 98H330"); s.t(283,88,"3 s","m c"); s.p("M540 98H634","ln","n","n"); s.t(587,88,"gira","m c"); s.p("M844 98H938","ln","n","n"); s.t(891,88,"premi","m c")
+    s.p("M390 178V262","lb","b"); s.t(382,224,"premi: medio, 3 min","m e"); s.p("M660 178V214H500V262","lb","b"); s.t(580,206,"premi: avvia il ciclo scelto","m c")
+    s.p("M540 300H634","la","a"); s.t(587,290,"tieni 1,5 s","m c"); s.p("M634 344H542","ln","n"); s.t(587,362,"No, o 15 s","m c")
+    s.p("M844 318H938","lr","r"); s.t(891,308,"Sì","m c"); s.p("M1044 398V502","lr","r"); s.t(1054,450,"13 s, poi spegne","m"); s.t(1054,467,"tutti i relè","m")
+    s.t(36,470,"Le due erogazioni compaiono sopra qualunque schermata,","m"); s.t(36,488,"finché si tiene premuto il tasto.","m")
+    s.t(640,560,"Dopo «Puoi spegnere la macchina»","m"); s.t(640,578,"un tocco riporta a «Pronta».","m")
+    return s
+
+ALL=[display(),menu(),banco(),impedenza(),leve(),pannello(),cablaggio(),macchina(),blocchi(),collegamenti(),motore(),stati(),cronogramma(),vite(),rete()]
 if __name__=="__main__":
     f=os.path.join(HERE,"icecube.html"); h=open(f).read()
     for s in ALL:

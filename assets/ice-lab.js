@@ -1,22 +1,30 @@
 // Ham Radio Pills · animazione di IceCube ("ice"): il ciclo della macchina del ghiaccio.
-// Engine e Screw riscrivono in JavaScript cycle_engine.h e dispenser_engine.h del firmware V11, stesse fasi e stessi tempi (ms).
+// Engine e Screw riscrivono in JavaScript cycle_engine.h e dispenser_engine.h del firmware, stesse fasi e stessi tempi (ms).
 (() => {
-const FILL = 0, FREEZE = 1, OPEN = 2, DEICE = 3, CLOSE = 4, PREP = -1, STOP = -3, OVER = -4, MOVE = -5;
+const FILL = 0, FREEZE = 1, OPEN = 2, DEICE = 3, CLOSE = 4, PREP = -1, WAIT = -2, STOP = -3, OVER = -4, MOVE = -5;
 class Engine {
   constructor() { this.sec = [15, 60, 3, 10, 3]; this.hi = 132; this.lo = 0; this.ov = 145; this.ovMs = 500; this.phase = STOP; this.angle = 0; this.cycles = 0; this.t0 = 0; this.dur = 0; this.off(); }
   off() { this.pump = this.valve = this.comp = false; }
-  stop() { this.phase = STOP; this.off(); this.dur = 0; }
+  stop() { this.phase = STOP; this.off(); this.dur = 0; this.finishing = this.finished = this.dry = false; }
   left(t) { return Math.max(0, this.t0 + this.dur - t); }
-  start(t) { this.cycles = 0; this.over(PREP, t); }
+  start(t, wait = 0) { this.cycles = 0; this.finishing = this.finished = this.dry = false; if (wait) { this.off(); this.phase = WAIT; this.t0 = t; this.dur = wait; } else this.over(PREP, t); }
+  finish(t) {                                           // arresto con scarico: vaschetta a 0 gradi, sghiaccio, tutto spento
+    if (this.phase === STOP || this.finishing) return;
+    this.finishing = true; if (this.phase === OPEN || this.phase === DEICE) return;
+    this.dry = !this.comp; this.enter(OPEN, t); if (this.dry) this.comp = false;
+  }
+  finishLeft(t) { return this.left(t) + (this.phase === OPEN && !this.dry ? this.sec[DEICE] * 1000 : 0); }
   over(next, t) { this.after = next; this.set(MOVE, t, this.sec[CLOSE] * 1000, this.hi); }
   set(ph, t, dur, a) { this.phase = ph; this.t0 = t; this.dur = dur; this.angle = a; this.comp = true; this.pump = ph === FILL; this.valve = ph === DEICE; }
   enter(ph, t) { this.set(ph, t, this.sec[ph] * 1000, ph === OPEN || ph === DEICE ? this.lo : this.hi); }
   tick(t, done) {
     if (this.phase === STOP || this.left(t)) return;
-    if (this.phase === MOVE) this.set(OVER, t, this.ovMs, this.ov);
+    if (this.phase === WAIT) this.over(PREP, t);
+    else if (this.phase === MOVE) this.set(OVER, t, this.ovMs, this.ov);
     else if (this.phase === OVER) this.after === PREP ? this.set(PREP, t, this.sec[CLOSE] * 1000, this.hi) : this.enter(CLOSE, t);
     else if (this.phase === PREP) this.enter(FILL, t);
     else if (this.phase === DEICE && !done) this.valve = false;
+    else if (this.finishing && (this.phase === DEICE || this.dry)) { this.stop(); this.finished = true; }
     else if (this.phase === CLOSE) { this.cycles++; this.enter(FILL, t); }
     else if (this.phase === DEICE) this.over(CLOSE, t);
     else this.enter(this.phase + 1, t);
@@ -54,6 +62,7 @@ class Machine {
   stop() { this.e.stop(); this.s.reset(); this.w = this.pend = this.req = false; }
 }
 if (typeof module !== 'undefined') { module.exports = { Machine }; return; }
+window.IceMachine = Machine;
 
 const nf = (x, d = 1) => x.toFixed(d).replace('.', ',');
 const el = h => { const d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstElementChild; };
