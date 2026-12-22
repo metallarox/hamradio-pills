@@ -100,14 +100,14 @@ def collegamenti():
     # P1
     for i,n in enumerate(["7–30 V","GND","5 V"]):
         x=170+i*62; R(f'<rect x="{x-26}" y="222" width="52" height="24" rx="4" class="bg"/><circle cx="{x}" cy="234" r="6" class="bx"/>'); s.t(x,264,n,"m c")
-    s.box(110,60,240,64,"Alimentatore switching 12 V, 3 A",["scheda, pompe e ventola"],"ba"); s.p("M170 124V218","la","a"); s.p("M232 124V218","ln","n")
+    s.box(110,60,240,64,"Alimentatore switching 12 V, 3 A",["scheda, servo, pompe e ventola"],"ba"); s.p("M170 124V218","la","a"); s.p("M232 124V218","ln","n")
     s.t(160,172,"+","t e"); s.t(242,192,"massa","m"); R('<path d="M170 150H196M206 150H232M196 138v24M206 138v24" class="ln"/><circle cx="170" cy="150" r="4" class="fa"/><circle cx="232" cy="150" r="4" fill="var(--s-ink)"/>'); s.t(242,155,"banco di condensatori","m")
     # pin header
     for x,n in [(730,"23"),(792,"GND"),(890,"21"),(950,"22")]:
         R(f'<circle cx="{x}" cy="234" r="6" class="bx"/>'); s.t(x,258,n,"m c")
     s.t(990,239,"GPIO sui fori laterali","m")
     s.box(660,60,190,64,"Servo della vaschetta",["segnale, +, massa"],"bb"); s.p("M730 226V126","lb","b"); s.p("M792 226V126","ln","n"); s.t(722,186,"segnale","m e"); s.t(800,186,"massa","m")
-    s.box(420,60,170,64,"Alimentazione servo",["entro i limiti del servo"],"ba"); s.p("M590 92H658","la","a"); s.p("M505 124V150H790","ln",""); R('<circle cx="792" cy="150" r="4" fill="var(--s-ink)"/>'); s.t(610,144,"massa in comune","m c")
+    s.p("M294 222V198H620V92H658","la","a"); s.t(460,190,"5 V dal convertitore della scheda","m c")
     s.box(900,60,200,64,"Pannello frontale",["OLED ed encoder, I²C"]); s.p("M890 226V160H950V126","lb da","b"); s.p("M950 226V174H990V126","lb da","b"); s.t(1000,170,"SDA 21, SCL 22","m")
     G=[32,33,25,26,27,14,12,13]
     N=[("Pompa","vaschetta"),("Ventola",""),("Libero","AUX"),("Pompa","bicchiere"),None,None,("Valvola","termica"),("Compressore","")]
@@ -286,7 +286,7 @@ def cablaggio():
     R('<path d="M425 134V188" class="lm da"/>')
     s.p("M478 143H600V398","lr",""); s.p("M478 196H570V398","ln","")
     s.t(176,136,"L","m c"); s.t(176,190,"N","m c")
-    s.box(370,400,274,60,"Relè 5–8: carichi a 230 V",["compressore, valvola, vite"],"ba"); s.box(370,300,150,60,"Alimentatori",["12 V e servo"],"ba")
+    s.box(370,400,274,60,"Relè 5–8: carichi a 230 V",["compressore, valvola, vite"],"ba"); s.box(370,300,150,60,"Alimentatore",["12 V, 3 A"],"ba")
     s.p("M600 330H522","lr","r"); s.p("M570 344H522","ln","n"); R('<circle cx="600" cy="330" r="4" class="fr"/><circle cx="570" cy="344" r="4" fill="var(--s-ink)"/>')
     R('<path d="M99 210V430H368" style="fill:none;stroke:var(--s-grn);stroke-width:2.4"/>'); s.t(112,420,"terra: mai interrotta","m")
     s.p("M312 143V276","lr","r"); s.p("M250 196V276","ln","n"); R('<circle cx="312" cy="143" r="4" class="fr"/><circle cx="250" cy="196" r="4" fill="var(--s-ink)"/>')
@@ -295,7 +295,7 @@ def cablaggio():
     s.box(730,90,170,330,"ESP32",["bassa tensione","su cavo separato"],"bb")
     P=[("OLED 2,42 pollici",["SDA 21 · SCL 22 · 3,3 V"],112,2),("Encoder con pulsante",["A 18 · B 19 · tasto 16"],192,1),("Tasto GHIACCIO",["GPIO17 verso massa"],272,1),("Tasto ACQUA",["GPIO4 verso massa"],352,1)]
     for n,q,y,k in P: s.box(960,y-24,176,56,n,q); s.p(f"M902 {y+4}H958" if k==2 else f"M958 {y+4}H902","lb","b",)
-    R('<path d="M520 330V384H682V376H815V422" style="display:none"/>'); s.p("M445 360V382H682V440H815V422","la","a"); s.t(738,458,"12 V: scheda, pompe, ventola","m")
+    R('<path d="M520 330V384H682V376H815V422" style="display:none"/>'); s.p("M445 360V382H682V440H815V422","la","a"); s.t(738,458,"12 V: scheda, servo, pompe, ventola","m")
     s.t(720,500,"I GPIO 4, 16, 17, 18 e 19 sono liberi:",""); s.t(720,520,"li userà il pannello, la V11 non li gestisce ancora.","m")
     return s
 
