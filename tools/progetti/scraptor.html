@@ -1,0 +1,75 @@
+<section class="prj"><div class="wrap">
+<div class="prj-intro"><div>
+<img class="sc-logo" src="img/logo.png" alt="Scraptor">
+<h2>Uno sfrido, una foto, il contorno in scala 1:1</h2>
+<p>Chi taglia al laser accumula ritagli. Sono quasi sempre storti, con angoli mancanti e fori di lavori precedenti, e capire se un pezzo ci sta sopra vuol dire provare a occhio.</p>
+<p><b>Scraptor</b> parte da una foto. Alcuni <b>marker ArUco</b> di misura nota gli dicono da dove è stata scattata; il programma raddrizza l'immagine, riconosce il pezzo con i suoi fori e salva un <b>SVG in millimetri</b> da importare in LightBurn come contenitore per il nesting.</p>
+<p>Gira sul PC, in Python, e si usa dal browser: con il <b>telefono</b> al banco, sulla rete di casa, oppure con una <b>webcam USB</b> montata sul laser. Le foto restano sul tuo computer.</p>
+<div class="btns"><a class="btn primary" href="download/Scraptor-1.0-source.zip" download>⬇ Scraptor 1.0 (ZIP)</a><a class="btn ghost" href="download/tavola_A2.pdf" target="_blank" rel="noopener">Tavola A2 (PDF)</a><a class="btn ghost" href="download/laser_piastrine.pdf" target="_blank" rel="noopener">Piastrine per il laser (PDF)</a></div>
+<p class="vnote">Versione <b>1.0</b> del 24 dicembre 2026, la prima. Finora è stata provata con <b>immagini simulate</b>, non ancora su una macchina vera: prima di tagliare controlla sempre la posizione con il Frame di LightBurn.</p>
+</div>
+<a class="prj-hero" href="img/contorno.png" target="_blank" rel="noopener"><img src="img/contorno.png" alt="Il contorno di uno sfrido riconosciuto da Scraptor"></a></div>
+
+<h2>Due modi di usarlo</h2>
+<div class="grid3 prj-cards">
+<div class="card"><h4>Al banco, con il telefono</h4><p>Stampi una <b>tavola</b> con i marker lungo il bordo, ci appoggi lo sfrido e scatti dall'alto. Il telefono si collega inquadrando un QR: niente app da installare. Comodo per catalogare i ritagli.</p></div>
+<div class="card"><h4>Sul laser, con la webcam</h4><p>Quattro <b>piastrine</b> restano fisse agli angoli della macchina. L'SVG esce già nella posizione del pezzo sul piano: lo sfrido non si sposta, si dispongono i pezzi e si taglia.</p></div>
+<div class="card"><h4>Il contorno si corregge</h4><p>I punti si trascinano con il dito o con il mouse, si aggiungono e si tolgono. Un <b>margine di sicurezza</b> restringe il contorno prima di salvarlo, e gli sfridi salvati restano in elenco.</p></div>
+</div>
+
+<h3>Le schermate</h3>
+<div class="gallery">
+<a href="img/webcam.png" target="_blank" rel="noopener"><img src="img/webcam.png" alt="" loading="lazy"><span>La webcam dal vivo e i quattro passi della taratura (immagine simulata).</span></a>
+<a href="img/telefono.png" target="_blank" rel="noopener"><img src="img/telefono.png" alt="" loading="lazy"><span>La pagina sul telefono, con uno sfrido sulla tavola A2 (foto simulata).</span></a>
+<a href="img/contorno.png" target="_blank" rel="noopener"><img src="img/contorno.png" alt="" loading="lazy"><span>Il contorno trovato sul nido d'ape, foro compreso (immagine simulata).</span></a>
+</div>
+</div></section>
+
+<section class="vezzo" id="come-funziona"><div class="wrap">
+<span class="kicker">Approfondimento</span>
+<h2>Dalla foto ai millimetri</h2>
+<p class="lead2">Una foto non ha una scala: lo stesso pezzo è grande o piccolo a seconda di quanto è vicino. Per misurare serve sapere dov'era la fotocamera, e i marker servono a questo.</p>
+<div class="mgrid2"><div>
+<h3>1 · Ogni marker vale quattro punti</h3>
+<p>Un marker ArUco è un quadrato con un numero scritto dentro. Il programma sa quale marker è e dove si trova, quindi ognuno dà <b>quattro angoli</b> di posizione nota. Con qualche marker sparso sui lati si ricavano posizione e inclinazione della fotocamera.</p>
+<h3>2 · Lo spessore conta</h3>
+<p>La faccia superiore del pezzo è più vicina all'obiettivo della tavola, e sembra più grande. Con la fotocamera ad altezza D e un pezzo spesso t:</p>
+<div class="nl-eq">ingrandimento = D / (D − t)</div>
+<p>A 250 mm di altezza, un pezzo da 6 mm lungo 300 mm sembrerebbe lungo 307 mm. Per questo Scraptor chiede lo spessore e raddrizza la foto <b>alla quota della faccia superiore</b>.</p>
+</div><div>
+<h3>3 · Trovare il pezzo</h3>
+<p>Sulla tavola il fondo è uniforme: è pezzo quello che cambia tinta, mentre un'ombra scurisce senza cambiarla. Sul nido d'ape questo non basta, e il programma confronta l'immagine con una <b>foto del piano vuoto</b>, riportata allo stesso punto di vista.</p>
+<h3>4 · Lo zero della macchina</h3>
+<p>Per la webcam il laser incide nove marker su un cartoncino, in <b>coordinate note</b>. Una foto che li inquadra insieme alle piastrine lega le une agli altri. Da lì in poi bastano le piastrine, anche se il coperchio si richiude ogni volta in modo un po' diverso.</p>
+</div></div>
+</div></section>
+
+<section class="prj"><div class="wrap">
+<h2 id="webcam">Webcam e marker sul laser</h2>
+<div class="mgrid2"><div>
+<p>Lo schema è disegnato sulle misure della <b>Toocaa L2</b> (area di lavoro 415 × 395 mm), ma l'area si imposta nel programma. Prima di forare o incollare, controlla gli spazi reali sulla tua macchina.</p>
+<ul><li><b>Marker:</b> fuori dall'area di lavoro, fissi al telaio e non al nido d'ape, più in basso della corsa della testa.</li>
+<li><b>Webcam:</b> sotto la copertura, al centro, puntata in basso. Fuoco fisso e almeno 120° in diagonale, perché la distanza dal piano è poca.</li>
+<li><b>Foro:</b> solo per il cavo, da chiudere con un passacavo opaco. La copertura è una <b>protezione dal raggio</b>: non lasciare aperture libere e verifica che il sensore del coperchio funzioni ancora.</li></ul>
+</div><div>
+<a class="prj-hero hw" href="img/schema.svg" target="_blank" rel="noopener"><img src="img/schema.svg" alt="Schema: piastrine con i marker ai quattro angoli fuori dall'area di lavoro, webcam al centro sotto la copertura" loading="lazy"></a>
+</div></div>
+
+<h2>Passo per passo</h2>
+<div class="sc-steps">
+<div class="sc-step"><b>1</b><div><h4>Avvia</h4><p>Con Python 3: <code>pip install -r requirements.txt</code>, poi <code>python scraptor.py</code>. Si apre il browser, con il QR per il telefono.</p></div></div>
+<div class="sc-step"><b>2</b><div><h4>Prepara i marker</h4><p>Stampa la tavola al 100% e scrivi nel programma la distanza misurata tra i marker d'angolo: corregge la scala della stampante.</p></div></div>
+<div class="sc-step"><b>3</b><div><h4>Tara la webcam</h4><p>Una volta sola: obiettivo, posizione con il cartoncino inciso, foto del piano vuoto. Il programma guida un passo alla volta.</p></div></div>
+<div class="sc-step"><b>4</b><div><h4>Scatta</h4><p>Scrivi lo spessore misurato con il calibro e scatta, dal telefono o dalla webcam.</p></div></div>
+<div class="sc-step"><b>5</b><div><h4>Controlla e salva</h4><p>Sistema i punti se serve, scegli il margine e salva l'SVG.</p></div></div>
+<div class="sc-step"><b>6</b><div><h4>Disponi i pezzi</h4><p>In LightBurn attiva <b>Allow Importing to Tool Layers</b>: il contorno va su T2, che non viene mai tagliato. Per gli SVG dalla webcam seleziona tutto e premi <b>P</b>.</p></div></div>
+</div>
+
+<h2>I limiti</h2>
+<table><tr><th>Caso</th><th>Cosa succede</th></tr>
+<tr><td><b>Pezzo dello stesso colore del fondo</b></td><td>Non si distingue. Metti sotto un cartoncino di colore diverso.</td></tr>
+<tr><td><b>Ombre forti</b></td><td>Possono allargare il contorno di diversi millimetri. Usa luce diffusa o alza «Ignora ombre».</td></tr>
+<tr><td><b>Pezzi spessi</b></td><td>Si vedono anche le pareti dei fori: aumenta il margine.</td></tr>
+<tr><td><b>Fori nel nesting</b></td><td>Non tutti i programmi di nesting li evitano: controlla prima di tagliare.</td></tr></table>
+<div class="btns"><a class="btn primary" href="download/Scraptor-1.0-source.zip" download>⬇ Scarica Scraptor 1.0</a><a class="btn ghost" href="download/tavola_A2_fogli_A4.pdf" target="_blank" rel="noopener">Tavola A2 su fogli A4</a><a class="btn ghost" href="download/laser_piastrine.svg" download>Piastrine (SVG)</a><a class="btn ghost" href="download/foglio_obiettivo.pdf" target="_blank" rel="noopener">Foglio per l'obiettivo</a></div>
+</div></section>
