@@ -287,12 +287,29 @@ def posa_staffa(s, o):
     """staffa nella posizione di montaggio"""
     return s.rotate((0, 0, 0), (0, 1, 0), 180).translate((o["pcb_c"][0], o["pcb_c"][1] + o["st_y"], o["st_z"] + o["st_aria"] + o["st_sp"]))
 
+# pomello per encoder EC11 con albero a D da 6 mm, lungo 20 mm dal corpo
+POM = dict(d=16.0, h=18.0, foro=6.15, piatto=4.65, d_lungo=9.0, foro_h=16.5, dado_d=12.4, dado_h=3.5, tacche=20, aria=1.0)
+
+def pomello(k):
+    """faccia superiore a Z=0 (sul piatto di stampa), apertura verso l'alto"""
+    R, H = k["d"]/2, k["h"]; c = cq.Workplane("XY").circle(R).extrude(H).faces("<Z").chamfer(1.2)
+    for i in range(k["tacche"]):                        # zigrinatura
+        a = 2*math.pi*i/k["tacche"]
+        c = c.cut(cq.Workplane("XY", origin=((R + .35)*math.cos(a), (R + .35)*math.sin(a), 2.2)).circle(.9).extrude(H))
+    z = H - k["foro_h"]; t = z + k["d_lungo"]           # in fondo a D, poi tondo, poi sede per il dado
+    D = cq.Workplane("XY", origin=(0, 0, z)).circle(k["foro"]/2).extrude(k["d_lungo"] + .01)
+    D = D.intersect(cq.Workplane("XY", origin=(0, k["piatto"] - k["foro"]/2 - 10, z)).rect(20, 20).extrude(20))
+    c = c.cut(D).cut(cq.Workplane("XY", origin=(0, 0, t)).circle(k["foro"]/2 + .1).extrude(H))
+    return c.cut(cq.Workplane("XY", origin=(0, 0, H - k["dado_h"])).circle(k["dado_d"]/2).extrude(H))
+
 def controlla13(p, o):
     """distanze dietro il pannello, in mm"""
     x, y = o["pcb_c"]; b = y - o["pcb"][1]/2; ex, ey = o["enc"]; out = {}
     out["PCB display - aletta"] = p["y_alto"] - p["al_spess"] - (y + o["pcb"][1]/2)
     out["PCB display - asse encoder"] = b - ey
     out["asse encoder - pulsante centrale"] = ey - o["puls"][1][1]
+    out["bordo pomello - bordo pulsante"] = ey - o["puls"][1][1] - POM["d"]/2 - o["puls_d"]/2
+    out["bordo pomello - finestra display"] = y + o["vista_dy"] - o["vista"][1]/2 - o["smusso"] - ey - POM["d"]/2
     out["colonnina staffa - PCB"] = o["st_x"] - o["st_d"]/2 - o["pcb"][0]/2
     out["colonnina staffa - colonnina laterale"] = math.hypot(49.9 - o["st_x"], 28.9 - y - o["st_y"]) - o["st_d"]/2 - p["col_d"]/2
     out["lamatura pulsante - colonnina bassa"] = abs(-35.1 - o["puls"][1][1]) - o["lamatura_d"]/2 - p["col_d"]/2
@@ -307,8 +324,8 @@ if __name__ == "__main__":
     a = ap.parse_args()
     if a.oled13:
         for k, v in controlla13(P, O13).items(): print(f"{k}: {v:.1f} mm")
-        pn, st = costruisci_oled13(P, O13), staffa_oled13(O13)
-        for n, c in ((a.nome or "pannello_oled13", pn), ("staffa_oled13", st)):
+        pn, st, pm = costruisci_oled13(P, O13), staffa_oled13(O13), pomello(POM)
+        for n, c in ((a.nome or "pannello_oled13", pn), ("staffa_oled13", st), ("pomello_16", pm)):
             s = c.val(); bb = s.BoundingBox(); print(f"{n}: valido={s.isValid()} solidi={len(c.solids().vals())} volume={s.Volume()/1000:.2f} cm3 ingombro={bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f}")
             cq.exporters.export(c, n + ".step"); cq.exporters.export(c, n + ".stl", tolerance=.03, angularTolerance=.15)
         raise SystemExit
