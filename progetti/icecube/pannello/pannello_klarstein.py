@@ -44,11 +44,11 @@ P = dict(
 )
 
 def esporta_stl(c, nome):
-    """mesh fine (le curve ampie vengono male con tolleranza angolare larga), poi alleggerita entro 0.01 mm"""
-    cq.exporters.export(c, nome, tolerance=.015, angularTolerance=.025)
+    """mesh fine (le curve ampie vengono male con tolleranza angolare larga), poi alleggerita entro 0.002 mm"""
+    cq.exporters.export(c, nome, tolerance=.005, angularTolerance=.02)
     try:
         import manifold3d as mf, numpy as np, trimesh
-        t = trimesh.load(nome); m = mf.Manifold(mf.Mesh(np.asarray(t.vertices, np.float32), np.asarray(t.faces, np.uint32))).simplify(.01).to_mesh()
+        t = trimesh.load(nome); m = mf.Manifold(mf.Mesh(np.asarray(t.vertices, np.float32), np.asarray(t.faces, np.uint32))).simplify(.002).to_mesh()
         trimesh.Trimesh(m.vert_properties[:, :3], m.tri_verts, process=False).export(nome)
     except ImportError: print("nota: senza manifold3d e trimesh lo STL resta pesante")
 
@@ -296,8 +296,8 @@ def pomello(k):
     c = c.cut(D).cut(cq.Workplane("XY", origin=(0, 0, t)).circle(k["foro"]/2 + .1).extrude(H))
     return c.cut(cq.Workplane("XY", origin=(0, 0, H - k["dado_h"])).circle(k["dado_d"]/2).extrude(H))
 
-# correzioni dopo la prima prova montata: raccordo ampio e aletta piu' lunga di 1 mm
-MONTATO = dict(raggio_alto=6.0, raggio_int=3.0, al_ext=1.0)
+# correzioni dopo la prima prova montata: aletta piu' lunga di 1 mm; raccordo da 2 mm, in linea con lo spigolo della macchina
+MONTATO = dict(raggio_alto=2.0, raggio_int=1.5, al_ext=1.0)
 
 def controlla13(p, o):
     """distanze dietro il pannello, in mm"""
