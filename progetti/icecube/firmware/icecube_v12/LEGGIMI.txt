@@ -4,10 +4,11 @@ Estrarre la cartella icecube_v12, aprire icecube_v12.ino in Arduino IDE.
 Librerie da installare: ESP32Servo e U8g2 (Gestore librerie).
 Mantenere board e partizioni OTA della V11 funzionante.
 Esportare il binario e caricare solo icecube_v12.ino.bin dalla pagina /update.
-Prima di compilare scrivere nome e password della propria rete Wi-Fi in icecube_v11.ino.
+Prima di compilare scrivere nome e password della propria rete Wi-Fi in icecube_v12.ino.
 
 PANNELLO (V12)
 OLED 2,42" 128x64 SSD1309, indirizzo 0x3C, 3,3 V: SDA GPIO21, SCL GPIO22.
+OLED 1,3" SH1106: nello sketch mettere OLED_13_SH1106 a 1. Attenzione ai pin: spesso sono VCC GND SCL SDA.
 Encoder: A GPIO18, B GPIO19, pulsante GPIO16. GHIACCIO GPIO17, ACQUA GPIO4.
 Encoder e pulsanti chiudono verso GND, pull-up interni.
 Accensione: mostra lo stato della rete; la macchina funziona anche senza.

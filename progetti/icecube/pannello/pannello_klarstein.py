@@ -7,6 +7,7 @@ Uso:  pip install cadquery
       python pannello_klarstein.py --finestra 70x28 --centro 0,22 --nome nuovo
 
       python pannello_klarstein.py --oled                   -> OLED 2.42", encoder, 3 pulsanti
+      python pannello_klarstein.py --oled13                 -> OLED 1.3" con staffa, encoder, 3 pulsanti
 
 Assi: X destra (visto dal fronte), Y verso l'alto, Z verso il retro.
 Z=0 e' il punto piu' sporgente della faccia lucida; origine XY sul marchio."""
@@ -235,12 +236,82 @@ def costruisci_oled(p, o):
         c = c.cut(cq.Workplane("XY", origin=(bx, by, bx*bx/2/R + o["puls_sp"])).circle(o["lamatura_d"]/2).extrude(4))
     return c
 
+# ---------------------------------------------------------------- versione OLED 1.3"
+O13 = dict(
+    # modulo 1.3" I2C 4 pin (SH1106), 35.4 x 33.5 mm; quote rispetto al centro del PCB
+    pcb=(35.4, 33.5), pcb_c=(0.0, 22.0), pcb_sp=1.2,
+    vetro=(35.6, 24.0), vetro_h=1.7, fondo_z=1.8,      # vetro: ingombro, sporgenza dal PCB, piano d'appoggio
+    vista=(31.0, 16.2), vista_dy=2.05, smusso=1.2,
+    fori=(30.7, 28.6), app_d=5.0, perno_d=2.3, perno_h=1.0,   # appoggi con perno di centraggio (fori PCB da 3)
+    pin_y=15.2, pin=(13.5, 4.2), pin_z=1.3,            # scarico per le saldature dei 4 pin
+    flat_y=-14.6, flat=(17.0, 6.4),                    # scarico per il cavo piatto
+    gioco=0.3,
+    # staffa posteriore: due colonnine e viti 2.5 autofilettanti
+    st_x=24.0, st_y=0.0, st_d=6.4, st_foro=2.1, st_z=9.5, st_larg=9.0, st_sp=3.0, st_aria=0.4,
+    col=[(49.9, 28.9, 10.5), (-49.9, 28.9, 10.5), (0, -35.1, 10.5)],
+    enc=(0.0, -7.0), enc_d=7.2,
+    puls=[(-24.0, -26.9), (0.0, -26.9), (24.0, -26.9)], puls_d=7.2, lamatura_d=9.8, puls_sp=2.1,
+)
+
+def costruisci_oled13(p, o):
+    c = costruisci(dict(p, fin_w=0, puls=[], asola=None, col=o["col"])); R = p["bombatura"]
+    x, y = o["pcb_c"]; g = o["gioco"]; z0 = o["fondo_z"]; zp = z0 + o["vetro_h"]      # zp = faccia anteriore del PCB
+    ang = [(x + i*o["fori"][0]/2, y + j*o["fori"][1]/2) for i in (-1, 1) for j in (-1, 1)]
+    cil = lambda cx, cy, d, za, zb: cq.Workplane("XY", origin=(cx, cy, za)).circle(d/2).extrude(zb - za)
+    box = lambda cx, cy, w, h, za, zb: cq.Workplane("XY", origin=(cx, cy, za)).rect(w, h).extrude(zb - za)
+    for hx, hy in ang: c = c.union(cil(hx, hy, o["app_d"], 1.5, zp))
+    for i in (-1, 1): c = c.union(cil(x + i*o["st_x"], y + o["st_y"], o["st_d"], 1.5, o["st_z"]))
+    c = c.cut(box(x, y, o["vetro"][0] + 2*g, o["vetro"][1] + 2*g, z0, zp + 6))
+    c = c.cut(box(x, y + o["pin_y"], *o["pin"], o["pin_z"], zp + 6)).cut(box(x, y + o["flat_y"], *o["flat"], z0, zp + 6))
+    for hx, hy in ang:                                  # perni con punta smussata
+        c = c.union(cil(hx, hy, o["perno_d"], zp - .6, zp + o["perno_h"]).faces(">Z").chamfer(.3))
+    for i in (-1, 1): c = c.cut(cil(x + i*o["st_x"], y + o["st_y"], o["st_foro"], 2.6, 20))
+    w, h = o["vista"]; k = o["smusso"]; vy = y + o["vista_dy"]
+    c = c.cut(svaso(w + 2*k*1.3, h, k, k, 1.5, 0, w, h, 1.0, 1.1, x, vy)).cut(rrect(w, h, 1.0, x, vy, 1.09).extrude(10))
+    c = c.cut(cil(*o["enc"], o["enc_d"], -1, 10))
+    for bx, by in o["puls"]:
+        c = c.cut(cil(bx, by, o["puls_d"], -1, 10)).cut(cil(bx, by, o["lamatura_d"], bx*bx/2/R + o["puls_sp"], 8))
+    return c
+
+def staffa_oled13(o):
+    """barra posteriore: i due piedini premono i bordi del PCB; stampata con il dorso sul piatto (Z=0)"""
+    zpcb = o["fondo_z"] + o["vetro_h"] + o["pcb_sp"]; L = 2*o["st_x"] + 9
+    piede = o["st_z"] + o["st_aria"] - zpcb             # con le viti strette preme prima il piedino
+    s = cq.Workplane("XY").rect(L, o["st_larg"]).extrude(o["st_sp"]).edges("|Z").fillet(3)
+    for i in (-1, 1):
+        s = s.union(cq.Workplane("XY", origin=(i*16.3, 0, o["st_sp"] - .5)).rect(2.6, o["st_larg"] - 1).extrude(piede + .5))
+        s = s.cut(cq.Workplane("XY", origin=(i*o["st_x"], 0, -1)).circle(1.5).extrude(9))
+    return s
+
+def posa_staffa(s, o):
+    """staffa nella posizione di montaggio"""
+    return s.rotate((0, 0, 0), (0, 1, 0), 180).translate((o["pcb_c"][0], o["pcb_c"][1] + o["st_y"], o["st_z"] + o["st_aria"] + o["st_sp"]))
+
+def controlla13(p, o):
+    """distanze dietro il pannello, in mm"""
+    x, y = o["pcb_c"]; b = y - o["pcb"][1]/2; ex, ey = o["enc"]; out = {}
+    out["PCB display - aletta"] = p["y_alto"] - p["al_spess"] - (y + o["pcb"][1]/2)
+    out["PCB display - asse encoder"] = b - ey
+    out["asse encoder - pulsante centrale"] = ey - o["puls"][1][1]
+    out["colonnina staffa - PCB"] = o["st_x"] - o["st_d"]/2 - o["pcb"][0]/2
+    out["colonnina staffa - colonnina laterale"] = math.hypot(49.9 - o["st_x"], 28.9 - y - o["st_y"]) - o["st_d"]/2 - p["col_d"]/2
+    out["lamatura pulsante - colonnina bassa"] = abs(-35.1 - o["puls"][1][1]) - o["lamatura_d"]/2 - p["col_d"]/2
+    return out
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--finestra", help="LxH in mm, es. 70x28"); ap.add_argument("--centro", help="x,y")
     ap.add_argument("--svaso", help="lati,su,giu dello svaso frontale"); ap.add_argument("--nome")
     ap.add_argument("--oled", action="store_true", help="versione con OLED 2.42, encoder e 3 pulsanti")
+    ap.add_argument("--oled13", action="store_true", help="versione con OLED 1.3, staffa, encoder e 3 pulsanti")
     a = ap.parse_args()
+    if a.oled13:
+        for k, v in controlla13(P, O13).items(): print(f"{k}: {v:.1f} mm")
+        pn, st = costruisci_oled13(P, O13), staffa_oled13(O13)
+        for n, c in ((a.nome or "pannello_oled13", pn), ("staffa_oled13", st)):
+            s = c.val(); bb = s.BoundingBox(); print(f"{n}: valido={s.isValid()} solidi={len(c.solids().vals())} volume={s.Volume()/1000:.2f} cm3 ingombro={bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f}")
+            cq.exporters.export(c, n + ".step"); cq.exporters.export(c, n + ".stl", tolerance=.03, angularTolerance=.15)
+        raise SystemExit
     if a.finestra: P["fin_w"], P["fin_h"] = map(float, a.finestra.lower().split("x"))
     if a.centro: P["fin_x"], P["fin_y"] = map(float, a.centro.split(","))
     if a.svaso: P["svaso_x"], P["svaso_su"], P["svaso_giu"] = map(float, a.svaso.split(","))

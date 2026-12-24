@@ -76,7 +76,15 @@ WebServer server(80);
 
 // OLED 2,42" 128x64 con SSD1309. Per un modulo con SSD1306 usare
 // U8G2_SSD1306_128X64_NONAME_F_HW_I2C con gli stessi argomenti.
+// OLED 1,3" con SH1106: mettere 1 qui sotto.
+#ifndef OLED_13_SH1106
+#define OLED_13_SH1106 0
+#endif
+#if OLED_13_SH1106
+U8G2_SH1106_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE, I2C_SCL, I2C_SDA);
+#else
 U8G2_SSD1309_128X64_NONAME0_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE, I2C_SCL, I2C_SDA);
+#endif
 
 // ======================================================
 // CONFIGURAZIONE RELÈ
