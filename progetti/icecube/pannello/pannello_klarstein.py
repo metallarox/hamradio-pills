@@ -26,10 +26,12 @@ P = dict(
     largh_alto=113.0, largh_basso=86.4,     # basso = prolungando i lati
     y_alto=44.2, y_basso=-39.2, r_basso=20.0, r_alto=2.5,
     spess=2.5, bombatura=450.0,
-    raggio_fronte=0.8, raggio_alto=2.0,     # spigoli della faccia lucida
+    raggio_fronte=0.8, raggio_alto=2.0,     # spigoli della faccia lucida (alto = raccordo faccia/aletta)
+    raggio_int=1.5,                         # raccordo interno faccia/aletta
     bordo=6.3, bordo_scalino=0.5,           # fascia perimetrale piu' sottile
     # --- aletta superiore ad arco --------------------------------------
     al_z=19.6, al_sporge=8.6, al_spess=2.0, al_z_lati=4.5,
+    al_ext=0.0,                             # allungamento verso la macchina, per chiudere la fessura
     # --- pulsanti ------------------------------------------------------
     puls=[(33.8, -3.4), (-33.8, -3.4), (27.9, -22.3), (-27.9, -22.3)],
     puls_d=10.8, puls_de=12.6,
@@ -40,6 +42,15 @@ P = dict(
          (49.9, 28.9, 10.5), (-49.9, 28.9, 10.5), (0, -35.1, 10.5)],
     col_d=5.2, col_foro=2.2, col_fondo=2.5,
 )
+
+def esporta_stl(c, nome):
+    """mesh fine (le curve ampie vengono male con tolleranza angolare larga), poi alleggerita entro 0.01 mm"""
+    cq.exporters.export(c, nome, tolerance=.015, angularTolerance=.025)
+    try:
+        import manifold3d as mf, numpy as np, trimesh
+        t = trimesh.load(nome); m = mf.Manifold(mf.Mesh(np.asarray(t.vertices, np.float32), np.asarray(t.faces, np.uint32))).simplify(.01).to_mesh()
+        trimesh.Trimesh(m.vert_properties[:, :3], m.tri_verts, process=False).export(nome)
+    except ImportError: print("nota: senza manifold3d e trimesh lo STL resta pesante")
 
 def rrect(w, h, r, x, y, z):
     return cq.Workplane("XY", origin=(x, y, z)).sketch().rect(w, h).vertices().fillet(r).finalize()
@@ -94,57 +105,40 @@ def controlla(p):
     return err, avv
 
 def costruisci(p):
-    fuori = dietro(p, 0)
-    dentro, bordo = dietro(p, p["spess"]), dietro(p, p["spess"] - p["bordo_scalino"])
-    cont = contorno(p)
-    # raggi sugli spigoli lucidi
-    def smussa(c, quali, raggio):
-        try:
-            n = c.newObject(quali(c)).fillet(raggio)
-            if n.val().isValid(): return n
-        except Exception: pass
-        print("nota: raggio", raggio, "non applicato"); return c
-    yt = p["y_alto"]; sagx = lambda q: q*q/2/p["bombatura"]
-    def fronte(alto=False):
-        def q(c):
-            out = []
-            for e in c.edges().vals():
-                pts = [e.positionAt(k) for k in (0, .5, 1)]
-                if all(abs(v.z - sagx(v.x)) < .05 for v in pts):
-                    su = all(abs(v.y - yt) < .3 for v in pts)
-                    if su == alto: out.append(e)
-            return out
-        return q
-    pieno = cont.intersect(fuori)
-    if p["raggio_fronte"]: pieno = smussa(pieno, fronte(), p["raggio_fronte"])
-    # guscio: fascia perimetrale sottile + zona interna piena
-    corpo = pieno.cut(bordo)
-    corpo = corpo.union(pieno.intersect(contorno(p, p["bordo"])).cut(dentro))
-
-    # aletta ad arco, inclinata verso l'esterno
-    yt, zt, s = p["y_alto"], p["al_z"], p["al_sporge"]; t = p["al_spess"]
-    # profilo ruotato attorno all'asse della bombatura: segue la faccia curva
-    R = p["bombatura"]; ang = math.degrees(math.asin(75/R))
-    prof = (cq.Workplane("YZ").polyline([(yt, 0), (yt + s, zt), (yt + s - t, zt), (yt - t - .4, 0)]).close()
-            .revolve(2*ang, (0, R), (1, R)).rotate((0, 0, R), (0, 1, R), -ang))
-    a = p["largh_alto"]/2
-    arco = (cq.Workplane("XZ", origin=(0, 90, 0)).moveTo(-a, 0).lineTo(-a, p["al_z_lati"]).threePointArc((0, zt), (a, p["al_z_lati"]))
-            .lineTo(a, 0).close().extrude(90))
-    corpo = corpo.union(prof.intersect(arco).intersect(fuori))
-    if p["raggio_alto"]:                       # raggio faccia/aletta, ruotato come il profilo
-        r = p["raggio_alto"]; n = math.hypot(s, zt); u = (s/n, zt/n)
-        th = math.acos(-u[0]); q = r/math.tan(th/2)
-        p1, p2 = (yt - q, 0), (yt + q*u[0], q*u[1])
-        cen = (yt - q, r); d = math.hypot(yt - cen[0], cen[1]); mid = (cen[0] + r*(yt - cen[0])/d, cen[1] - r*cen[1]/d)
-        taglio = (cq.Workplane("YZ").moveTo(*p1).lineTo(p1[0], -1).lineTo(yt + 2, -1).lineTo(yt + 2, p2[1]).lineTo(*p2)
-                  .threePointArc(mid, p1).close().revolve(2*ang, (0, R), (1, R)).rotate((0, 0, R), (0, 1, R), -ang))
-        corpo = corpo.cut(taglio)
-    if p["r_alto"]:                            # spigoli arrotondati in pianta
-        q = p["r_alto"]; cy = yt + 1.0 - q
-        for k in (-1, 1):
-            cx = k*(a - q); m = q*math.sqrt(.5)
-            corpo = corpo.cut(cq.Workplane("XY", origin=(0, 0, -1)).moveTo(cx, cy + q).threePointArc((cx + k*m, cy + m), (cx + k*q, cy))
-                              .lineTo(cx + k*(q + 3), cy).lineTo(cx + k*(q + 3), cy + q + 3).lineTo(cx, cy + q + 3).close().extrude(40))
+    fuori = dietro(p, 0); a, yb = p["largh_alto"]/2, p["y_basso"]; b = p["largh_basso"]/2
+    yt, zt, s, t = p["y_alto"], p["al_z"], p["al_sporge"], p["al_spess"]; R = p["bombatura"]; ext = p["al_ext"]
+    # Faccia, raccordo e aletta sono UN SOLO profilo, ruotato attorno all'asse della bombatura:
+    # la superficie esterna e' continua, senza spigoli ne' gradini.
+    ang = math.degrees(math.asin(75/R)); n = math.hypot(s, zt); u = (s/n, zt/n); zf = 40.0
+    def solido(yc, z0, r):                     # riempie tutto cio' che sta dietro faccia (z0) e aletta (per yc, 0)
+        cy = yc + s*z0/zt; q = r/math.tan(math.acos(-u[0])/2)
+        p1, p2 = (cy - q, z0), (cy + q*u[0], z0 + q*u[1]); c = (cy - q, z0 + r); d = math.hypot(cy - c[0], z0 - c[1])
+        mid = (c[0] + r*(cy - c[0])/d, c[1] + r*(z0 - c[1])/d)
+        return (cq.Workplane("YZ").moveTo(-60, z0).lineTo(*p1).threePointArc(mid, p2).lineTo(yc + s*zf/zt, zf).lineTo(-60, zf).close()
+                .revolve(2*ang, (0, R), (1, R)).rotate((0, 0, R), (0, 1, R), -ang))
+    # contorno in pianta: fianchi (prolungati oltre l'aletta) e angoli bassi
+    m = (a - b)/(yt - yb); yp = yt + 16
+    pianta = cq.Workplane("XY", origin=(0, 0, -5)).polyline([(-b, yb), (b, yb), (b + m*(yp - yb), yp), (-b - m*(yp - yb), yp)]).close().extrude(80)
+    pianta = pianta.edges("|Z and <Y").fillet(p["r_basso"])
+    pieno = solido(yt, 0, p["raggio_alto"]).intersect(pianta)
+    if p["raggio_fronte"]:                     # spigolo lucido lungo fianchi e fondo
+        zp = lambda v: R - math.hypot(v.x, R - v.z)
+        su = [e for e in pieno.edges().vals() if all(abs(zp(e.positionAt(w))) < .05 for w in (0, .5, 1))
+              and min(e.positionAt(w).y for w in (0, .5, 1)) < 30]     # esclusa la linea tangente al raccordo
+        pieno = pieno.newObject(su).fillet(p["raggio_fronte"])
+    if p["r_alto"]:                            # angoli alti arrotondati in pianta
+        q = p["r_alto"]; cy = yt + 1.0 + .8*ext - q; k = q*math.sqrt(.5)
+        for i in (-1, 1):
+            cx = i*(a - q)
+            pieno = pieno.cut(cq.Workplane("XY", origin=(0, 0, -6)).moveTo(cx, cy + q).threePointArc((cx + i*k, cy + k), (cx + i*q, cy))
+                              .lineTo(cx + i*(q + 5), cy).lineTo(cx + i*(q + 5), yt + 17).lineTo(cx - i*14, yt + 17).close().extrude(90))
+    # guscio: fascia perimetrale piu' sottile + zona interna piena
+    sott, dentro = solido(yt - t, p["spess"] - p["bordo_scalino"], p["raggio_int"]), solido(yt - t, p["spess"], p["raggio_int"])
+    corpo = pieno.cut(sott).union(pieno.intersect(contorno(p, p["bordo"])).cut(dentro))
+    # bordo posteriore dell'aletta: arco, allungato di al_ext
+    z1, z2 = p["al_z_lati"] + ext, zt + ext; yi = yt - t - .4
+    corpo = corpo.cut(cq.Workplane("XZ", origin=(0, 90, 0)).moveTo(-a - 3, 60).lineTo(-a - 3, z1).lineTo(-a, z1).threePointArc((0, z2), (a, z1))
+                      .lineTo(a + 3, z1).lineTo(a + 3, 60).close().extrude(90 - yi))
     # gancio centrale e due dentini
     fy = lambda z: yt - t + s*z/zt            # faccia interna dell'aletta
     g = (cq.Workplane("YZ", origin=(-1.5, 0, 0)).polyline([(fy(13) + .5, 13), (43.9, 20.9), (45.0, 23.2), (48.2, 24.8), (49.6, 23.0), (fy(18) + .8, 18)])
@@ -209,7 +203,7 @@ O = dict(
 )
 
 def costruisci_oled(p, o):
-    q = dict(p, fin_w=0, puls=[], asola=None, col=o["col"])
+    q = dict(p, fin_w=0, puls=[], asola=None, col=o["col"], **MONTATO)
     c = costruisci(q); R = p["bombatura"]; x, y = o["pcb_c"]; g = o["gioco"]; z0 = o["fondo_z"]
     zt = z0 + o["telaio_h"] + .1
     # distanziali
@@ -254,7 +248,7 @@ O13 = dict(
 )
 
 def costruisci_oled13(p, o):
-    c = costruisci(dict(p, fin_w=0, puls=[], asola=None, col=o["col"])); R = p["bombatura"]
+    c = costruisci(dict(p, fin_w=0, puls=[], asola=None, col=o["col"], **MONTATO)); R = p["bombatura"]
     x, y = o["pcb_c"]; g = o["gioco"]; z0 = o["fondo_z"]; zp = z0 + o["vetro_h"]      # zp = faccia anteriore del PCB
     ang = [(x + i*o["fori"][0]/2, y + j*o["fori"][1]/2) for i in (-1, 1) for j in (-1, 1)]
     cil = lambda cx, cy, d, za, zb: cq.Workplane("XY", origin=(cx, cy, za)).circle(d/2).extrude(zb - za)
@@ -302,6 +296,9 @@ def pomello(k):
     c = c.cut(D).cut(cq.Workplane("XY", origin=(0, 0, t)).circle(k["foro"]/2 + .1).extrude(H))
     return c.cut(cq.Workplane("XY", origin=(0, 0, H - k["dado_h"])).circle(k["dado_d"]/2).extrude(H))
 
+# correzioni dopo la prima prova montata: raccordo ampio e aletta piu' lunga di 1 mm
+MONTATO = dict(raggio_alto=6.0, raggio_int=3.0, al_ext=1.0)
+
 def controlla13(p, o):
     """distanze dietro il pannello, in mm"""
     x, y = o["pcb_c"]; b = y - o["pcb"][1]/2; ex, ey = o["enc"]; out = {}
@@ -327,7 +324,7 @@ if __name__ == "__main__":
         pn, st, pm = costruisci_oled13(P, O13), staffa_oled13(O13), pomello(POM)
         for n, c in ((a.nome or "pannello_oled13", pn), ("staffa_oled13", st), ("pomello_16", pm)):
             s = c.val(); bb = s.BoundingBox(); print(f"{n}: valido={s.isValid()} solidi={len(c.solids().vals())} volume={s.Volume()/1000:.2f} cm3 ingombro={bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f}")
-            cq.exporters.export(c, n + ".step"); cq.exporters.export(c, n + ".stl", tolerance=.03, angularTolerance=.15)
+            cq.exporters.export(c, n + ".step"); esporta_stl(c, n + ".stl")
         raise SystemExit
     if a.finestra: P["fin_w"], P["fin_h"] = map(float, a.finestra.lower().split("x"))
     if a.centro: P["fin_x"], P["fin_y"] = map(float, a.centro.split(","))
@@ -339,7 +336,7 @@ if __name__ == "__main__":
     if err: raise SystemExit("Geometria non valida: nessun file scritto.")
     c = costruisci_oled(P, O) if a.oled else costruisci(P); s = c.val(); bb = s.BoundingBox()
     print(f"valido={s.isValid()} solidi={len(c.solids().vals())} volume={s.Volume()/1000:.1f} cm3 ingombro={bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f}")
-    cq.exporters.export(c, a.nome + ".step"); cq.exporters.export(c, a.nome + ".stl", tolerance=.03, angularTolerance=.15)
+    cq.exporters.export(c, a.nome + ".step"); esporta_stl(c, a.nome + ".stl")
     q = cq.importers.importStep(a.nome + ".step").val()
     if q.isValid(): print("STEP riletto: ok")
     else: print("ATTENZIONE: STEP con una faccia difettosa. Usa l'STL, oppure ritocca di qualche decimo --svaso o --centro e rigenera.")
