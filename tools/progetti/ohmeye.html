@@ -1,0 +1,73 @@
+<section class="prj"><div class="wrap">
+<div class="prj-intro"><div>
+<img class="sc-logo" src="img/logo.png" alt="OhmEye">
+<h2>La resistenza sotto il microscopio, il valore sullo schermo</h2>
+<p>Marrone o rosso? Oro o giallo? Su una resistenza piccola le bande si leggono male, e basta un colore sbagliato per confondere 1 kΩ con 10 kΩ.</p>
+<p><b>OhmEye</b> guarda la resistenza con un <b>microscopio USB</b>: trova il corpo, separa le bande, prova tutte le letture plausibili nei due versi e mostra la più probabile, con le alternative e quanto è sicuro.</p>
+<p>È scritto in Python, con l'interfaccia in inglese. Le immagini restano sul tuo computer.</p>
+<div class="btns"><a class="btn primary" href="download/OhmEye-1.0-source.zip" download>⬇ OhmEye 1.0 (ZIP)</a></div>
+<p class="vnote">Versione <b>1.0</b> del 26 dicembre 2026, la prima. Il riconoscimento è stato provato su <b>foto reali</b> e su immagini simulate; l'interfaccia, finora, solo con una <b>telecamera simulata</b>. I valori importanti controllali sempre con il multimetro.</p>
+</div>
+<a class="prj-hero" href="img/lettura.png" target="_blank" rel="noopener"><img src="img/lettura.png" alt="OhmEye legge 1 kΩ 5% su una resistenza marrone, nero, rosso, oro"></a></div>
+
+<h2>Cosa fa</h2>
+<div class="grid3 prj-cards">
+<div class="card"><h4>Scegli la telecamera</h4><p>L'elenco mostra le telecamere collegate, con nome e risoluzioni. Su Linux si regolano dal programma anche <b>esposizione, bianco e nitidezza</b>.</p></div>
+<div class="card"><h4>Impara i tuoi colori</h4><p>Ogni microscopio vede i colori a modo suo. Metti una resistenza nota, scrivi il valore vero e OhmEye <b>memorizza le tinte</b> come le vede il tuo.</p></div>
+<div class="card"><h4>Raccoglie le foto</h4><p>Un tasto salva l'immagine con il valore letto e quello vero: un archivio utile per i <b>prossimi sviluppi</b>.</p></div>
+</div>
+
+<h3>Le schermate</h3>
+<div class="gallery">
+<a href="img/lettura.png" target="_blank" rel="noopener"><img src="img/lettura.png" alt="" loading="lazy"><span>Una resistenza vera al microscopio, con l'asse tracciato a mano perché il fondo è un piano a mosaico.</span></a>
+<a href="img/automatica.png" target="_blank" rel="noopener"><img src="img/automatica.png" alt="" loading="lazy"><span>Su fondo uniforme il corpo viene trovato da solo (immagine simulata).</span></a>
+<a href="img/controlli.png" target="_blank" rel="noopener"><img src="img/controlli.png" alt="" loading="lazy"><span>I controlli dell'immagine (valori simulati).</span></a>
+</div>
+</div></section>
+
+<section class="vezzo" id="come-funziona"><div class="wrap">
+<span class="kicker">Approfondimento</span>
+<h2>Dal colore al numero</h2>
+<p class="lead2">Leggere una banda sembra facile, finché non si chiede a un programma dove finisce il marrone e dove comincia il rosso.</p>
+<div class="mgrid2"><div>
+<h3>1 · Una striscia al posto di una foto</h3>
+<p>Il corpo viene raddrizzato e ridotto a una sola riga di colori lungo l'asse. In ogni punto si prende la <b>mediana</b> in senso trasversale: il riflesso della lampada occupa meno di metà del corpo, e così sparisce.</p>
+<h3>2 · Colori come distanze</h3>
+<p>Nello spazio <b>Lab</b> la distanza tra due punti somiglia alla differenza che vede l'occhio. Ogni banda si confronta con i campioni imparati, e più è vicina a un colore più quel colore è probabile:</p>
+<div class="nl-eq">p ∝ exp(−d² / 2σ²)</div>
+</div><div>
+<h3>3 · Non tutti i valori esistono</h3>
+<p>Una resistenza da 4,7 kΩ si compra, una da 4,1 kΩ al 5% no. Le combinazioni fuori dalle serie <b>E24, E96 ed E192</b> vengono quasi scartate, e molti dubbi sui colori si risolvono da soli.</p>
+<h3>4 · Da che parte si legge</h3>
+<p>Il programma prova i due versi. Lo aiutano la banda di <b>tolleranza</b>, che di solito è oro o marrone e un po' più staccata dalle altre, e la prima cifra, che non può essere nera.</p>
+</div></div>
+</div></section>
+
+<section class="prj"><div class="wrap">
+<h2>Quanto conta la calibrazione</h2>
+<p>Prova su 32 resistenze vere al 5%, di otto valori diversi, fotografate con la stessa luce:</p>
+<table><tr><th>Preparazione</th><th>Valori giusti</th></tr>
+<tr><td>Nessuna</td><td>6 su 32</td></tr>
+<tr><td>Solo il bianco</td><td>12 su 32</td></tr>
+<tr><td><b>Bianco e una resistenza nota per ogni valore</b></td><td><b>24 su 24</b>, sulle altre</td></tr></table>
+<p>In queste foto l'oro si confondeva con il corpo: il valore era giusto, la tolleranza non veniva letta.</p>
+
+<h2>Passo per passo</h2>
+<div class="sc-steps">
+<div class="sc-step"><b>1</b><div><h4>Avvia</h4><p>Su Ubuntu e Debian: <code>sudo apt install python3-venv libxcb-cursor0</code>, poi <code>bash run_ohmeye.sh</code>. La prima volta scarica da solo quello che serve.</p></div></div>
+<div class="sc-step"><b>2</b><div><h4>Scegli il microscopio</h4><p>Selezionalo in <b>Camera</b> e premi <b>Start</b>. Chiudi gli altri programmi che lo stanno usando.</p></div></div>
+<div class="sc-step"><b>3</b><div><h4>Blocca la luce</h4><p>In <b>Image</b> togli esposizione e bianco automatici e abbassa la nitidezza.</p></div></div>
+<div class="sc-step"><b>4</b><div><h4>Misura il bianco</h4><p>Inquadra un foglio bianco e premi <b>Measure white</b>, nella scheda <b>Colors</b>.</p></div></div>
+<div class="sc-step"><b>5</b><div><h4>Insegna i colori</h4><p>Con 5-8 resistenze misurate al multimetro, che coprano tutti i colori: scrivi il valore e premi <b>Learn</b>.</p></div></div>
+<div class="sc-step"><b>6</b><div><h4>Leggi</h4><p>Appoggia la resistenza su un foglio opaco, tutta dentro l'immagine. Se non la trova, trascina una linea lungo il corpo.</p></div></div>
+</div>
+
+<h2>I limiti</h2>
+<table><tr><th>Caso</th><th>Cosa succede</th></tr>
+<tr><td><b>Fondo con disegni</b></td><td>La ricerca automatica si confonde. Usa un foglio a tinta unita o la linea a mano.</td></tr>
+<tr><td><b>Luce che cambia</b></td><td>I colori imparati non valgono più: ripeti la calibrazione.</td></tr>
+<tr><td><b>Oro e argento</b></td><td>Possono sfuggire su un corpo di tinta simile: il valore si legge, la tolleranza no.</td></tr>
+<tr><td><b>Altri componenti</b></td><td>Per ora legge solo resistenze a bande, una alla volta.</td></tr>
+<tr><td><b>Windows e macOS</b></td><td>Non ancora provato. I controlli dell'immagine ci sono solo su Linux.</td></tr></table>
+<div class="btns"><a class="btn primary" href="download/OhmEye-1.0-source.zip" download>⬇ Scarica OhmEye 1.0</a></div>
+</div></section>
