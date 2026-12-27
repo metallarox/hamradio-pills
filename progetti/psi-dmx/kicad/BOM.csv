@@ -41,3 +41,5 @@
 2;J103 J203;VCC B A GND;Connector_PinSocket_2.54mm:PinSocket_1x04_P2.54mm_Vertical;;zoccolo modulo MAX485, lato linea
 2;D102 D202;BAT43W;Diode_SMD:D_SOD-123;;
 4;R102 R103 R202 R203;0R;Resistor_SMD:R_2512_6332Metric;;montare SOLO con il modulo MAX485
+1;U7;LM2596 43x21 mm;PSI_DMX:Modulo_LM2596_43x21;;in alternativa a U6, C1, C12-C15, L2, R14, R15
+1;JP1;5V MODULO;Jumper:SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm;;

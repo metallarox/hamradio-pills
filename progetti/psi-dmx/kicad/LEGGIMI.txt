@@ -1,4 +1,17 @@
-PSI DMX rev 0.4 - creato da Elia Parussini, IV3HGA
+PSI DMX rev 0.6 - creato da Elia Parussini, IV3HGA
 
-Bozza: disposizione dei componenti fatta, piste da tracciare, ERC da eseguire, niente ancora costruito.
+Bozza: componenti disposti e piste tracciate (2 strati). DRC di KiCad 7 senza errori elettrici, nessun collegamento aperto. ERC ancora da eseguire, niente ancora costruito.
+gerber/ contiene i file per il produttore: da mandare solo dopo ERC e un controllo dello schema.
+La scheda si puo' costruire in due modi, anche mescolandoli.
+
+Uscite DMX, per ogni universo una delle due (mai insieme):
+ - ADM2587E (U3/U4) con C101-C108 / C201-C208, FB101, FB102 / FB201, FB202: uscita isolata.
+ - Modulo MAX485 sugli zoccoli J102+J103 / J202+J203, con R102, R103 / R202, R203 da 0 ohm, D102 / D202 e, in comune ai due universi, U5 e C11: uscita NON isolata.
+
+Alimentazione 5 V, una delle due:
+ - U6 (AP63205) con C1, C12-C15, L2, R14, R15; JP1 aperto e U7 non montato; ingresso 7-24 V.
+ - U7, modulo LM2596 43x21 mm, senza quei componenti; ingresso consigliato 9-24 V.
+   Con JP1 APERTO alimentare, regolare il trimmer a 5,0 V misurando fra OUT+ e OUT-, spegnere e poi chiudere JP1 con una goccia di stagno.
+F1, D6, D1 e tutto il regolatore a 3,3 V (U2) si montano sempre.
+L'isolamento degli ADM2587E e' funzionale (rumore e masse), non una protezione dalla tensione di rete.
 I modelli 3D di XLR e WT32-ETH01 sono semplificati e disegnati per questo progetto; gli altri vengono dalla libreria KiCad (CC-BY-SA 4.0).

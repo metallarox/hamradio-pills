@@ -361,8 +361,8 @@ PROJECTS=[
   tags=["ESP32","relè","servo","macchina a stati","FreeRTOS","OTA","riparazione"],body="tools/progetti/icecube.html"),
  dict(id="psidmx",cat="lab",dir="progetti/psi-dmx",title="PSI DMX · nodo Art-Net a due universi",img="prj-psidmx.jpg",
   meta="KiCad · ESP32 · Ethernet · RS-485 isolato · stampa 3D",repo="https://github.com/metallarox/hamradio-pills/tree/main/progetti/psi-dmx",
-  intro="Un nodo da Art-Net a DMX512 per comandare le luci da QLC+ negli eventi dal vivo: ESP32 con Ethernet, due universi su XLR a 3 poli e uscite isolate tra loro. Con lo schema in KiCad, la scheda e la scatola da stampare da girare in 3D; piste e firmware sono ancora da fare.",
-  tags=["Art-Net","DMX512","QLC+","ESP32","WT32-ETH01","RS-485","KiCad","stampa 3D"],body="tools/progetti/psi-dmx.html"),
+  intro="Un nodo da Art-Net a DMX512 per comandare le luci da QLC+ negli eventi dal vivo: ESP32 con Ethernet, due universi su XLR a 3 poli. La stessa scheda si costruisce con i componenti singoli e le uscite isolate, oppure con i moduli già fatti MAX485 e LM2596. Con lo schema e le piste in KiCad, la scheda e la scatola da girare in 3D e il firmware, che si imposta da una pagina web.",
+  tags=["Art-Net","DMX512","QLC+","ESP32","WT32-ETH01","RS-485","MAX485","LM2596","KiCad","stampa 3D"],body="tools/progetti/psi-dmx.html"),
 ]
 PRJ_CATS=[("lab","Strumenti e laboratorio","Strumenti da banco e hardware: schede, schemi, modelli 3D e le misure."),
           ("sw","Software e utility","Programmi e piccoli strumenti software per il laboratorio e per il banco, da scaricare e usare."),
