@@ -1,0 +1,7 @@
+(footprint "Logo_PSI_10mm" (version 20221018) (generator pcbnew)
+  (layer "F.Cu")
+  (attr board_only exclude_from_pos_files exclude_from_bom)
+  (fp_text reference "REF**" (at 0 -6.21) (layer "F.SilkS") hide (effects (font (size 1 1) (thickness 0.15))))
+  (fp_text value "Logo_PSI_10mm" (at 0 6.21) (layer "F.Fab") hide (effects (font (size 1 1) (thickness 0.15))))
+  (fp_poly (pts (xy -5.0000 -4.7059) (xy -3.1250 -4.7059) (xy -3.1250 -1.6544) (xy -0.9559 0.5515) (xy -0.9559 -4.7059) (xy 0.9559 -4.7059) (xy 0.9559 0.5515) (xy 3.1250 -1.6544) (xy 3.1250 -4.7059) (xy 5.0000 -4.7059) (xy 5.0000 -0.9926) (xy 2.5000 1.5809) (xy 0.9559 1.5809) (xy 0.9559 3.2353) (xy 2.0956 3.2353) (xy 2.0956 4.7059) (xy -2.0956 4.7059) (xy -2.0956 3.2353) (xy -0.9559 3.2353) (xy -0.9559 1.5809) (xy -2.5000 1.5809) (xy -5.0000 -0.9926)) (stroke (width 0) (type solid)) (fill solid) (layer "F.SilkS"))
+)

@@ -1,0 +1,33 @@
+﻿Qta;Riferimenti;Valore;Footprint;MPN suggerito;Note
+1;J1;5V 2A;Connector_BarrelJack:BarrelJack_Horizontal;;"da pannello, con ghiera; centro positivo"
+1;F1;1.5A hold;Fuse:Fuse_1812_4532Metric;MF-MSMF150 o equiv.;
+1;D1;SMAJ5.0A;Diode_SMD:D_SMA;;
+1;Q1;AO3401A;Package_TO_SOT_SMD:SOT-23;;
+6;R1 R5 R6 R7 R8 R12;10k;Resistor_SMD:R_0603_1608Metric;;
+1;C1;470u 10V;Capacitor_THT:CP_Radial_D8.0mm_P3.50mm;;
+11;C2 C4 C7 C102 C103 C106 C107 C202 C203 C206 C207;100n;Capacitor_SMD:C_0603_1608Metric;;
+1;U2;AP63203WU;Package_TO_SOT_SMD:TSOT-23-6;;
+1;C3;10u 25V;Capacitor_SMD:C_0805_2012Metric;;
+1;L1;4.7u 3A;Inductor_SMD:L_Coilcraft_XAL4030-XXX;XAL4030-472;
+2;C5 C6;22u 10V;Capacitor_SMD:C_1206_3216Metric;;
+4;R2 R9 R10 R11;1k;Resistor_SMD:R_0603_1608Metric;;
+1;D2;PWR;LED_SMD:LED_0603_1608Metric;;
+1;U1;WT32-ETH01;;;"su 2 strip femmina 1x13; misurare l'interasse sul modulo"
+2;R3 R4;4k7;Resistor_SMD:R_0603_1608Metric;;
+1;D3;ART-NET;LED_SMD:LED_0603_1608Metric;;
+1;D4;UNIV. A;LED_SMD:LED_0603_1608Metric;;
+1;D5;UNIV. B;LED_SMD:LED_0603_1608Metric;;
+1;SW1;RESET CONFIG;Button_Switch_THT:SW_PUSH_6mm;;
+1;H1;TELAIO;MountingHole:MountingHole_3.2mm_M3_Pad;;
+1;R13;1M;Resistor_SMD:R_1206_3216Metric;;
+1;C8;4n7 2kV;Capacitor_SMD:C_1812_4532Metric;;
+2;C9 C10;1n 2kV;Capacitor_SMD:C_1812_4532Metric;;
+2;U3 U4;ADM2587EBRWZ;Package_SO:SOIC-20W_7.5x12.8mm_P1.27mm;;
+4;C101 C105 C201 C205;10u;Capacitor_SMD:C_0805_2012Metric;;
+4;C104 C108 C204 C208;10n;Capacitor_SMD:C_0603_1608Metric;;
+4;FB101 FB102 FB201 FB202;BLM21;Inductor_SMD:L_0805_2012Metric;BLM21AG102SN1D o equiv.;
+2;R101 R201;120 0.25W;Resistor_SMD:R_1206_3216Metric;;
+2;JP101 JP201;TERM RDM;Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm;;
+2;D101 D201;SM712;Package_TO_SOT_SMD:SOT-23;;
+4;F101 F102 F201 F202;100mA;Fuse:Fuse_1812_4532Metric;MF-MSMF010;
+2;J101 J201;XLR 3p femmina;Connector_Audio:Jack_XLR_Neutrik_NC3FAH2_Horizontal;Neutrik NC3FAH2;
