@@ -5,14 +5,14 @@
 <p>A una gara lunga chi aspetta all'arrivo non sa mai a che punto siano gli atleti. <b>GPX Live Tracker</b> mostra su una pagina web la <b>posizione dal vivo lungo il percorso</b>, con il tempo trascorso dalla partenza, i chilometri fatti, quelli che mancano e l'orario di arrivo stimato.</p>
 <p>Un <b>GPS USB</b> (per esempio un u-blox 7) si collega al PC che segue la corsa. Il programma legge le frasi NMEA, aggancia la posizione alla traccia <b>GPX</b> e pubblica la pagina sulla rete locale. Gli spettatori la aprono dal telefono inquadrando un <b>QR code</b>, senza installare niente.</p>
 <p>Gira su <b>Windows</b> (eseguibile pronto, senza Python) e su <b>Linux</b>, con un'interfaccia grafica.</p>
-<div class="btns"><a class="btn primary" href="https://github.com/metallarox/gpx-live-tracker/releases/latest" target="_blank" rel="noopener">⬇ Windows (.exe)</a><a class="btn ghost" href="download/GPX_Live_Tracker-v1.3.0-linux-x86_64" download>Linux x86_64</a><a class="btn ghost" href="download/GPX_Live_Tracker-1.3.0-source.zip" download>Sorgenti (ZIP)</a><a class="btn ghost" href="download/Prova_Codroipo_Villa_Manin.gpx" download>GPX di prova</a></div>
-<p class="vnote">Versione <b>1.3.0</b> del 27 dicembre 2026. Finora è stata provata con un <b>GPS simulato</b> e con frasi NMEA su una porta seriale virtuale, non ancora in una gara vera: fai una prova sul campo prima del giorno della corsa.</p>
+<div class="btns"><a class="btn primary" href="https://github.com/metallarox/gpx-live-tracker/releases/latest" target="_blank" rel="noopener">⬇ Windows (.exe)</a><a class="btn ghost" href="download/GPX_Live_Tracker-v1.4.0-linux-x86_64" download>Linux x86_64</a><a class="btn ghost" href="download/GPX_Live_Tracker-1.4.0-source.zip" download>Sorgenti (ZIP)</a><a class="btn ghost" href="download/Prova_Codroipo_Villa_Manin.gpx" download>GPX di prova</a></div>
+<p class="vnote">Versione <b>1.4.0</b> del 27 dicembre 2026. Finora è stata provata con un <b>GPS simulato</b> e con frasi NMEA su una porta seriale virtuale, non ancora in una gara vera: fai una prova sul campo prima del giorno della corsa.</p>
 </div>
 <a class="prj-hero" href="img/pagina.png" target="_blank" rel="noopener"><img src="img/pagina.png" alt="La pagina per gli spettatori di GPX Live Tracker"></a></div>
 
 <h2>Cosa fa</h2>
 <div class="grid3 prj-cards">
-<div class="card"><h4>La pagina per gli spettatori</h4><p>Mappa con la traccia, la parte già fatta e la posizione dal vivo; <b>tempo</b>, <b>km percorsi e mancanti</b>, percentuale, velocità, media, <b>arrivo stimato</b> e profilo altimetrico. Si adatta al telefono.</p></div>
+<div class="card"><h4>La pagina per gli spettatori</h4><p>Mappa con la traccia, la parte già fatta e la posizione dal vivo; <b>tempo</b>, <b>km percorsi e mancanti</b>, percentuale, velocità, media, <b>arrivo stimato</b> e profilo altimetrico. Si adatta al telefono. Dal programma scegli <b>dove sta il pannello</b> (destra, sinistra o sotto la mappa), <b>quali voci</b> mostrare, in che ordine e con che nome.</p></div>
 <div class="card"><h4>La finestra sul PC</h4><p>Scegli la <b>porta USB</b> del GPS (quelli riconosciuti sono segnati con ★), vedi <b>satelliti in uso e visibili</b> con il segnale di ciascuno, e hai i link e il <b>QR code</b> per la pagina sulla rete locale.</p></div>
 <div class="card"><h4>Se il GPS si perde</h4><p>Dopo qualche secondo senza fix la posizione <b>prosegue lungo il percorso alla velocità media misurata</b>, oppure a una velocità fissa. Quando il segnale torna si <b>riaggancia da sola</b> alla posizione vera.</p></div>
 </div>
@@ -24,6 +24,8 @@
 <a href="img/stima.png" target="_blank" rel="noopener"><img src="img/stima.png" alt="" loading="lazy"><span>GPS assente: la posizione stimata è in giallo, con il pallino tratteggiato.</span></a>
 <a href="img/pagina.png" target="_blank" rel="noopener"><img src="img/pagina.png" alt="" loading="lazy"><span>La pagina sul PC. Sulla mappa vera, sotto la traccia, ci sono le strade di OpenStreetMap.</span></a>
 <a href="img/qr.png" target="_blank" rel="noopener"><img src="img/qr.png" alt="" loading="lazy"><span>Il QR code in grande, da mostrare al pubblico.</span></a>
+<a href="img/personalizza.png" target="_blank" rel="noopener"><img src="img/personalizza.png" alt="" loading="lazy"><span>Personalizza la pagina: posizione del pannello, voci, ordine e nomi.</span></a>
+<a href="img/pannello_sotto.png" target="_blank" rel="noopener"><img src="img/pannello_sotto.png" alt="" loading="lazy"><span>Il pannello sotto la mappa: la pagina cambia da sola, senza ricaricarla.</span></a>
 </div>
 <a class="phone" href="img/telefono.png" target="_blank" rel="noopener"><img src="img/telefono.png" alt="La pagina sul telefono" loading="lazy"><span>Sul telefono.</span></a>
 </div>
@@ -67,5 +69,5 @@
 <tr><td><b>Simulazione</b></td><td>Senza GPS, la casella <b>Simulazione</b> muove un corridore finto lungo il percorso, e <b>Simula perdita segnale</b> mostra come si comporta la stima.</td></tr>
 <tr><td><b>Firewall</b></td><td>Se dal telefono la pagina non si apre: <code>sudo ufw allow 8080/tcp</code> su Linux, oppure consenti Python o l'exe su Windows.</td></tr>
 <tr><td><b>Reti per ospiti</b></td><td>Alcune Wi-Fi pubbliche isolano i dispositivi tra loro: usa l'hotspot del PC o del telefono.</td></tr></table>
-<div class="btns"><a class="btn primary" href="https://github.com/metallarox/gpx-live-tracker/releases/latest" target="_blank" rel="noopener">⬇ Scarica per Windows</a><a class="btn ghost" href="download/GPX_Live_Tracker-v1.3.0-linux-x86_64" download>Linux x86_64</a><a class="btn ghost" href="https://github.com/metallarox/gpx-live-tracker" target="_blank" rel="noopener">Codice su GitHub</a></div>
+<div class="btns"><a class="btn primary" href="https://github.com/metallarox/gpx-live-tracker/releases/latest" target="_blank" rel="noopener">⬇ Scarica per Windows</a><a class="btn ghost" href="download/GPX_Live_Tracker-v1.4.0-linux-x86_64" download>Linux x86_64</a><a class="btn ghost" href="https://github.com/metallarox/gpx-live-tracker" target="_blank" rel="noopener">Codice su GitHub</a></div>
 </div></section>
