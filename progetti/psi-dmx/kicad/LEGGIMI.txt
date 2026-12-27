@@ -1,0 +1,4 @@
+PSI DMX rev 0.4 - creato da Elia Parussini, IV3HGA
+
+Bozza: disposizione dei componenti fatta, piste da tracciare, ERC da eseguire, niente ancora costruito.
+I modelli 3D di XLR e WT32-ETH01 sono semplificati e disegnati per questo progetto; gli altri vengono dalla libreria KiCad (CC-BY-SA 4.0).

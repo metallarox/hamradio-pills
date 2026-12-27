@@ -55,7 +55,7 @@ async function init(box) {
   let t = 0, cut = false, playing = null;
   const slider = box.querySelector('.v3d-explode');
   const apply = () => {
-    for (const m of Object.values(meshes)) m.position[ax] = (m.userData.explode || 0) * t;
+    for (const m of Object.values(meshes)) m.position[ax] = (m.userData.lift || 0) + (m.userData.explode || 0) * t;   // lift: quota da montato
     if (slider) slider.value = Math.round(t * 100);
   };
   const setCut = on => {

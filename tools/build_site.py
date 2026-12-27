@@ -360,9 +360,9 @@ PROJECTS=[
   intro="Una macchina del ghiaccio guasta rimessa al lavoro con una scheda ESP32 a 8 relè e un servo: ciclo automatico, erogazione di ghiaccio e acqua dal telefono e aggiornamenti via Wi-Fi. Con gli schemi, il ciclo animato e tre approfondimenti: comandi via rete, FreeRTOS e servo senza feedback.",
   tags=["ESP32","relè","servo","macchina a stati","FreeRTOS","OTA","riparazione"],body="tools/progetti/icecube.html"),
  dict(id="psidmx",cat="lab",dir="progetti/psi-dmx",title="PSI DMX · nodo Art-Net a due universi",img="prj-psidmx.jpg",
-  meta="KiCad · ESP32 · Ethernet · RS-485 isolato",repo="https://github.com/metallarox/hamradio-pills/tree/main/progetti/psi-dmx",
-  intro="Un nodo da Art-Net a DMX512 per comandare le luci da QLC+ negli eventi dal vivo: ESP32 con Ethernet, due universi su XLR a 3 poli e uscite isolate tra loro. Per ora c'è lo schema elettrico in KiCad, rev 0.1; circuito stampato e firmware sono da fare.",
-  tags=["Art-Net","DMX512","QLC+","ESP32","WT32-ETH01","RS-485","KiCad"],body="tools/progetti/psi-dmx.html"),
+  meta="KiCad · ESP32 · Ethernet · RS-485 isolato · stampa 3D",repo="https://github.com/metallarox/hamradio-pills/tree/main/progetti/psi-dmx",
+  intro="Un nodo da Art-Net a DMX512 per comandare le luci da QLC+ negli eventi dal vivo: ESP32 con Ethernet, due universi su XLR a 3 poli e uscite isolate tra loro. Con lo schema in KiCad, la scheda e la scatola da stampare da girare in 3D; piste e firmware sono ancora da fare.",
+  tags=["Art-Net","DMX512","QLC+","ESP32","WT32-ETH01","RS-485","KiCad","stampa 3D"],body="tools/progetti/psi-dmx.html"),
 ]
 PRJ_CATS=[("lab","Strumenti e laboratorio","Strumenti da banco e hardware: schede, schemi, modelli 3D e le misure."),
           ("sw","Software e utility","Programmi e piccoli strumenti software per il laboratorio e per il banco, da scaricare e usare."),
