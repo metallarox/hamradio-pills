@@ -9,7 +9,7 @@
 <h2>Un'interfaccia moderna per un acquisitore storico</h2>
 <p>Il <b>Fluke Hydra 2620A / 2625A</b> è un acquisitore dati da banco con 21 canali: tensioni continue e alternate, resistenze a 2 e 4 fili, frequenza, termocoppie e termoresistenze Pt100. È ancora uno strumento ottimo, ma il software originale è dell'epoca di DOS e Windows e oggi è difficile farlo funzionare.</p>
 <p><b>Fluke Hydra Monitor</b> è un unico script Python (Tkinter, matplotlib e pyserial) che parla con lo strumento direttamente sulla seriale RS-232, gira su Linux e non richiede altro. Mostra la lettura in grande, uno <b>strumento analogico a bobina mobile</b> disegnato come quelli da pannello, un <b>grafico</b> che scorre, l'acquisizione <b>su più canali</b> e il salvataggio in CSV.</p>
-<p>Con un <b>ESP8266</b> e un MAX3232 la stessa interfaccia diventa una pagina web, raggiungibile anche dal telefono: è <a href="#esp">Hydra Web</a>. La scheda si monta sul retro dello strumento con un <a href="#hardware">supporto stampato in 3D</a> che usa la feritoia GPIB, con tanto di modello da ruotare nel browser. Più sotto ci sono anche <a href="#foto">le foto dello strumento aperto</a>.</p>
+<p>Con un <b>ESP8266</b> e un MAX3232 la stessa interfaccia diventa una pagina web, raggiungibile anche dal telefono: è <a href="#esp">Hydra Web</a>. La scheda si monta sul retro dello strumento con un <a href="#hardware">supporto stampato in 3D</a> che usa la feritoia GPIB, con tanto di modello da ruotare nel browser. Più sotto ci sono anche <a href="#foto">le foto dello strumento aperto</a> e <a href="#stampa">i progressi della stampa</a>.</p>
 <div class="btns"><a class="btn primary" href="https://github.com/metallarox/fluke_hydra_monitor" target="_blank" rel="noopener">Vai al progetto su GitHub</a><a class="btn ghost" href="https://github.com/metallarox/fluke_hydra_monitor/archive/refs/heads/main.zip">⬇ Scarica lo ZIP</a></div>
 <p class="vnote">Versione 1.2.0 · 73 de IV3HGA</p>
 </div>
@@ -150,6 +150,28 @@ D7  (GPIO13) ───────── R1OUT   R1IN  ────────�
 <a href="img/hw/exploded.png" target="_blank" rel="noopener"><img src="img/hw/exploded.png" alt="" loading="lazy"><span>Esploso: coperchio, Wemos, piastra con il MAX3232 nella linguetta.</span></a>
 <a href="img/hw/back.png" target="_blank" rel="noopener"><img src="img/hw/back.png" alt="" loading="lazy"><span>Il retro: la linguetta che entra nella feritoia GPIB.</span></a>
 </div>
+
+<h3 id="stampa">Dalla stampa al banco: i progressi</h3>
+<p>Stampato sulla Bambu Lab X2D in PLA, layer da 0,20 mm. Clicca su una foto per vederla a piena risoluzione.</p>
+<h4>1 · La prima stampa, tutta bianca</h4>
+<div class="photos">
+<a href="img/stampa/prima-stampa.jpg" target="_blank" rel="noopener"><img src="img/stampa/prima-stampa_m.jpg" alt="Prima stampa bianca con la scritta IV3HGA verde" loading="lazy"><span>La prima prova: tutto bianco, con la scritta IV3HGA verde inserita nel coperchio.</span></a>
+<a class="w2" href="img/stampa/prima-montata.jpg" target="_blank" rel="noopener"><img src="img/stampa/prima-montata_m.jpg" alt="Prima stampa montata sull'Hydra" loading="lazy"><span>Montata sul retro, accanto alla RS-232: la linguetta entra nella feritoia GPIB e i fori combaciano al primo colpo.</span></a>
+</div>
+<h4>2 · Piastra verde e coperchio bianco</h4>
+<div class="photos">
+<a class="w2" href="img/stampa/montato-lato.jpg" target="_blank" rel="noopener"><img src="img/stampa/montato-lato_m.jpg" alt="Supporto verde e bianco montato sull'Hydra" loading="lazy"><span>Il file unico per la X2D: piastra e scritta in verde, coperchio in bianco, montato sul 2625A.</span></a>
+<a href="img/stampa/piastra-linguetta.jpg" target="_blank" rel="noopener"><img src="img/stampa/piastra-linguetta_m.jpg" alt="Piastra verde, la linguetta" loading="lazy"><span>La linguetta con la forma della feritoia, dove sta in piedi il MAX3232.</span></a>
+<a href="img/stampa/piastra-tasca.jpg" target="_blank" rel="noopener"><img src="img/stampa/piastra-tasca_m.jpg" alt="Piastra verde, la cornice" loading="lazy"><span>Il davanti: la cornice con i ganci per il Wemos e l'imbocco della tasca.</span></a>
+<a class="w2" href="img/stampa/coperchio-interno.jpg" target="_blank" rel="noopener"><img src="img/stampa/coperchio-interno_m.jpg" alt="Coperchio bianco, interno" loading="lazy"><span>L'interno del coperchio, con i quattro piedini che premono gli angoli del Wemos.</span></a>
+</div>
+<h4>3 · La prova con il Wemos</h4>
+<div class="photos">
+<a href="img/stampa/wemos-sopra.jpg" target="_blank" rel="noopener"><img src="img/stampa/wemos-sopra_m.jpg" alt="Wemos nella cornice, dall'alto" loading="lazy"><span>Il Wemos D1 mini entra nella cornice senza forzare.</span></a>
+<a href="img/stampa/wemos-usb.jpg" target="_blank" rel="noopener"><img src="img/stampa/wemos-usb_m.jpg" alt="Wemos nella cornice, presa micro-USB" loading="lazy"><span>I ganci lo tengono centrato e la micro-USB cade proprio nello scasso.</span></a>
+<a href="img/stampa/wemos-lato.jpg" target="_blank" rel="noopener"><img src="img/stampa/wemos-lato_m.jpg" alt="Wemos nella cornice, di lato" loading="lazy"><span>Visto di lato: prima di chiudere col coperchio i pin dei pettini vanno accorciati a 1–2 mm, oppure si saldano i fili direttamente.</span></a>
+</div>
+<p class="vnote">Prossimo passo: uno smusso a 45° sotto le orecchie del coperchio, così si stampano senza supporti e la faccia a vista resta liscia.</p>
 
 <h3>Le parti</h3>
 <div class="grid3 prj-cards">
