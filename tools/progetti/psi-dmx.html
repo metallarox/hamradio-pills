@@ -4,26 +4,27 @@
 <p>I programmi per il controllo luci come <b>QLC+</b> sanno parlare <b>Art-Net</b>, cioè DMX trasportato su una normale rete Ethernet. I fari invece vogliono il <b>DMX512</b>: una linea RS-485 a 250 kbit/s, con 512 canali per universo. In mezzo serve un nodo che traduca.</p>
 <p><b>PSI DMX</b> è quel nodo: un <b>WT32-ETH01</b> (ESP32 con Ethernet a bordo) e <b>due uscite DMX indipendenti</b> su XLR a 3 poli, ognuna con il proprio isolamento. È pensato per gli eventi dal vivo, dove i cavi sono lunghi, le prese sono su linee diverse e il WiFi è affollato.</p>
 <p>La scheda si può costruire in <b>due modi</b>: con i <a href="#versioni">componenti singoli</a>, per avere le uscite isolate, oppure con i <b>moduli già fatti</b> che si trovano ovunque, il MAX485 e lo step-down LM2596.</p>
-<div class="btns"><a class="btn primary" href="#modello3d">Guardalo in 3D</a><a class="btn ghost" href="download/PSI_DMX_schema_rev0.6.pdf" target="_blank" rel="noopener">Schema elettrico (PDF)</a><a class="btn ghost" href="download/PSI_DMX_KiCad_rev0.6.zip" download>⬇ Progetto KiCad rev 0.6</a><a class="btn ghost" href="download/PSI_DMX_scatola_rev0.6.zip" download>⬇ Scatola (3MF e STL)</a><a class="btn ghost" href="#firmware">Firmware e pagina web</a><a class="btn ghost" href="https://github.com/metallarox/hamradio-pills/tree/main/progetti/psi-dmx" target="_blank" rel="noopener">GitHub</a></div>
-<p class="vnote"><b>Stato: rev 0.6, bozza.</b> Ci sono lo schema, la scheda con le piste, la scatola e il firmware. Il controllo delle piste (DRC) è a posto e il firmware funziona in un ESP32 emulato. Manca l'ERC dello schema, e <b>nulla è stato ancora costruito o provato al banco</b>: non ordinare ancora i circuiti stampati. 73 de IV3HGA</p>
+<div class="btns"><a class="btn primary" href="#modello3d">Guardalo in 3D</a><a class="btn ghost" href="download/PSI_DMX_schema_rev0.7.pdf" target="_blank" rel="noopener">Schema elettrico (PDF)</a><a class="btn ghost" href="download/PSI_DMX_KiCad_rev0.7.zip" download>⬇ Progetto KiCad rev 0.7</a><a class="btn ghost" href="download/PSI_DMX_scatola_rev0.7.zip" download>⬇ Scatola (3MF e STL)</a><a class="btn ghost" href="#demo">Prova la pagina web</a><a class="btn ghost" href="https://github.com/metallarox/hamradio-pills/tree/main/progetti/psi-dmx" target="_blank" rel="noopener">GitHub</a></div>
+<p class="vnote"><b>Stato: rev 0.7, bozza.</b> Ci sono lo schema, la scheda con le piste, la scatola e il firmware. Il controllo delle piste (DRC) è a posto e il firmware funziona in un ESP32 emulato. Manca l'ERC dello schema, e <b>nulla è stato ancora costruito o provato al banco</b>: non ordinare ancora i circuiti stampati. 73 de IV3HGA</p>
 </div>
 <a class="prj-hero" href="img/logo.svg" target="_blank" rel="noopener"><img src="img/logo.svg" alt="Logo PSI DMX"></a></div>
 
 <h2 id="modello3d">La scatola in 3D</h2>
 <p>La scatola è da stampare in due colori, <b>blu e nero</b>, con il logo e le scritte a filo sul coperchio. Il pannello dei connettori è un pezzo a parte che scende in una guida: se un foro non torna, si ristampa solo quello. Premi <b>▶ Montaggio</b> per vederla chiudersi, oppure togli il coperchio dalla legenda per guardare dentro.</p>
-<div class="v3d" data-base="3d/" data-cam="-150,280,235" data-target="0,0,46" data-cut="0,-1,0" data-parts='[{"id":"base","file":"base.stl","color":"#1f55e0","rough":0.6},{"id":"b_pcb","file":"pcb.glb","explode":44,"noclip":true,"lift":9},{"id":"b_modulo","file":"modulo.glb","explode":44,"noclip":true,"lift":9},{"id":"b_connettori","file":"connettori.glb","explode":44,"noclip":true,"lift":9},{"id":"b_singoli","file":"singoli.glb","explode":44,"noclip":true,"lift":9},{"id":"b_moduli","file":"moduli.glb","explode":44,"noclip":true,"lift":9},{"id":"b_componenti","file":"componenti.glb","explode":44,"noclip":true,"lift":9},{"id":"panel","file":"panel.stl","color":"#1b1c20","rough":0.6,"explode":44},{"id":"lid","file":"lid.stl","color":"#1b1c20","rough":0.6,"explode":74},{"id":"mark","file":"mark.stl","color":"#2f6bff","rough":0.6,"explode":74}]'>
+<div class="v3d" data-base="3d/" data-cam="-150,280,235" data-target="0,0,46" data-cut="0,-1,0" data-parts='[{"id":"base","file":"base.stl","color":"#1f55e0","rough":0.6},{"id":"b_pcb","file":"pcb.glb","explode":44,"noclip":true,"lift":9},{"id":"b_modulo","file":"modulo.glb","explode":44,"noclip":true,"lift":9},{"id":"b_connettori","file":"connettori.glb","explode":44,"noclip":true,"lift":9},{"id":"b_singoli","file":"singoli.glb","explode":44,"noclip":true,"lift":9},{"id":"b_moduli","file":"moduli.glb","explode":44,"noclip":true,"lift":9},{"id":"b_componenti","file":"componenti.glb","explode":44,"noclip":true,"lift":9},{"id":"panel","file":"panel.stl","color":"#1b1c20","rough":0.6,"explode":44},{"id":"lid","file":"lid.stl","color":"#1b1c20","rough":0.6,"explode":74},{"id":"oled","file":"oled.stl","color":"#101820","rough":0.25,"explode":62},{"id":"mark","file":"mark.stl","color":"#2f6bff","rough":0.6,"explode":74}]'>
 <div class="v3d-stage"><img class="v3d-fallback" src="img/scatola.png" alt="La scatola di PSI DMX, blu e nera con il logo sul coperchio"><div class="v3d-loading">caricamento del modello 3D…</div></div>
 <div class="v3d-bar">
 <button class="v3d-mounted">Montata</button><button class="v3d-exploded">Esplosa</button><button class="v3d-play">▶ Montaggio</button><button class="v3d-cut">Sezione</button><button class="v3d-rotate">Rotazione</button><button class="v3d-home">Vista iniziale</button>
 <label class="v3d-sl">esploso <input type="range" class="v3d-explode" min="0" max="100" value="0"></label></div>
 <div class="v3d-legend">
 <label><input type="checkbox" value="lid,mark" checked><i style="background:#1b1c20"></i>coperchio con logo</label>
+<label><input type="checkbox" value="oled" checked><i style="background:#101820"></i>schermo OLED</label>
 <label><input type="checkbox" value="panel" checked><i style="background:#1b1c20"></i>pannello connettori</label>
 <label><input type="checkbox" value="b_pcb,b_modulo,b_connettori,b_componenti" checked><i style="background:#144a3a"></i>scheda</label>
 <label><input type="checkbox" value="b_singoli" checked><i style="background:#8c929b"></i>componenti singoli</label>
 <label><input type="checkbox" value="b_moduli"><i style="background:#1a59cc"></i>moduli già fatti</label>
 <label><input type="checkbox" value="base" checked><i style="background:#1f55e0"></i>base</label></div>
-<p class="vnote">Trascina per ruotare, rotella o due dita per lo zoom, tasto destro per spostare. Misura circa 127 × 100 × 42 mm e si stampa senza supporti, con circa 119 g di filamento. Meglio il PETG: il PLA si ammorbidisce in auto al sole o vicino ai fari. Servono 8 inserti M3 a caldo. <b>L'altezza dei fori XLR è stimata</b>: prima di stampare tutto, prova il pannello sui connettori veri.</p>
+<p class="vnote">Trascina per ruotare, rotella o due dita per lo zoom, tasto destro per spostare. Misura circa 127 × 100 × 42 mm e si stampa senza supporti, con circa 119 g di filamento. Meglio il PETG: il PLA si ammorbidisce in auto al sole o vicino ai fari. Servono 8 inserti M3 a caldo. Nel pacchetto ci sono due coperchi: <b>con</b> e <b>senza</b> la finestrella dello schermo. <b>L'altezza dei fori XLR è stimata</b>: prima di stampare tutto, prova il pannello sui connettori veri.</p>
 </div>
 
 <h2 id="scheda3d">La scheda in 3D</h2>
@@ -84,26 +85,36 @@ document.querySelectorAll('#psi-ver button').forEach(function(b,_,all){b.addEven
 
 <h2 id="firmware">Il firmware e la pagina web</h2>
 <p>Il nodo si imposta dal browser, senza installare niente: basta aprire <b>http://psidmx.local</b> da un PC o da un telefono sulla stessa rete. Riceve Art-Net, si fa trovare dai programmi luci e trasmette i due universi 40 volte al secondo, anche mentre la pagina è aperta.</p>
-<div class="btns"><a class="btn primary" href="download/PSI_DMX_firmware_1.0.0.zip" download>⬇ Firmware 1.0.0 con sorgenti</a><a class="btn ghost" href="download/PSI_DMX_completo.bin" download>⬇ Prima installazione (.bin)</a><a class="btn ghost" href="download/PSI_DMX_firmware.bin" download>⬇ Aggiornamento via web (.bin)</a><a class="btn ghost" href="https://github.com/metallarox/hamradio-pills/tree/main/progetti/psi-dmx/firmware" target="_blank" rel="noopener">Sorgenti su GitHub</a></div>
-<div class="gallery" style="margin-top:22px">
+<div class="btns"><a class="btn primary" href="download/PSI_DMX_firmware_1.1.0.zip" download>⬇ Firmware 1.1.0 con sorgenti</a><a class="btn ghost" href="download/PSI_DMX_completo.bin" download>⬇ Prima installazione (.bin)</a><a class="btn ghost" href="download/PSI_DMX_firmware.bin" download>⬇ Aggiornamento via web (.bin)</a><a class="btn ghost" href="https://github.com/metallarox/hamradio-pills/tree/main/progetti/psi-dmx/firmware" target="_blank" rel="noopener">Sorgenti su GitHub</a></div>
+<div class="btns" id="demo" role="tablist" style="margin-top:26px;scroll-margin-top:90px"><button type="button" role="tab" class="btn primary" aria-selected="true" data-p="demo-viva">Provala dal vivo</button><button type="button" role="tab" class="btn ghost" aria-selected="false" data-p="demo-foto">Schermate</button></div>
+<div id="demo-viva" style="margin-top:16px"><iframe src="demo/" title="Dimostrazione della pagina web di PSI DMX" loading="lazy" style="width:100%;height:720px;border:1px solid #2a353e;border-radius:14px;background:#0a0d10;display:block"></iframe>
+<p class="vnote">È la pagina vera del nodo, ma con dati simulati nel tuo browser: puoi toccare tutto. <a href="demo/" target="_blank" rel="noopener">Aprila a tutto schermo</a>.</p></div>
+<div id="demo-foto" hidden style="margin-top:16px"><div class="gallery">
 <a href="img/web_stato.png" target="_blank" rel="noopener"><img src="img/web_stato.png" alt="Stato: chi comanda le uscite e i 512 canali dal vivo." loading="lazy"><span>Stato: chi comanda le uscite e i 512 canali dal vivo.</span></a>
 <a href="img/web_universi.png" target="_blank" rel="noopener"><img src="img/web_universi.png" alt="Universi: numeri Art-Net e cosa fare se il segnale si interrompe." loading="lazy"><span>Universi: numeri Art-Net e cosa fare se il segnale si interrompe.</span></a>
 <a href="img/web_rete.png" target="_blank" rel="noopener"><img src="img/web_rete.png" alt="Rete: nome del nodo, DHCP o indirizzo fisso." loading="lazy"><span>Rete: nome del nodo, DHCP o indirizzo fisso.</span></a>
 <a href="img/web_prova.png" target="_blank" rel="noopener"><img src="img/web_prova.png" alt="Prova: canali mossi a mano per controllare cavi e fari." loading="lazy"><span>Prova: canali mossi a mano per controllare cavi e fari.</span></a>
+<a href="img/web_schermo.png" target="_blank" rel="noopener"><img src="img/web_schermo.png" alt="Schermo: quello che mostra l'OLED e quando spegnerlo." loading="lazy"><span>Schermo: quello che mostra l'OLED e quando spegnerlo.</span></a>
 <a href="img/web_sistema.png" target="_blank" rel="noopener"><img src="img/web_sistema.png" alt="Sistema: aggiornamento, password e riavvio." loading="lazy"><span>Sistema: aggiornamento, password e riavvio.</span></a>
-<a href="img/web_telefono.png" target="_blank" rel="noopener"><img src="img/web_telefono.png" alt="La stessa pagina dal telefono." loading="lazy"><span>La stessa pagina dal telefono.</span></a>
 </div>
-<p class="vnote">Le schermate vengono dal firmware vero in un ESP32 emulato, con dati Art-Net di prova.</p>
+<p class="vnote">Le schermate vengono dal firmware vero in un ESP32 emulato, con dati Art-Net di prova.</p></div>
+<script>
+document.querySelectorAll('#demo button').forEach(function(b,_,a){b.addEventListener('click',function(){a.forEach(function(x){var on=x===b;x.classList.toggle('primary',on);x.classList.toggle('ghost',!on);x.setAttribute('aria-selected',on);document.getElementById(x.dataset.p).hidden=!on;});});});
+</script>
+
 <h3>Caricarlo la prima volta</h3>
 <ol><li>Collega un adattatore seriale a <b>3,3 V</b> al connettore di debug del WT32-ETH01: TXD0, RXD0 e GND.</li><li>Alimenta la scheda dal suo ingresso, senza collegare anche i 5 V o i 3,3 V dell'adattatore.</li><li>Metti IO0 a massa e dai un impulso a EN.</li><li>Lancia <code style="overflow-wrap:anywhere">python -m esptool --chip esp32 write_flash 0x0 PSI_DMX_completo.bin</code>.</li><li>Togli IO0 da massa e riavvia.</li></ol>
 <p>Dopo la prima volta gli aggiornamenti si fanno dalla pagina <b>Sistema</b>.</p>
 <h3>Cavo diretto, senza router</h3>
 <p>Se in 10 secondi non risponde nessun DHCP, il nodo prende l'indirizzo <b>2.0.0.10</b> con maschera 255.0.0.0. Dai al PC un indirizzo della stessa rete, per esempio 2.0.0.1. In QLC+ scegli ArtNet su quella scheda di rete: universo 0 per l'uscita A, 1 per la B.</p>
+<h3>Lo schermo OLED, se lo vuoi</h3>
+<p>Un modulo I2C da <b>0,96 pollici</b> si collega a J2 con quattro fili e il nodo lo riconosce da solo. Mostra l'indirizzo IP, chi comanda ogni uscita e se il segnale è caduto. Una pressione breve del tasto cambia schermata; dopo 5 minuti si spegne e si riaccende al tasto o se cade il segnale. Il firmware gestisce anche gli 1,3 pollici, ma la finestrella del coperchio è fatta per lo 0,96.</p>
+<p class="vnote"><b>Controlla la scritta sul modulo prima di collegarlo.</b> Alcuni hanno i primi pin in ordine GND, VCC e altri VCC, GND. La scheda nasce per GND, VCC; per gli altri si taglia la pista fra 1 e 2 su JP2 e JP3 e si uniscono 2 e 3. Mai tutte e tre insieme: è un cortocircuito.</p>
 <h3>Cosa dicono i LED</h3>
 <div style="overflow-x:auto"><table><tr><th>LED</th><th>Spento</th><th>Lampeggio lento</th><th>Acceso</th><th>Lampeggio veloce</th></tr>
 <tr><td>Art-Net</td><td>cavo scollegato</td><td>attende l'indirizzo</td><td>rete pronta</td><td>arrivano dati</td></tr>
 <tr><td>Universo A e B</td><td>nessun segnale</td><td>prova dalla pagina</td><td>riceve</td><td>—</td></tr></table></div>
-<p>Tenendo premuto il tasto per <b>5 secondi</b> si torna alle impostazioni iniziali.</p>
+<p>Sui WT32-ETH01 con IO5 e IO35 scambiati il LED Art-Net resta spento: il resto funziona, e lo schermo ne fa le veci. Tenendo premuto il tasto per <b>5 secondi</b> si torna alle impostazioni iniziali.</p>
 
 <h2>Le caratteristiche</h2>
 <table><tr><th>Parametro</th><th>Valore</th></tr>
@@ -112,7 +123,7 @@ document.querySelectorAll('#psi-ver button').forEach(function(b,_,all){b.addEven
 <tr><td>Modulo</td><td>WT32-ETH01 su zoccolo</td></tr>
 <tr><td>Alimentazione</td><td>7 – 24 V DC (9 – 24 V con l'LM2596), circa 4 W stimati (1 A a 12 V o 0,5 A a 24 V)</td></tr>
 <tr><td>Scheda e scatola</td><td>120 × 92 mm; 127 × 100 × 42 mm</td></tr>
-<tr><td>Segnalazioni</td><td>LED di alimentazione, Art-Net, universo A e universo B; tasto di reset della configurazione</td></tr>
+<tr><td>Segnalazioni</td><td>LED di alimentazione, Art-Net, universo A e universo B; tasto; schermo OLED I2C facoltativo</td></tr>
 <tr><td>Piedinatura XLR</td><td>1 = massa isolata, 2 = Data−, 3 = Data+</td></tr></table>
 
 <h3>I pin dell'ESP32</h3>
@@ -121,15 +132,16 @@ document.querySelectorAll('#psi-ver button').forEach(function(b,_,all){b.addEven
 <tr><td>DE (alto = trasmette)</td><td>IO33</td><td>IO32</td></tr>
 <tr><td>RX (solo per l'RDM)</td><td>IO36</td><td>IO39</td></tr>
 <tr><td>LED di attività</td><td>IO2</td><td>IO12</td></tr></table>
-<p>Il LED Art-Net è su IO14 e il tasto su IO15. IO5 e IO35 non sono usati: su alcuni esemplari del modulo risultano scambiati rispetto al datasheet.</p>
+<p>Lo schermo usa IO14 (SDA) e IO15 (SCL). Il LED Art-Net è sul pin IO5 e il tasto sul pin IO35: su alcuni esemplari del modulo questi due sono scambiati, e il firmware se ne accorge all'accensione.</p>
 
 <h2>Lo schema</h2>
 <div class="gallery">
-<a href="img/schema.png" target="_blank" rel="noopener"><img src="img/schema.png" alt="Schema elettrico completo di PSI DMX" loading="lazy"><span>Lo schema completo, rev 0.6.</span></a>
+<a href="img/schema.png" target="_blank" rel="noopener"><img src="img/schema.png" alt="Schema elettrico completo di PSI DMX" loading="lazy"><span>Lo schema completo, rev 0.7.</span></a>
 <a href="img/uscita.png" target="_blank" rel="noopener"><img src="img/uscita.png" alt="Schema di un'uscita DMX isolata" loading="lazy"><span>Un'uscita: a sinistra della barriera la logica, a destra la linea DMX.</span></a>
 <a href="img/ingresso.png" target="_blank" rel="noopener"><img src="img/ingresso.png" alt="Schema dell'ingresso da 7 a 24 V" loading="lazy"><span>L'ingresso da 7 a 24 V e il convertitore a 5 V.</span></a>
 <a href="img/zoccoli.png" target="_blank" rel="noopener"><img src="img/zoccoli.png" alt="Schema degli zoccoli per i moduli MAX485" loading="lazy"><span>Gli zoccoli per i moduli MAX485, con la traslazione dei livelli.</span></a>
 <a href="img/lm2596.png" target="_blank" rel="noopener"><img src="img/lm2596.png" alt="Schema del modulo LM2596 in alternativa al convertitore sulla scheda" loading="lazy"><span>Il modulo LM2596 con il ponticello JP1.</span></a>
+<a href="img/oled.png" target="_blank" rel="noopener"><img src="img/oled.png" alt="Schema del connettore per lo schermo OLED" loading="lazy"><span>Il connettore per lo schermo OLED.</span></a>
 <a href="img/controllo.png" target="_blank" rel="noopener"><img src="img/controllo.png" alt="Schema della parte di controllo" loading="lazy"><span>Il WT32-ETH01 e le resistenze di pull-up.</span></a>
 </div>
 

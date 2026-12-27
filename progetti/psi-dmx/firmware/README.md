@@ -1,6 +1,6 @@
-# PSI DMX, firmware 1.0.0
+# PSI DMX, firmware 1.1.0
 
-Nodo Art-Net / DMX512 a due universi per WT32-ETH01, scheda PSI DMX rev 0.6.
+Nodo Art-Net / DMX512 a due universi per WT32-ETH01, scheda PSI DMX rev 0.7.
 Creato da Elia Parussini, IV3HGA.
 
 ## Prima installazione
@@ -19,7 +19,8 @@ Togli IO0 da massa e riavvia. Le volte successive basta la pagina web: Sistema, 
 - Pagina delle impostazioni: `http://psidmx.local` oppure l'indirizzo IP del nodo.
 - Se non c'e' un DHCP (cavo diretto col PC), dopo 10 secondi il nodo prende 2.0.0.10, maschera 255.0.0.0. Dai al PC un indirizzo della stessa rete, per esempio 2.0.0.1.
 - In QLC+: Ingressi/Uscite, ArtNet, universo 0 per l'uscita A e 1 per la B.
-- Tasto premuto per 5 secondi: impostazioni iniziali.
+- Tasto: una pressione breve cambia la schermata dell'OLED, 5 secondi riportano alle impostazioni iniziali.
+- Schermo OLED facoltativo: si riconosce da solo, anche se collegato dopo. Tipo e spegnimento si scelgono nella pagina Schermo.
 
 | LED | Spento | Lampeggio lento | Acceso | Lampeggio veloce |
 |---|---|---|---|---|
@@ -30,9 +31,14 @@ Togli IO0 da massa e riavvia. Le volte successive basta la pagina web: Sistema, 
 
 Con PlatformIO: `pio run`. La pagina e' in `web/index.html` e finisce da sola in `src/page.h`.
 
-Prove del protocollo su PC: `g++ -std=c++11 -Isrc test/test_artnet.cpp -o t && ./t`
+Prove su PC: `g++ -std=c++11 -Isrc test/test_artnet.cpp -o t && ./t`. Con `test/test_schermo.cpp` si disegnano le schermate.
+
+## Versioni
+
+- **1.1.0**: schermo OLED, pin della scheda rev 0.7. Corretto un errore di tempo che, con "Spegni tutto", poteva dare un lampo di buio.
+- **1.0.0**: prima versione, per la rev 0.6.
 
 ## Stato
 
-Compilato e provato in un ESP32 emulato (Art-Net, uscite seriali, pagina web, aggiornamento). **Non ancora provato su un modulo vero**: restano da verificare Ethernet, break e MAB con l'oscilloscopio, LED, tasto, riavvio.
+Compilato e provato in un ESP32 emulato (Art-Net, uscite seriali, pagina web, aggiornamento). **Non ancora provato su un modulo vero**: restano da verificare Ethernet, schermo OLED, break e MAB con l'oscilloscopio, LED, tasto, riavvio.
 La password della pagina protegge da modifiche involontarie, non da un attaccante: la pagina e' in HTTP.

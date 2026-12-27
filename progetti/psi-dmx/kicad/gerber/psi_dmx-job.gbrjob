@@ -5,13 +5,13 @@
       "Application": "Pcbnew",
       "Version": "7.0.11+dfsg-1build4"
     },
-    "CreationDate": "2026-12-27T23:01:26+01:00"
+    "CreationDate": "2026-12-27T23:48:08+01:00"
   },
   "GeneralSpecs": {
     "ProjectId": {
       "Name": "psi_dmx",
       "GUID": "7073695f-646d-4782-9e6b-696361645f70",
-      "Revision": "0.6"
+      "Revision": "0.7"
     },
     "Size": {
       "X": 120.1,

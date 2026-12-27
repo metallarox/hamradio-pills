@@ -6,18 +6,27 @@
 #include <Preferences.h>
 #include <Update.h>
 #include <WebServer.h>
+#include <Wire.h>
 #include <driver/uart.h>
 #include <esp_task_wdt.h>
 #include <lwip/sockets.h>
 #include "artnet.h"
 #include "page.h"
+#include "schermo.h"
 
-#define VERSIONE "1.0.0"
-static const uint16_t VERSIONE_NUM = 0x0100;
+#define VERSIONE "1.1.0"
+static const uint16_t VERSIONE_NUM = 0x0101;
 
-// ---- pin della scheda rev 0.6
+// ---- pin della scheda rev 0.7
 static const int PIN_TX[2] = {17, 4}, PIN_DE[2] = {33, 32}, PIN_LED[2] = {2, 12};
-static const int PIN_LED_NET = 14, PIN_TASTO = 15;
+static const int PIN_SDA = 14, PIN_SCL = 15;
+// su alcuni WT32-ETH01 IO5 e IO35 sono scambiati: lo si capisce dal pull-up del tasto
+static int pinTasto = -1, pinLedNet = -1;
+static void riconosciPin() {
+  pinMode(5, INPUT_PULLDOWN); pinMode(35, INPUT); delay(3);
+  if (digitalRead(5)) pinTasto = 5;                          // scambiati: IO35 non puo' pilotare il LED Art-Net
+  else if (digitalRead(35)) { pinTasto = 35; pinLedNet = 5; pinMode(5, OUTPUT); }
+}                                                            // tutti e due bassi: tasto premuto, si riprova dopo
 static const uart_port_t PORTA[2] = {UART_NUM_1, UART_NUM_2};
 
 // ---- impostazioni
@@ -25,7 +34,9 @@ struct Config {
   char nome[18]; char host[32]; char password[33];
   bool dhcp; uint32_t ip, mask, gw;
   bool attivo[2]; uint16_t universo[2];
-  uint8_t fps; uint8_t perdita; uint16_t attesa;            // perdita: 0 tiene l'ultimo valore, 1 spegne
+  uint8_t fps; uint8_t perdita; uint16_t attesa;
+  uint8_t oled, riposo; bool ruota;                         // oled: 0 SSD1306, 1 SH1106; riposo in minuti, 0 mai
+  // perdita: 0 tiene l'ultimo valore, 1 spegne
 } cfg;
 static Preferences prefs;
 
@@ -36,13 +47,14 @@ static void predefinite() {
   cfg.ip = (uint32_t)IPAddress(2, 0, 0, 10); cfg.mask = (uint32_t)IPAddress(255, 0, 0, 0); cfg.gw = 0;
   cfg.attivo[0] = cfg.attivo[1] = true; cfg.universo[0] = 0; cfg.universo[1] = 1;
   cfg.fps = 40; cfg.perdita = 0; cfg.attesa = 3;
+  cfg.oled = 0; cfg.riposo = 5; cfg.ruota = false;
 }
 static void carica() {
   predefinite();
   prefs.begin("psidmx", false);
-  if (prefs.getBytesLength("cfg1") == sizeof cfg) prefs.getBytes("cfg1", &cfg, sizeof cfg);
+  if (prefs.getBytesLength("cfg2") == sizeof cfg) prefs.getBytes("cfg2", &cfg, sizeof cfg);
 }
-static void salva() { prefs.putBytes("cfg1", &cfg, sizeof cfg); }
+static void salva() { prefs.putBytes("cfg2", &cfg, sizeof cfg); }
 
 // ---- dati DMX
 struct Universo {
@@ -60,7 +72,10 @@ static volatile bool linkSu = false, haIP = false, riserva = false, ultimoArt = 
 static volatile uint32_t linkDa = 0, artMs = 0;
 static bool riavvia = false; static uint32_t riavviaMs = 0;
 
-static bool segnale(int u) { return U[u].visto && millis() - U[u].ultimo < cfg.attesa * 1000UL; }
+// tempo trascorso da un istante scritto da un altro task: prima si legge l'istante, poi l'orologio,
+// altrimenti un pacchetto arrivato nel mezzo darebbe una differenza negativa, cioe' enorme
+static uint32_t passati(const volatile uint32_t &da) { uint32_t x = da; return millis() - x; }
+static bool segnale(int u) { return U[u].visto && passati(U[u].ultimo) < cfg.attesa * 1000UL; }
 
 // ---- trasmissione DMX: break e MAB generati invertendo la linea TX
 static void taskDmx(void *) {
@@ -78,13 +93,12 @@ static void taskDmx(void *) {
   for (;;) {
     esp_task_wdt_reset();
     bool on[2];
-    uint32_t ora = millis();
     for (int u = 0; u < 2; u++) {
       on[u] = cfg.attivo[u];
       buf[u][0] = 0;                                         // start code
       portENTER_CRITICAL(&mux);
-      if (U[u].inProva && (int32_t)(U[u].provaFino - ora) <= 0) U[u].inProva = false;
-      bool spento = U[u].visto && cfg.perdita == 1 && ora - U[u].ultimo > cfg.attesa * 1000UL;
+      if (U[u].inProva && (int32_t)(U[u].provaFino - millis()) <= 0) U[u].inProva = false;
+      bool spento = U[u].visto && cfg.perdita == 1 && passati(U[u].ultimo) > cfg.attesa * 1000UL;
       if (U[u].inProva) memcpy(buf[u] + 1, U[u].prova, 512);
       else if (spento) memset(buf[u] + 1, 0, 512);
       else memcpy(buf[u] + 1, U[u].dati, 512);
@@ -166,8 +180,87 @@ static void eventoRete(WiFiEvent_t e) {
 static void fisso() { ETH.config(IPAddress(cfg.ip), IPAddress(cfg.gw), IPAddress(cfg.mask)); }
 static void gestisciRete() {
   // nessun DHCP (cavo diretto col PC): dopo 10 s si usa l'indirizzo di riserva
-  if (cfg.dhcp && linkSu && !haIP && !riserva && millis() - linkDa > 10000) { riserva = true; fisso(); haIP = true; }
+  if (cfg.dhcp && linkSu && !haIP && !riserva && passati(linkDa) > 10000) { riserva = true; fisso(); haIP = true; }
   if (cfg.dhcp && !linkSu && riserva) { riserva = false; ETH.config(IPAddress((uint32_t)0), IPAddress((uint32_t)0), IPAddress((uint32_t)0)); }
+}
+
+// ---- schermo OLED: gira per conto suo a bassa priorita', se manca non cambia niente
+static schermo::Tela tela, vista;                            // vista: copia per la pagina web
+static volatile uint8_t oledInd = 0;                         // indirizzo I2C, 0 = non collegato
+static volatile int pagina = 0, conto = 0;                   // conto: secondi all'azzeramento, 0 = niente
+static volatile uint32_t svegliaMs = 0;
+static volatile bool oledRiparti = false, acceso = true;
+static void sveglia() { svegliaMs = millis(); }
+static void prossima() { if (acceso) pagina = (pagina + 1) % schermo::PAGINE; sveglia(); }
+static bool oledCmd(const uint8_t *c, size_t n) {
+#ifdef PSI_OLED_FINTO
+  return true;
+#endif
+  Wire.beginTransmission(oledInd); Wire.write(0x00); Wire.write(c, n); return Wire.endTransmission() == 0;
+}
+static bool oledAvvia() {
+#ifdef PSI_OLED_FINTO
+  oledInd = 0x3C; return true;
+#endif
+  oledInd = 0;
+  for (uint8_t a : {0x3C, 0x3D}) { Wire.beginTransmission(a); if (Wire.endTransmission() == 0) { oledInd = a; break; } }
+  if (!oledInd) return false;
+  uint8_t c[] = {0xAE, 0xD5, 0x80, 0xA8, 0x3F, 0xD3, 0x00, 0x40, 0x8D, 0x14, 0xAD, 0x8B, 0x20, 0x02, (uint8_t)(cfg.ruota ? 0xA0 : 0xA1), (uint8_t)(cfg.ruota ? 0xC0 : 0xC8),
+                 0xDA, 0x12, 0x81, 0x9F, 0xD9, 0xF1, 0xDB, 0x40, 0xA4, 0xA6};
+  if (cfg.oled == 0) c[10] = c[11] = 0xE3;                   // 0xAD serve solo all'SH1106
+  if (!oledCmd(c, sizeof c)) { oledInd = 0; return false; }
+  return true;
+}
+static bool oledRiga(int p) {
+#ifdef PSI_OLED_FINTO
+  return true;
+#endif
+  int c0 = cfg.oled ? 2 : 0;                                 // l'SH1106 ha 132 colonne
+  uint8_t c[] = {(uint8_t)(0xB0 | p), (uint8_t)(c0 & 15), (uint8_t)(0x10 | c0 >> 4)};
+  if (!oledCmd(c, 3)) return false;
+  for (int x = 0; x < 128; x += 32) { Wire.beginTransmission(oledInd); Wire.write(0x40); Wire.write(tela.b + p * 128 + x, 32); if (Wire.endTransmission()) return false; }
+  return true;
+}
+static void taskSchermo(void *) {
+  static uint8_t prima[1024], canali[2][512];
+  static schermo::Dati d;
+  Wire.begin(PIN_SDA, PIN_SCL, 400000); Wire.setTimeOut(30);
+  uint32_t cerca = 0; bool tutto = true, era = false, attenuato = false; uint32_t persi = 0;
+  strlcpy(d.versione, VERSIONE, sizeof d.versione);
+  for (;;) {
+    uint32_t ora = millis();
+    if (oledRiparti) { oledRiparti = false; oledInd = 0; cerca = 0; sveglia(); }
+    if (!oledInd && (!cerca || ora - cerca > 5000)) { cerca = ora | 1; if (oledAvvia()) { tutto = true; era = false; attenuato = false; sveglia(); } }
+    strlcpy(d.nome, cfg.nome, sizeof d.nome); strlcpy(d.host, cfg.host, sizeof d.host);
+    strlcpy(d.ip, ETH.localIP().toString().c_str(), sizeof d.ip); strlcpy(d.mask, ETH.subnetMask().toString().c_str(), sizeof d.mask); strlcpy(d.mac, ETH.macAddress().c_str(), sizeof d.mac);
+    d.link = linkSu; d.haIP = haIP; d.dhcp = cfg.dhcp; d.riserva = riserva; d.acceso = ora / 1000;
+    uint32_t p = !linkSu;
+    for (int u = 0; u < 2; u++) {
+      uint32_t da; schermo::Uscita &x = d.u[u];
+      portENTER_CRITICAL(&mux);
+      x.prova = U[u].inProva; memcpy(canali[u], x.prova ? U[u].prova : U[u].dati, 512); x.visto = U[u].visto; da = U[u].sorgente;
+      portEXIT_CRITICAL(&mux);
+      x.attiva = cfg.attivo[u]; x.segnale = segnale(u); x.universo = cfg.universo[u]; x.canali = canali[u];
+      strlcpy(x.da, IPAddress(da).toString().c_str(), sizeof x.da);
+      if (x.attiva && x.visto && !x.segnale) p |= 2 << u;
+    }
+    if (p & ~persi) { pagina = 0; sveglia(); }               // un guasto nuovo riaccende lo schermo
+    persi = p;
+    if (pagina && passati(svegliaMs) > 30000) pagina = 0;
+    acceso = !cfg.riposo || passati(svegliaMs) < cfg.riposo * 60000UL;
+    if (conto) { char s[24]; snprintf(s, sizeof s, "AZZERO TRA %d", conto); schermo::avviso(tela, s, "lascia per annullare"); }
+    else schermo::disegna(tela, pagina, d, ora / 500 & 1);
+    portENTER_CRITICAL(&mux); memcpy(vista.b, tela.b, sizeof vista.b); portEXIT_CRITICAL(&mux);
+    if (oledInd) {
+      bool ok = true, basso = passati(svegliaMs) > 60000;
+      if (acceso) for (int k = 0; k < 8 && ok; k++) if (tutto || memcmp(prima + k * 128, tela.b + k * 128, 128)) { ok = oledRiga(k); memcpy(prima + k * 128, tela.b + k * 128, 128); }
+      if (ok && acceso) tutto = false;
+      if (ok && basso != attenuato) { uint8_t c[] = {0x81, (uint8_t)(basso ? 0x20 : 0x9F)}; ok = oledCmd(c, 2); attenuato = basso; }
+      if (ok && acceso != era) { uint8_t c = acceso ? 0xAF : 0xAE; ok = oledCmd(&c, 1); era = acceso; }
+      if (!ok) { oledInd = 0; cerca = ora | 1; }             // staccato: si ricerca ogni 5 s
+    }
+    delay(conto ? 60 : 200);
+  }
 }
 
 // ---- pagina web
@@ -205,7 +298,7 @@ static void apiStato() {
     portEXIT_CRITICAL(&mux);
     if (u) o += ',';
     o += "{\"attivo\":" + String(cfg.attivo[u] ? "true" : "false") + ",\"universo\":" + String(cfg.universo[u]) + ",\"segnale\":" + (segnale(u) ? "true" : "false") + ",\"prova\":" + (pr ? "true" : "false");
-    o += ",\"visto\":" + String(vi ? "true" : "false") + ",\"fa\":" + String(vi ? (ora - ul) / 1000 : 0) + ",\"pacchetti\":" + String(n) + ",\"scartati\":" + String(sc) + ",\"da\":" + ipS(sr) + ",\"canali\":\"";
+    o += ",\"visto\":" + String(vi ? "true" : "false") + ",\"fa\":" + String(vi ? (millis() - ul) / 1000 : 0) + ",\"pacchetti\":" + String(n) + ",\"scartati\":" + String(sc) + ",\"da\":" + ipS(sr) + ",\"canali\":\"";
     static const char H[] = "0123456789abcdef"; char h[3] = {0, 0, 0};
     for (int i = 0; i < 512; i++) { h[0] = H[c[i] >> 4]; h[1] = H[c[i] & 15]; o += h; }
     o += "\"}";
@@ -217,7 +310,7 @@ static void apiConfig() {
   if (!autorizza()) return;
   String o = "{\"nome\":" + js(cfg.nome) + ",\"host\":" + js(cfg.host) + ",\"protetta\":" + (cfg.password[0] ? "true" : "false") + ",\"dhcp\":" + (cfg.dhcp ? "true" : "false");
   o += ",\"ip\":" + ipS(cfg.ip) + ",\"mask\":" + ipS(cfg.mask) + ",\"gw\":" + ipS(cfg.gw) + ",\"attivo\":[" + (cfg.attivo[0] ? "true" : "false") + "," + (cfg.attivo[1] ? "true" : "false") + "]";
-  o += ",\"universo\":[" + String(cfg.universo[0]) + "," + String(cfg.universo[1]) + "],\"fps\":" + String(cfg.fps) + ",\"perdita\":" + String(cfg.perdita) + ",\"attesa\":" + String(cfg.attesa) + "}";
+  o += ",\"universo\":[" + String(cfg.universo[0]) + "," + String(cfg.universo[1]) + "],\"fps\":" + String(cfg.fps) + ",\"perdita\":" + String(cfg.perdita) + ",\"attesa\":" + String(cfg.attesa) + ",\"oled\":" + String(cfg.oled) + ",\"riposo\":" + String(cfg.riposo) + ",\"ruota\":" + (cfg.ruota ? "true" : "false") + "}";
   web.sendHeader("Cache-Control", "no-store"); web.send(200, "application/json", o);
 }
 static bool numero(const char *k, long lo, long hi, long &v) {
@@ -278,6 +371,20 @@ static void apiProva() {
   portEXIT_CRITICAL(&mux);
   web.send(200, "text/plain", "ok");
 }
+static void apiSchermo() {
+  if (!autorizza()) return;
+  static uint8_t v[1024]; static const char H[] = "0123456789abcdef";
+  portENTER_CRITICAL(&mux); memcpy(v, vista.b, sizeof v); portEXIT_CRITICAL(&mux);
+  String o; o.reserve(2200);
+  o = "{\"collegato\":" + String(oledInd ? "true" : "false") + ",\"indirizzo\":\"0x" + String(oledInd, HEX) + "\",\"acceso\":" + (acceso ? "true" : "false") + ",\"punti\":\"";
+  char h[3] = {0, 0, 0}; for (size_t i = 0; i < sizeof v; i++) { h[0] = H[v[i] >> 4]; h[1] = H[v[i] & 15]; o += h; }
+  web.sendHeader("Cache-Control", "no-store"); web.send(200, "application/json", o + "\"}");
+}
+static void apiSchermoSalva() {
+  if (!comando()) return;
+  long t, r; if (!numero("oled", 0, 1, t) || !numero("riposo", 0, 60, r)) return errore("Impostazioni dello schermo non valide.");
+  cfg.oled = t; cfg.riposo = r; cfg.ruota = web.arg("ruota") == "1"; salva(); oledRiparti = true; web.send(200, "text/plain", "ok");
+}
 static bool otaOk = false;
 static void otaDati() {
   HTTPUpload &f = web.upload();
@@ -305,6 +412,9 @@ static void avviaWeb() {
   web.on("/api/rete", HTTP_POST, apiRete);
   web.on("/api/password", HTTP_POST, apiPassword);
   web.on("/api/prova", HTTP_POST, apiProva);
+  web.on("/api/schermo", HTTP_GET, apiSchermo);
+  web.on("/api/schermo", HTTP_POST, apiSchermoSalva);
+  web.on("/api/pagina", HTTP_POST, [] { if (!comando()) return; prossima(); web.send(200, "text/plain", "ok"); });
   web.on("/api/riavvia", HTTP_POST, [] { if (!comando()) return; web.send(200, "text/plain", "ok"); riavvia = true; riavviaMs = millis(); });
   web.on("/api/azzera", HTTP_POST, [] { if (!comando()) return; predefinite(); salva(); web.send(200, "text/plain", "ok"); riavvia = true; riavviaMs = millis(); });
   web.on("/api/firmware", HTTP_POST, otaFine, otaDati);
@@ -316,16 +426,24 @@ static void avviaWeb() {
 static void gestisciLed() {
   static uint32_t t = 0; if (millis() - t < 50) return; t = millis();
   bool lampo = (t / 100) & 1, lento = (t / 500) & 1;
-  digitalWrite(PIN_LED_NET, !linkSu ? LOW : !haIP ? lento : (ultimoArt && t - artMs < 500) ? lampo : HIGH);
+  if (pinLedNet >= 0) digitalWrite(pinLedNet, !linkSu ? LOW : !haIP ? lento : (ultimoArt && passati(artMs) < 500) ? lampo : HIGH);
   for (int u = 0; u < 2; u++) digitalWrite(PIN_LED[u], !cfg.attivo[u] ? LOW : U[u].inProva ? lento : segnale(u) ? HIGH : LOW);
 }
 static void gestisciTasto() {
-  static uint32_t giu = 0; static bool fatto = false;
-  if (digitalRead(PIN_TASTO)) { giu = 0; fatto = false; return; }
-  if (!giu) giu = millis() | 1;
-  if (!fatto && millis() - giu > 5000) {                     // 5 s: impostazioni iniziali
-    fatto = true; predefinite(); salva();
-    for (int i = 0; i < 10; i++) { digitalWrite(PIN_LED_NET, i & 1); digitalWrite(PIN_LED[0], i & 1); digitalWrite(PIN_LED[1], i & 1); delay(100); }
+  static uint32_t giu = 0; static bool visto = false;
+  if (pinTasto < 0) { static uint32_t t = 0; if (millis() - t > 300) { t = millis(); riconosciPin(); } return; }
+  uint32_t ora = millis();
+  if (digitalRead(pinTasto)) {                               // rilasciato
+    if (giu && ora - giu > 30 && ora - giu < 2000) prossima();
+    giu = 0; visto = true; conto = 0; return;
+  }
+  if (!visto) return;                                        // conta solo una pressione cominciata col nodo acceso
+  if (!giu) giu = ora | 1;
+  uint32_t t = ora - giu;
+  if (t > 2000) { conto = t < 5000 ? 3 - (int)(t - 2000) / 1000 : 0; sveglia(); }
+  if (t > 5000) {                                            // 5 s: impostazioni iniziali
+    predefinite(); salva();
+    for (int i = 0; i < 10; i++) { for (int p : {pinLedNet, PIN_LED[0], PIN_LED[1]}) if (p >= 0) digitalWrite(p, i & 1); delay(100); }
     ESP.restart();
   }
 }
@@ -333,7 +451,7 @@ static void gestisciTasto() {
 void setup() {
   Serial.begin(115200);
   Serial.println("\nPSI DMX " VERSIONE " - creato da Elia Parussini, IV3HGA");
-  pinMode(PIN_LED_NET, OUTPUT); pinMode(PIN_LED[0], OUTPUT); pinMode(PIN_LED[1], OUTPUT); pinMode(PIN_TASTO, INPUT_PULLUP);
+  pinMode(PIN_LED[0], OUTPUT); pinMode(PIN_LED[1], OUTPUT); riconosciPin();
   carica();
   esp_task_wdt_init(15, true);
   xTaskCreatePinnedToCore(taskDmx, "dmx", 4096, NULL, 20, NULL, 1);
@@ -341,6 +459,7 @@ void setup() {
   ETH.begin(ETH_PHY_ADDR, ETH_PHY_POWER, ETH_PHY_MDC, ETH_PHY_MDIO, ETH_PHY_TYPE, ETH_CLK_MODE);
   if (!cfg.dhcp) { fisso(); haIP = true; }
   xTaskCreatePinnedToCore(taskArtnet, "artnet", 4096, NULL, 10, NULL, 0);
+  xTaskCreatePinnedToCore(taskSchermo, "schermo", 5120, NULL, 1, NULL, 0);
   if (MDNS.begin(cfg.host)) MDNS.addService("http", "tcp", 80);
   avviaWeb();
   esp_task_wdt_add(NULL);

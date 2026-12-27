@@ -22,7 +22,7 @@ h2{font-size:18px;margin:26px 0 10px}h2:first-child{margin-top:0}
 .testa b{font-size:17px}
 .st{font-size:14px;font-weight:600;color:var(--m)}.st.ok{color:var(--ok)}.st.no{color:var(--no)}.st.av{color:var(--av)}
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:15px}dt{color:var(--m)}dd{margin:0;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-canvas{width:100%;height:auto;display:block;border-radius:6px;background:#070a0c;margin-top:12px;image-rendering:pixelated}
+canvas{width:100%;height:auto;display:block;border-radius:6px;background:#070a0c;margin-top:12px;image-rendering:pixelated}#oled{margin:0 0 14px}
 label{display:block;margin:0 0 14px;font-size:15px}label>span{display:block;margin-bottom:5px}
 small{color:var(--m);font-size:13.5px;display:block;margin-top:5px}
 input,select{width:100%;background:#0b1013;color:var(--t);border:1px solid #42515c;border-radius:7px;font:inherit;padding:9px 11px}
@@ -45,7 +45,7 @@ button.g.r{color:var(--no);border-color:#7a3a35}button:disabled{opacity:.5;curso
 <header><svg viewBox="155 459 352 336" aria-hidden="true"><path fill="#00EADF" d="M195 499H246V582L305 642V499H357V642L416 582V499H467V600L399 670H357V715H388V755H274V715H305V670H263L195 600Z"/></svg>
 <div><b id="nome">PSI DMX</b><span id="sotto">collegamento…</span></div></header>
 <nav><div role="tablist">
-<button role="tab" data-t="stato">Stato</button><button role="tab" data-t="universi">Universi</button><button role="tab" data-t="rete">Rete</button><button role="tab" data-t="prova">Prova</button><button role="tab" data-t="sistema">Sistema</button></div></nav>
+<button role="tab" data-t="stato">Stato</button><button role="tab" data-t="universi">Universi</button><button role="tab" data-t="rete">Rete</button><button role="tab" data-t="prova">Prova</button><button role="tab" data-t="schermo">Schermo</button><button role="tab" data-t="sistema">Sistema</button></div></nav>
 <main>
 <section id="stato"><div class="due" id="uni"></div>
 <h2>Nodo</h2><div class="box"><dl id="nodo"></dl></div></section>
@@ -77,6 +77,13 @@ button.g.r{color:var(--no);border-color:#7a3a35}button:disabled{opacity:.5;curso
 <div class="riga" style="margin-bottom:14px"><button class="g" id="pmeno" aria-label="Canali precedenti">◀</button><label style="margin:0" class="ck"><span>Dal canale</span><input id="pc" value="1" inputmode="numeric" style="width:84px;height:auto"></label><button class="g" id="ppiu" aria-label="Canali successivi">▶</button><span class="st" id="pst"></span></div>
 <div class="fad" id="fad"></div></section>
 
+<section id="schermo" hidden><p class="nota" id="ost"></p>
+<canvas id="oled" width="128" height="64" role="img" aria-label="Quello che mostra lo schermo OLED" style="max-width:512px;border:10px solid #05070a;border-radius:8px"></canvas>
+<p><button class="g" id="ogira">Schermata successiva</button></p>
+<form id="fo"><div class="box"><label style="max-width:340px"><span>Tipo di schermo</span><select name="oled"><option value="0">0,96 pollici (SSD1306)</option><option value="1">1,3 pollici (SH1106)</option></select><small>Se vedi una riga di puntini sul bordo, scegli l'altro.</small></label>
+<label style="max-width:340px"><span>Spegnilo dopo</span><select name="riposo"><option value="1">1 minuto</option><option value="5">5 minuti</option><option value="15">15 minuti</option><option value="0">mai (si consuma prima)</option></select><small>Si riaccende col tasto o quando il segnale si interrompe.</small></label>
+<label class="ck" style="margin:0"><input type="checkbox" name="ruota"><span>Capovolgi l'immagine</span></label></div><p><button class="k">Salva</button></p></form></section>
+
 <section id="sistema" hidden><h2>Aggiornamento del firmware</h2><div class="box"><p class="nota">Versione installata: <b id="ver"></b>. Scegli il file <b>PSI_DMX_firmware.bin</b> e non togliere l'alimentazione finché il nodo non riparte.</p>
 <form id="ff" class="riga"><input type="file" name="f" accept=".bin" required style="max-width:380px"><button class="k">Aggiorna</button></form></div>
 <h2>Password</h2><div class="box"><p class="nota" id="pwn"></p><form id="fp"><label style="max-width:340px"><span>Nuova password</span><input name="password" type="password" maxlength="32" autocomplete="new-password"><small>Da 6 a 32 caratteri. Il nome utente è <b>admin</b>. Lasciala vuota per toglierla.</small></label><button class="k">Salva la password</button></form></div>
@@ -101,7 +108,7 @@ let giro=0;async function aggiorna(){if(!document.hidden){try{const r=await fetc
 const spiega=(i,e)=>{const n=+i.value;e.textContent=/^\d+$/.test(i.value)&&n<32768?`Net ${n>>8}, Sub-Net ${n>>4&15}, universo ${n&15}`:'Un numero da 0 a 32767'};
 async function leggi(){cfg=await(await fetch('/api/config')).json();$('#nome').textContent=document.title=cfg.nome;
  const u=$('#fu').elements;u.a.checked=cfg.attivo[0];u.b.checked=cfg.attivo[1];u.ua.value=cfg.universo[0];u.ub.value=cfg.universo[1];u.perdita.value=cfg.perdita;u.attesa.value=cfg.attesa;u.fps.value=cfg.fps;spiega(u.ua,$('#na'));spiega(u.ub,$('#nb'));
- const r=$('#fr').elements;r.nome.value=cfg.nome;r.host.value=cfg.host;r.dhcp.value=cfg.dhcp?1:0;r.ip.value=cfg.ip;r.mask.value=cfg.mask;r.gw.value=cfg.gw;dillo();
+ const r=$('#fr').elements;r.nome.value=cfg.nome;r.host.value=cfg.host;r.dhcp.value=cfg.dhcp?1:0;r.ip.value=cfg.ip;r.mask.value=cfg.mask;r.gw.value=cfg.gw;dillo();const o=$('#fo').elements;o.oled.value=cfg.oled;o.riposo.value=cfg.riposo;o.ruota.checked=cfg.ruota;
  $('#pwn').textContent=cfg.protetta?'La pagina è protetta da password.':'La pagina è aperta a chiunque sia sulla stessa rete.'}
 const dillo=()=>$('#mdns').textContent=`Apri questa pagina anche da http://${$('#fr').elements.host.value||'psidmx'}.local`;
 $('#fr').elements.host.oninput=dillo;$('#fu').elements.ua.oninput=e=>spiega(e.target,$('#na'));$('#fu').elements.ub.oninput=e=>spiega(e.target,$('#nb'));
@@ -111,6 +118,11 @@ $('#fp').onsubmit=prova(async e=>{const v=e.target.elements.password.value;await
 $('#ff').onsubmit=prova(async e=>{const b=$('button',e.target),d=new FormData(e.target);b.disabled=true;msg('Caricamento in corso…');try{const r=await fetch('/api/firmware',{method:'POST',headers:{'X-PSI':'1'},body:d});if(!r.ok)throw Error(await r.text());msg('Aggiornato. Il nodo riparte.')}finally{b.disabled=false}});
 $('#riav').onclick=prova(async()=>{if(confirm('Riavviare il nodo? Le luci restano senza segnale per qualche secondo.')){await manda('riavvia');msg('Il nodo riparte.')}});
 $('#azz').onclick=prova(async()=>{if(confirm('Tornare alle impostazioni iniziali? Universi, rete e password vanno persi.')){await manda('azzera');msg('Impostazioni ripristinate. Il nodo riparte.')}});
+// schermo
+async function schermo(){try{const s=await(await fetch('/api/schermo')).json(),c=$('#oled').getContext('2d'),d=c.createImageData(128,64);for(let i=0;i<1024;i++){const v=parseInt(s.punti.substr(i*2,2),16),x=i%128;for(let k=0;k<8;k++){const y=(i>>7)*8+k,p=(y*128+x)*4,on=v>>k&1;d.data[p]=on?210:7;d.data[p+1]=on?244:10;d.data[p+2]=on?255:12;d.data[p+3]=255}}c.putImageData(d,0,0);$('#ost').textContent=s.collegato?`Schermo collegato (${s.indirizzo})${s.acceso?'':', ora a riposo'}. Qui sotto vedi quello che mostra.`:'Nessuno schermo trovato. Qui sotto vedi quello che mostrerebbe.'}catch(e){}}
+setInterval(()=>{if(tab=='schermo'&&!document.hidden)schermo()},700);
+$('#ogira').onclick=prova(async()=>{await manda('pagina');setTimeout(schermo,300)});
+$('#fo').onsubmit=prova(async e=>{const f=e.target.elements;await manda('schermo',{oled:f.oled.value,riposo:f.riposo.value,ruota:+f.ruota.checked});await leggi();msg('Salvato, è già attivo.')});
 // prova dei canali
 let val=new Uint8Array(512),attiva=false,base=0,sporco=false;const pu=$('#pu');
 $('#fad').innerHTML=Array(16).fill('<div><b></b><input type="range" min="0" max="255" value="0" aria-orientation="vertical"><span></span></div>').join('');const F=$$('#fad>div');
@@ -125,6 +137,6 @@ $('#p100').onclick=()=>{val.fill(255);sporco=true;fader()};$('#p0').onclick=()=>
 $('#pmeno').onclick=()=>{base-=16;fader()};$('#ppiu').onclick=()=>{base+=16;fader()};$('#pc').onchange=e=>{base=(parseInt(e.target.value)||1)-1;fader()};
 let ult=0,occ=false;setInterval(async()=>{if(!attiva||occ||!(sporco||Date.now()-ult>3000))return;occ=true;sporco=false;ult=Date.now();try{await invia()}catch(e){}occ=false},120);
 addEventListener('pagehide',()=>{if(attiva)fetch('/api/prova',{method:'POST',keepalive:true,headers:{'X-PSI':'1'},body:new URLSearchParams({u:pu.value,canali:''})})});
-function vai(t){if(!$('#'+t+'[id]')||!$(`[data-t="${t}"]`))t='stato';if(tab=='prova'&&t!='prova')ferma().catch(()=>{});tab=t;$$('main>section').forEach(s=>s.hidden=s.id!=t);$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==t));history.replaceState(0,'','#/'+t);scrollTo(0,0)}
+function vai(t){if(!$('#'+t+'[id]')||!$(`[data-t="${t}"]`))t='stato';if(tab=='prova'&&t!='prova')ferma().catch(()=>{});tab=t;$$('main>section').forEach(s=>s.hidden=s.id!=t);$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==t));if(t=='schermo')schermo();history.replaceState(0,'','#/'+t);scrollTo(0,0)}
 $$('nav button').forEach(b=>b.onclick=()=>vai(b.dataset.t));vai(location.hash.slice(2)||'stato');fader();leggi().catch(()=>msg('Il nodo non risponde.',1));aggiorna();
 </script></body></html>

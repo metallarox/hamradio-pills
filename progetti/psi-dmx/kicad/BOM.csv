@@ -8,7 +8,7 @@
 1;R14;100k;Resistor_SMD:R_0603_1608Metric;;
 1;R15;24k;Resistor_SMD:R_0603_1608Metric;;
 1;U6;AP63205WU;Package_TO_SOT_SMD:TSOT-23-6;;
-12;C12 C4 C7 C102 C103 C106 C107 C202 C203 C206 C207 C11;100n;Capacitor_SMD:C_0603_1608Metric;;
+13;C12 C4 C7 C16 C102 C103 C106 C107 C202 C203 C206 C207 C11;100n;Capacitor_SMD:C_0603_1608Metric;;
 2;L2 L1;4.7u 3A;Inductor_SMD:L_Coilcraft_XAL4030-XXX;XAL4030-472;
 4;C13 C14 C5 C6;22u 10V;Capacitor_SMD:C_1206_3216Metric;;
 1;U2;AP63203WU;Package_TO_SOT_SMD:TSOT-23-6;;
@@ -16,7 +16,7 @@
 4;R2 R9 R10 R11;1k;Resistor_SMD:R_0603_1608Metric;;
 1;D2;PWR;LED_THT:LED_D3.0mm_Horizontal_O1.27mm_Z2.0mm;;
 1;U1;WT32-ETH01;PSI_DMX:WT32-ETH01;;su 2 strip femmina 1x13, interasse 22,86 mm
-2;R3 R4;4k7;Resistor_SMD:R_0603_1608Metric;;
+4;R3 R4 R16 R17;4k7;Resistor_SMD:R_0603_1608Metric;;
 5;R5 R6 R7 R8 R12;10k;Resistor_SMD:R_0603_1608Metric;;
 1;D3;ART-NET;LED_THT:LED_D3.0mm_Horizontal_O1.27mm_Z2.0mm;;
 1;D4;UNIV. A;LED_THT:LED_D3.0mm_Horizontal_O1.27mm_Z2.0mm;;
@@ -27,6 +27,9 @@
 1;C8;4n7 2kV;Capacitor_SMD:C_1812_4532Metric;;
 2;C9 C10;1n 2kV;Capacitor_SMD:C_1812_4532Metric;;
 3;H2 H3 H4;M3;MountingHole:MountingHole_3.2mm_M3;;
+1;JP2;pin 1;Jumper:SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm;;
+1;JP3;pin 2;Jumper:SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm;;
+1;J2;OLED I2C;Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical;;strip maschio 1x4 per cavetto dupont
 2;U3 U4;ADM2587EBRWZ;Package_SO:SOIC-20W_7.5x12.8mm_P1.27mm;;
 4;C101 C105 C201 C205;10u;Capacitor_SMD:C_0805_2012Metric;;
 4;C104 C108 C204 C208;10n;Capacitor_SMD:C_0603_1608Metric;;
