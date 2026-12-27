@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPX Live Tracker · la corsa in diretta · Progetti · Ham Radio Pills</title><meta name="description" content="Un programma che segue una gara dal vivo con un GPS USB: aggancia la posizione alla traccia GPX e pubblica sulla rete locale una pagina per gli spettatori, da aprire col telefono con un QR code, con tempo, km fatti e mancanti e arrivo stimato. Se il GPS si perde la posizione prosegue alla media misurata, e un approfondimento spiega come si passa dal punto GPS al chilometro."><meta property="og:title" content="GPX Live Tracker · la corsa in diretta · Progetti · Ham Radio Pills"><meta property="og:description" content="Un programma che segue una gara dal vivo con un GPS USB: aggancia la posizione alla traccia GPX e pubblica sulla rete locale una pagina per gli spettatori, da aprire col telefono con un QR code, con tempo, km fatti e mancanti e arrivo stimato. Se il GPS si perde la posizione prosegue alla media misurata, e un approfondimento spiega come si passa dal punto GPS al chilometro.">
+<link rel="icon" href="../../assets/logo.png"><link rel="stylesheet" href="../../assets/site.css?v=08ea99f5"><script src="../../assets/theme.js?v=28624b13"></script><link rel="canonical" href="https://metallarox.github.io/hamradio-pills/progetti/gpx-live-tracker/"><meta property="og:url" content="https://metallarox.github.io/hamradio-pills/progetti/gpx-live-tracker/"><meta property="og:type" content="website"><meta property="og:site_name" content="Ham Radio Pills · IV3HGA"><meta property="og:image" content="https://metallarox.github.io/hamradio-pills/assets/logo.png"></head><body><nav class="topbar"><div class="wrap"><a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="">Ham Radio <span>Pills</span></a><div class="crumbs"><a href="../../index.html">Home</a> <span>›</span> <a href="../../progetti/index.html">Progetti</a> <span>›</span> <b>GPX Live Tracker · la corsa in diretta</b></div><div class="menu"><a href="../../corso/index.html">Corso</a><a href="../../progetti/index.html">Progetti</a></div></div></nav>
+<header class="chero"><div class="wrap"><span class="kicker">Progetti · Python · GPS NMEA · Leaflet · Windows e Linux</span><h1>GPX Live Tracker · la corsa in diretta</h1><p class="lead">Un programma che segue una gara dal vivo con un GPS USB: aggancia la posizione alla traccia GPX e pubblica sulla rete locale una pagina per gli spettatori, da aprire col telefono con un QR code, con tempo, km fatti e mancanti e arrivo stimato. Se il GPS si perde la posizione prosegue alla media misurata, e un approfondimento spiega come si passa dal punto GPS al chilometro.</p>
+<div class="tags dark"><span>GPS</span><span>NMEA</span><span>GPX</span><span>u-blox</span><span>Leaflet</span><span>corsa podistica</span><span>live tracking</span></div></div></header>
+<section class="prj"><div class="wrap">
+<div class="prj-intro"><div>
+<img src="img/logo.png" alt="GPX Live Tracker" style="width:380px;max-width:85%;display:block;margin:0 0 16px;border-radius:12px">
+<h2>Dov'è la corsa, adesso</h2>
+<p>A una gara lunga chi aspetta all'arrivo non sa mai a che punto siano gli atleti. <b>GPX Live Tracker</b> mostra su una pagina web la <b>posizione dal vivo lungo il percorso</b>, con il tempo trascorso dalla partenza, i chilometri fatti, quelli che mancano e l'orario di arrivo stimato.</p>
+<p>Un <b>GPS USB</b> (per esempio un u-blox 7) si collega al PC che segue la corsa. Il programma legge le frasi NMEA, aggancia la posizione alla traccia <b>GPX</b> e pubblica la pagina sulla rete locale. Gli spettatori la aprono dal telefono inquadrando un <b>QR code</b>, senza installare niente.</p>
+<p>Gira su <b>Windows</b> (eseguibile pronto, senza Python) e su <b>Linux</b>, con un'interfaccia grafica.</p>
+<div class="btns"><a class="btn primary" href="https://github.com/metallarox/gpx-live-tracker/releases/latest" target="_blank" rel="noopener">⬇ Windows (.exe)</a><a class="btn ghost" href="download/GPX_Live_Tracker-v1.3.0-linux-x86_64" download>Linux x86_64</a><a class="btn ghost" href="download/GPX_Live_Tracker-1.3.0-source.zip" download>Sorgenti (ZIP)</a><a class="btn ghost" href="download/Prova_Codroipo_Villa_Manin.gpx" download>GPX di prova</a></div>
+<p class="vnote">Versione <b>1.3.0</b> del 27 dicembre 2026. Finora è stata provata con un <b>GPS simulato</b> e con frasi NMEA su una porta seriale virtuale, non ancora in una gara vera: fai una prova sul campo prima del giorno della corsa.</p>
+</div>
+<a class="prj-hero" href="img/pagina.png" target="_blank" rel="noopener"><img src="img/pagina.png" alt="La pagina per gli spettatori di GPX Live Tracker"></a></div>
+
+<h2>Cosa fa</h2>
+<div class="grid3 prj-cards">
+<div class="card"><h4>La pagina per gli spettatori</h4><p>Mappa con la traccia, la parte già fatta e la posizione dal vivo; <b>tempo</b>, <b>km percorsi e mancanti</b>, percentuale, velocità, media, <b>arrivo stimato</b> e profilo altimetrico. Si adatta al telefono.</p></div>
+<div class="card"><h4>La finestra sul PC</h4><p>Scegli la <b>porta USB</b> del GPS (quelli riconosciuti sono segnati con ★), vedi <b>satelliti in uso e visibili</b> con il segnale di ciascuno, e hai i link e il <b>QR code</b> per la pagina sulla rete locale.</p></div>
+<div class="card"><h4>Se il GPS si perde</h4><p>Dopo qualche secondo senza fix la posizione <b>prosegue lungo il percorso alla velocità media misurata</b>, oppure a una velocità fissa. Quando il segnale torna si <b>riaggancia da sola</b> alla posizione vera.</p></div>
+</div>
+
+<h3>Le schermate</h3>
+<div class="gallery-web">
+<div class="gallery">
+<a href="img/finestra.png" target="_blank" rel="noopener"><img src="img/finestra.png" alt="" loading="lazy"><span>La finestra durante la gara: porta del GPS, link, QR code e satelliti (simulazione).</span></a>
+<a href="img/stima.png" target="_blank" rel="noopener"><img src="img/stima.png" alt="" loading="lazy"><span>GPS assente: la posizione stimata è in giallo, con il pallino tratteggiato.</span></a>
+<a href="img/pagina.png" target="_blank" rel="noopener"><img src="img/pagina.png" alt="" loading="lazy"><span>La pagina sul PC. Sulla mappa vera, sotto la traccia, ci sono le strade di OpenStreetMap.</span></a>
+<a href="img/qr.png" target="_blank" rel="noopener"><img src="img/qr.png" alt="" loading="lazy"><span>Il QR code in grande, da mostrare al pubblico.</span></a>
+</div>
+<a class="phone" href="img/telefono.png" target="_blank" rel="noopener"><img src="img/telefono.png" alt="La pagina sul telefono" loading="lazy"><span>Sul telefono.</span></a>
+</div>
+</div></section>
+
+<section class="vezzo" id="come-funziona"><div class="wrap">
+<span class="kicker">Approfondimento</span>
+<h2>Dal punto GPS al chilometro del percorso</h2>
+<p class="lead2">Il GPS dà latitudine e longitudine, ma agli spettatori interessa un'altra cosa: a che chilometro della gara siamo. Serve proiettare la posizione sulla traccia, e farlo bene anche quando la strada passa due volte dallo stesso punto.</p>
+<div class="mgrid2"><div>
+<h3>1 · La traccia diventa un righello</h3>
+<p>Il GPX è una sequenza di punti. Sommando le distanze tra un punto e il successivo (formula dell'emisenoverso) ogni punto riceve il suo <b>chilometro progressivo</b>. Il percorso diventa una spezzata con una scala lungo di sé.</p>
+<h3>2 · Il punto più vicino</h3>
+<p>Per ogni segmento AB si cerca il punto più vicino alla posizione P. In un piano locale in metri:</p>
+<div class="nl-eq">t = clamp( (P − A)·(B − A) / |B − A|², 0, 1 )</div>
+<p>Il punto agganciato è A + t·(B − A), e il chilometro è quello di A più t volte la lunghezza del segmento. La distanza da P dice quanto si è fuori traccia.</p>
+</div><div>
+<h3>3 · Andata e ritorno</h3>
+<p>Se la strada si percorre due volte, lo stesso punto vale due chilometri diversi. Il programma cerca solo <b>vicino all'ultima posizione</b> e penalizza i salti: 5 cm di costo per ogni metro in avanti, 20 cm per ogni metro indietro. Così resta sul ramo giusto anche con il rumore del GPS.</p>
+<h3>4 · Quando il segnale manca</h3>
+<p>Senza fix la stima prosegue dall'ultimo punto vero, a velocità v (media o fissa):</p>
+<div class="nl-eq">km stimati = km all'ultimo fix + v · Δt</div>
+<p>La stima non arriva mai al traguardo da sola. Al ritorno del segnale, se il punto vero cade su un tratto percorso due volte, si sceglie il chilometro <b>più basso</b>: meglio mostrare un po' meno strada di quella fatta che di più.</p>
+</div></div>
+</div></section>
+
+<section class="prj"><div class="wrap">
+<h2>Passo per passo</h2>
+<div class="sc-steps">
+<div class="sc-step"><b>1</b><div><h4>Avvia</h4><p>Su Windows apri <code>GPX_Live_Tracker.exe</code>. Su Linux avvia il binario, oppure dai sorgenti <code>./avvia.sh</code>. Su Linux l'utente deve essere nel gruppo <code>dialout</code> per leggere il GPS.</p></div></div>
+<div class="sc-step"><b>2</b><div><h4>Scegli percorso e GPS</h4><p>Carica il GPX della gara, oppure spunta <b>Senza percorso</b> per contare i km dalla scia. Poi scegli la porta USB del GPS.</p></div></div>
+<div class="sc-step"><b>3</b><div><h4>Avvia il tracking</h4><p>Premi <b>Avvia</b>: compaiono i link e il QR code della pagina, raggiungibile da chi è sulla stessa rete Wi-Fi del PC.</p></div></div>
+<div class="sc-step"><b>4</b><div><h4>Partenza</h4><p>Premi <b>Partenza ora</b>, oppure lascia che il cronometro parta da solo a 30 m dalla partenza. All'arrivo si ferma da solo.</p></div></div>
+<div class="sc-step"><b>5</b><div><h4>Fuori dalla rete locale</h4><p>Per gli spettatori lontani basta un tunnel, per esempio <code>cloudflared tunnel --url http://localhost:8080</code>, che dà un indirizzo pubblico.</p></div></div>
+<div class="sc-step"><b>6</b><div><h4>Salva la scia</h4><p>A fine gara salva la <b>scia registrata in GPX</b>: è il percorso fatto davvero, da riusare la volta dopo.</p></div></div>
+</div>
+
+<h2>Prima della gara</h2>
+<table><tr><th>Cosa</th><th>Perché</th></tr>
+<tr><td><b>Prova con il GPX di prova</b></td><td>Il percorso da via Marcotti a Codroipo fino a Villa Manin di Passariano (1,84 km) basta per controllare GPS, pagina e cronometro.</td></tr>
+<tr><td><b>Simulazione</b></td><td>Senza GPS, la casella <b>Simulazione</b> muove un corridore finto lungo il percorso, e <b>Simula perdita segnale</b> mostra come si comporta la stima.</td></tr>
+<tr><td><b>Firewall</b></td><td>Se dal telefono la pagina non si apre: <code>sudo ufw allow 8080/tcp</code> su Linux, oppure consenti Python o l'exe su Windows.</td></tr>
+<tr><td><b>Reti per ospiti</b></td><td>Alcune Wi-Fi pubbliche isolano i dispositivi tra loro: usa l'hotspot del PC o del telefono.</td></tr></table>
+<div class="btns"><a class="btn primary" href="https://github.com/metallarox/gpx-live-tracker/releases/latest" target="_blank" rel="noopener">⬇ Scarica per Windows</a><a class="btn ghost" href="download/GPX_Live_Tracker-v1.3.0-linux-x86_64" download>Linux x86_64</a><a class="btn ghost" href="https://github.com/metallarox/gpx-live-tracker" target="_blank" rel="noopener">Codice su GitHub</a></div>
+</div></section>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script><script type="module" src="../../assets/viewer3d.js?v=d319d0ca"></script><script src="../../assets/needle-lab.js?v=d8bd5ae2" defer></script><script src="../../assets/eload-lab.js?v=3153212b" defer></script><script src="../../assets/box-lab.js?v=15a22d97" defer></script><div class="wrap"><div class="pager"><a class="pg prev" href="../../progetti/ohmeye/index.html"><small>← precedente</small><b>OhmEye · le resistenze lette al microscopio</b></a><a class="pg next" href="../../progetti/icecube/index.html"><small>successivo →</small><b>IceCube · macchina del ghiaccio con ESP32</b></a></div><div style="height:30px"></div></div>
+<footer><div class="wrap"><div><b>Ham Radio Pills</b> · a cura di Elia, IV3HGA · 73!</div><div><a href="https://github.com/metallarox/hamradio-pills">github.com/metallarox/hamradio-pills</a></div></div></footer></body></html>

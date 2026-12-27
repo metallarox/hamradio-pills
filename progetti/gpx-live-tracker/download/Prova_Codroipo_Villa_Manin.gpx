@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="GPX Live Tracker - Elia Parussini IV3HGA" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Prova Codroipo - Villa Manin</name>
+    <desc>Percorso di prova a piedi da via Giuseppe Marcotti (Codroipo) a Villa Manin di Passariano. Tracciato: OSRM su dati OpenStreetMap (ODbL).</desc>
+  </metadata>
+  <wpt lat="45.957999" lon="12.992306"><name>Partenza - via G. Marcotti, Codroipo</name></wpt>
+  <wpt lat="45.948493" lon="13.009506"><name>Arrivo - Villa Manin, Passariano</name></wpt>
+  <trk>
+    <name>Prova Codroipo - Villa Manin</name>
+    <trkseg>
+      <trkpt lat="45.957999" lon="12.992306"></trkpt>
+      <trkpt lat="45.957888" lon="12.992227"></trkpt>
+      <trkpt lat="45.957721" lon="12.992096"></trkpt>
+      <trkpt lat="45.957094" lon="12.991646"></trkpt>
+      <trkpt lat="45.956679" lon="12.992540"></trkpt>
+      <trkpt lat="45.956603" lon="12.992705"></trkpt>
+      <trkpt lat="45.956458" lon="12.993067"></trkpt>
+      <trkpt lat="45.955943" lon="12.994165"></trkpt>
+      <trkpt lat="45.955906" lon="12.994246"></trkpt>
+      <trkpt lat="45.955164" lon="12.995835"></trkpt>
+      <trkpt lat="45.954527" lon="12.997192"></trkpt>
+      <trkpt lat="45.954325" lon="12.997623"></trkpt>
+      <trkpt lat="45.954150" lon="12.997998"></trkpt>
+      <trkpt lat="45.953560" lon="12.999261"></trkpt>
+      <trkpt lat="45.953398" lon="12.999608"></trkpt>
+      <trkpt lat="45.953277" lon="12.999870"></trkpt>
+      <trkpt lat="45.952850" lon="13.000788"></trkpt>
+      <trkpt lat="45.952100" lon="13.002372"></trkpt>
+      <trkpt lat="45.951357" lon="13.003948"></trkpt>
+      <trkpt lat="45.950572" lon="13.005618"></trkpt>
+      <trkpt lat="45.950225" lon="13.006342"></trkpt>
+      <trkpt lat="45.950111" lon="13.006589"></trkpt>
+      <trkpt lat="45.950053" lon="13.006683"></trkpt>
+      <trkpt lat="45.950011" lon="13.006734"></trkpt>
+      <trkpt lat="45.949861" lon="13.006854"></trkpt>
+      <trkpt lat="45.949696" lon="13.006984"></trkpt>
+      <trkpt lat="45.949619" lon="13.007046"></trkpt>
+      <trkpt lat="45.949581" lon="13.007077"></trkpt>
+      <trkpt lat="45.949549" lon="13.007103"></trkpt>
+      <trkpt lat="45.949524" lon="13.007145"></trkpt>
+      <trkpt lat="45.949508" lon="13.007200"></trkpt>
+      <trkpt lat="45.949499" lon="13.007258"></trkpt>
+      <trkpt lat="45.949487" lon="13.007306"></trkpt>
+      <trkpt lat="45.949461" lon="13.007352"></trkpt>
+      <trkpt lat="45.949436" lon="13.007384"></trkpt>
+      <trkpt lat="45.949409" lon="13.007405"></trkpt>
+      <trkpt lat="45.949375" lon="13.007351"></trkpt>
+      <trkpt lat="45.949327" lon="13.007277"></trkpt>
+      <trkpt lat="45.949304" lon="13.007260"></trkpt>
+      <trkpt lat="45.949277" lon="13.007262"></trkpt>
+      <trkpt lat="45.949243" lon="13.007279"></trkpt>
+      <trkpt lat="45.949087" lon="13.007404"></trkpt>
+      <trkpt lat="45.948920" lon="13.007531"></trkpt>
+      <trkpt lat="45.948815" lon="13.007655"></trkpt>
+      <trkpt lat="45.948762" lon="13.007756"></trkpt>
+      <trkpt lat="45.948718" lon="13.007870"></trkpt>
+      <trkpt lat="45.948681" lon="13.007994"></trkpt>
+      <trkpt lat="45.948613" lon="13.008123"></trkpt>
+      <trkpt lat="45.948580" lon="13.008112"></trkpt>
+      <trkpt lat="45.948551" lon="13.008345"></trkpt>
+      <trkpt lat="45.948552" lon="13.008912"></trkpt>
+      <trkpt lat="45.948555" lon="13.009093"></trkpt>
+      <trkpt lat="45.948539" lon="13.009308"></trkpt>
+      <trkpt lat="45.948493" lon="13.009506"></trkpt>
+    </trkseg>
+  </trk>
+</gpx>
