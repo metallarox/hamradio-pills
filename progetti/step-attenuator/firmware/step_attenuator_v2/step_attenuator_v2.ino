@@ -1,5 +1,5 @@
 /*
-  Programmable Step Attenuator V2.1 - Wemos D1 mini / D1 mini Pro (ESP8266)
+  Programmable Step Attenuator V2.2 - Wemos D1 mini / D1 mini Pro (ESP8266)
   Creato da Elia Parussini (IV3HGA)
 
   Encoder: giri = scegli il valore, premi = conferma. Per 0 dB serve una seconda conferma.
@@ -20,9 +20,9 @@
 #include "att_logic.h"
 #include "web_page.h"
 
-#define FW_VERSION "2.1"
+#define FW_VERSION "2.2"
 
-// ---------- pin (vedi schema V2.1) ----------
+// ---------- pin (vedi schema V2.2) ----------
 const int PIN_ENC_A = D5, PIN_ENC_B = D6, PIN_ENC_SW = D3;
 const int PIN_OE = D0, PIN_SER = D7, PIN_CLK = D4, PIN_LATCH = D8;   // SER a riposo legge il selettore RF/WiFi
 const int PIN_SDA = D2, PIN_SCL = D1, PIN_V24 = A0;

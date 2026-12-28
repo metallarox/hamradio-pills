@@ -110,11 +110,11 @@
       },
       {
         "netclass": "Power",
-        "pattern": "/SW"
+        "pattern": "/VIN_7805"
       },
       {
         "netclass": "Power",
-        "pattern": "/5V_BUCK"
+        "pattern": "/5V_LIN"
       },
       {
         "netclass": "Med",

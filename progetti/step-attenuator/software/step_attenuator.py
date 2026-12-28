@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Step Attenuator Control - comanda da PC il Programmable Step Attenuator V2.1
+"""Step Attenuator Control - comanda da PC il Programmable Step Attenuator V2.2
 Creato da Elia Parussini (IV3HGA)
 
 Interfaccia:      python3 step_attenuator.py
@@ -580,7 +580,7 @@ def write_csv(path, rows):
 
 
 def main():
-    p = argparse.ArgumentParser(description="Comanda il Programmable Step Attenuator V2.1. Senza opzioni apre l'interfaccia. Creato da Elia Parussini (IV3HGA).")
+    p = argparse.ArgumentParser(description="Comanda il Programmable Step Attenuator V2.2. Senza opzioni apre l'interfaccia. Creato da Elia Parussini (IV3HGA).")
     g = p.add_mutually_exclusive_group()
     g.add_argument("--port", help="porta USB, per esempio /dev/ttyUSB0 o COM5")
     g.add_argument("--host", help="indirizzo WiFi, per esempio stepatt.local")

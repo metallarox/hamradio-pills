@@ -1,4 +1,4 @@
-Programmable Step Attenuator V2.1 - creato da Elia Parussini, IV3HGA, con IW3SMV
+Programmable Step Attenuator V2.2 - creato da Elia Parussini, IV3HGA, con IW3SMV
 
 Progetto KiCad 10: ERC e DRC senza errori, nessun collegamento aperto. Firmware provato in simulazione, scheda ancora da montare:
 controllare lo schema prima di mandare in produzione i file in gerber/ (2 strati, 123,17 x 91,11 mm).
@@ -11,3 +11,6 @@ J11   interruttore RF/WiFi da pannello, in parallelo a SW1: chiuso = solo RF.
 J12   OLED I2C 0,96": 1 GND, 2 VCC 3,3 V, 3 SCL, 4 SDA. Controllare la scritta sul modulo PRIMA di collegarlo: alcuni hanno GND e VCC scambiati.
 
 Wemos D1 mini o D1 mini Pro (ESP8266) su due strip femmina 1x8, con la USB verso il bordo.
+
+Alimentazione lineare: U1 L7805CV in TO-220 sul bordo, con dissipatore o aletta avvitata alla scatola (aletta = massa).
+R23 68 ohm 3 W a ossido metallico ignifuga, da montare sollevata di circa 5 mm.

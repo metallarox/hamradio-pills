@@ -2,9 +2,9 @@
 <div class="prj-intro"><div>
 <h2>Una manopola per 121 dB</h2>
 <p>Gli <b>attenuatori a scatti HP</b> da laboratorio nascono per essere comandati da uno strumento. Ogni sezione ha una bobina con memoria magnetica: un impulso a 24 V la fa scattare, uno con la polarità invertita la riporta indietro, e tra uno e l'altro non consuma nulla.</p>
-<p>Mettendone in serie due, da <b>0-11 dB</b> e da <b>0-110 dB</b>, si copre tutto da 0 a 121 dB a passi di 1 dB. Serve però qualcosa che decida quali sezioni muovere, in che ordine e per quanto tempo. È il lavoro di questa scheda, nata nel 2023 con <b>IW3SMV</b> attorno a un Arduino Pro Mini e ora rifatta con un <b>Wemos D1 mini</b>.</p>
+<p>Mettendone in serie due, da <b>0-11 dB</b> e da <b>0-110 dB</b>, si copre tutto da 0 a 121 dB a passi di 1 dB. Serve però qualcosa che decida quali sezioni muovere, in che ordine e per quanto tempo. È il lavoro di questa scheda, nata insieme a <b>IW3SMV</b> e costruita attorno a un <b>Wemos D1 mini</b>.</p>
 <p>Si comanda con una manopola e uno schermo OLED, da una pagina web o dal PC. Per le misure delicate un selettore <b>spegne il WiFi</b>.</p>
-<div class="btns"><a class="btn primary" href="#simulatore">Prova il simulatore</a><a class="btn ghost" href="download/StepAttenuator_KiCad_V2.1.zip" download>⬇ Progetto KiCad V2.1</a><a class="btn ghost" href="download/StepAttenuator_firmware_2.1.zip" download>⬇ Firmware 2.1</a><a class="btn ghost" href="download/StepAttenuator_programma_PC_1.0.zip" download>⬇ Programma per PC</a><a class="btn ghost" href="https://github.com/metallarox/hamradio-pills/tree/main/progetti/step-attenuator" target="_blank" rel="noopener">GitHub</a></div>
+<div class="btns"><a class="btn primary" href="#simulatore">Prova il simulatore</a><a class="btn ghost" href="download/StepAttenuator_KiCad_V2.2.zip" download>⬇ Progetto KiCad V2.2</a><a class="btn ghost" href="download/StepAttenuator_firmware_2.2.zip" download>⬇ Firmware 2.2</a><a class="btn ghost" href="download/StepAttenuator_programma_PC_1.0.zip" download>⬇ Programma per PC</a><a class="btn ghost" href="https://github.com/metallarox/hamradio-pills/tree/main/progetti/step-attenuator" target="_blank" rel="noopener">GitHub</a></div>
 </div>
 <a class="prj-hero" href="#modello3d"><img src="img/scheda.png" alt="La scheda dello Step Attenuator con il Wemos montato sullo zoccolo"></a></div>
 
@@ -44,7 +44,7 @@ new MutationObserver(function(){document.getElementById('sim').contentWindow.pos
 <p>I pesi sono 1, 2, 4, 4 dB e 10, 20, 40, 40 dB. La cifra delle unità si compone con i primi quattro, quella delle decine con gli altri: 37 dB sono 20 + 10 e 4 + 2 + 1. Sopra i 110 dB le unità arrivano fino a 11, e con tutto inserito si ottengono 121 dB.</p>
 
 <h2 id="modello3d">La scheda in 3D</h2>
-<p>La scheda misura <b>123 × 91 mm</b>, due strati. Contorno, fori e connettori degli attenuatori sono gli stessi della prima versione. Premi <b>Esplosa</b> per sfilare il Wemos dallo zoccolo.</p>
+<p>La scheda misura <b>123 × 91 mm</b>, due strati. Il regolatore è sul bordo, così l'aletta si può avvitare alla scatola. Premi <b>Esplosa</b> per sfilare il Wemos dallo zoccolo.</p>
 <div class="v3d" data-base="3d/" data-up="y" data-scale="1000" data-cam="-52,126,138" data-target="0,2,5" data-cut="0,0,1" data-parts='[{"id":"pcb","file":"pcb.glb","noclip":true},{"id":"extra","file":"extra.glb","noclip":true},{"id":"wemos","file":"wemos.glb","explode":32,"noclip":true}]'>
 <div class="v3d-stage"><img class="v3d-fallback" src="img/scheda.png" alt="La scheda dello Step Attenuator"><div class="v3d-loading">caricamento del modello 3D…</div></div>
 <div class="v3d-bar"><button class="v3d-mounted">Montata</button><button class="v3d-exploded">Esplosa</button><button class="v3d-rotate">Rotazione</button><button class="v3d-home">Vista iniziale</button>
@@ -56,16 +56,23 @@ new MutationObserver(function(){document.getElementById('sim').contentWindow.pos
 <tr><td>Controllo</td><td>Wemos D1 mini o D1 mini Pro, su zoccolo</td><td>Si toglie e si sostituisce in un attimo; il Pro ha il connettore per l'antenna esterna</td></tr>
 <tr><td>Bobine</td><td>8 ponti H DRV8871</td><td>Invertono la polarità e limitano la corrente a circa 0,64 A in caso di corto</td></tr>
 <tr><td>Comando dei ponti</td><td>2 registri 74HC595</td><td>Il pin OE stacca tutte le uscite: bobine spente all'avvio e durante un reset</td></tr>
-<tr><td>Alimentazione</td><td>24 V DC, con fusibile ripristinabile e protezioni</td><td>Un convertitore LM2675 ricava i 5 V per il Wemos</td></tr>
+<tr><td>Alimentazione</td><td>24 V DC, con fusibile ripristinabile e protezioni; 5 V da un regolatore lineare 7805</td><td>Nessun convertitore a commutazione vicino al segnale da misurare</td></tr>
 <tr><td>Encoder</td><td>Connettore Dupont a 5 pin</td><td>Stesso ordine dei moduli KY-040: CLK, DT, SW, +, GND</td></tr>
 <tr><td>Schermo</td><td>OLED I2C 0,96" su connettore Dupont a 4 pin</td><td>GND, VCC, SCL, SDA a 3,3 V</td></tr></table></div>
 <p>C'è una doppia sicurezza sulla durata degli impulsi: a spegnere i ponti è un <b>interrupt hardware</b> ogni mezzo millisecondo, che lavora anche se il WiFi tiene occupato il programma.</p>
+<h3>Perché un regolatore lineare</h3>
+<p>Un convertitore a commutazione scalderebbe meno, ma lavora a centinaia di kilohertz e le sue armoniche possono finire proprio dove si misura. Qui la corrente è poca e si può scegliere il silenzio: un <b>7805</b> in TO-220.</p>
+<p>Da 24 a 5 V restano però 19 V da smaltire. Una <b>resistenza da 68 Ω</b> prima del regolatore si prende una parte del calore e, con un condensatore da 470 µF, forma un filtro sull'ingresso.</p>
+<div style="overflow-x:auto"><table><tr><th>Modalità</th><th>Corrente stimata</th><th>Sulla resistenza</th><th>Sul 7805</th></tr>
+<tr><td>Solo RF</td><td>50 mA</td><td>0,2 W</td><td>0,7 W</td></tr>
+<tr><td>WiFi</td><td>110 mA</td><td>0,8 W</td><td>1,2 W</td></tr></table></div>
+<p class="vnote">Il 7805 vuole un piccolo dissipatore, oppure l'aletta avvitata alla scatola metallica: è a massa, non serve isolarla. La resistenza va montata sollevata di qualche millimetro dalla scheda.</p>
 <p class="vnote"><b>Controlla la scritta sul modulo OLED prima di collegarlo.</b> Alcuni hanno GND e VCC scambiati.</p>
 
 <h3>Lo schema</h3>
 <div class="gallery">
-<a href="img/schema.png" target="_blank" rel="noopener"><img src="img/schema.png" alt="Schema elettrico completo" loading="lazy"><span>Lo schema completo, V2.1.</span></a>
-<a href="img/alimentazione.png" target="_blank" rel="noopener"><img src="img/alimentazione.png" alt="Schema dell'alimentazione" loading="lazy"><span>L'ingresso a 24 V e il convertitore a 5 V.</span></a>
+<a href="img/schema.png" target="_blank" rel="noopener"><img src="img/schema.png" alt="Schema elettrico completo" loading="lazy"><span>Lo schema completo, V2.2.</span></a>
+<a href="img/alimentazione.png" target="_blank" rel="noopener"><img src="img/alimentazione.png" alt="Schema dell'alimentazione" loading="lazy"><span>L'ingresso a 24 V e il regolatore a 5 V.</span></a>
 <a href="img/driver.png" target="_blank" rel="noopener"><img src="img/driver.png" alt="Schema dei registri e dei ponti H" loading="lazy"><span>I registri 74HC595 e i ponti H.</span></a>
 <a href="img/wemos.png" target="_blank" rel="noopener"><img src="img/wemos.png" alt="Schema del Wemos" loading="lazy"><span>Il Wemos e la misura dei 24 V.</span></a>
 <a href="img/connettori.png" target="_blank" rel="noopener"><img src="img/connettori.png" alt="Schema dei connettori Dupont e del selettore" loading="lazy"><span>Encoder, OLED e selettore RF / WiFi.</span></a>
@@ -99,10 +106,10 @@ python3 step_attenuator.py --host stepatt.local \
 
 <h2 id="download">Da scaricare</h2>
 <div class="grid3 prj-cards">
-<div class="card"><h4>Scheda</h4><p><a href="download/StepAttenuator_KiCad_V2.1.zip" download>Progetto KiCad 10</a> con libreria del Wemos, distinta base e Gerber, oppure i <a href="download/StepAttenuator_gerber_V2.1.zip" download>soli Gerber</a>.</p></div>
-<div class="card"><h4>Firmware</h4><p><a href="download/StepAttenuator_firmware_2.1.zip" download>Sorgente e binario</a>, oppure il <a href="download/StepAttenuator_firmware_2.1.bin" download>solo file .bin</a>. Si carica con <code style="overflow-wrap:anywhere">esptool --chip esp8266 write-flash 0x0 StepAttenuator_firmware_2.1.bin</code>.</p></div>
+<div class="card"><h4>Scheda</h4><p><a href="download/StepAttenuator_KiCad_V2.2.zip" download>Progetto KiCad 10</a> con libreria del Wemos, distinta base e Gerber, oppure i <a href="download/StepAttenuator_gerber_V2.2.zip" download>soli Gerber</a>.</p></div>
+<div class="card"><h4>Firmware</h4><p><a href="download/StepAttenuator_firmware_2.2.zip" download>Sorgente e binario</a>, oppure il <a href="download/StepAttenuator_firmware_2.2.bin" download>solo file .bin</a>. Si carica con <code style="overflow-wrap:anywhere">esptool --chip esp8266 write-flash 0x0 StepAttenuator_firmware_2.2.bin</code>.</p></div>
 <div class="card"><h4>Simulatore</h4><p>Il <a href="https://github.com/metallarox/hamradio-pills/tree/main/progetti/step-attenuator/firmware/simulatore" target="_blank" rel="noopener">codice su GitHub</a> compila il firmware per il PC e per il browser, con la prova automatica e una porta seriale virtuale.</p></div>
 </div>
 <p>Prima di collegare un attenuatore segui la <a href="https://github.com/metallarox/hamradio-pills/blob/main/progetti/step-attenuator/README.md#prima-accensione-in-questordine" target="_blank" rel="noopener">procedura di prima accensione</a>: si parte con la scheda da sola, poi si provano le sezioni senza segnale.</p>
-<p class="vnote">Scheda V2.1 · firmware 2.1 · programma 1.0 · schermo disegnato con la libreria U8g2 · 73 de IV3HGA</p>
+<p class="vnote">Scheda V2.2 · firmware 2.2 · programma 1.0 · schermo disegnato con la libreria U8g2 · 73 de IV3HGA</p>
 </div></section>
