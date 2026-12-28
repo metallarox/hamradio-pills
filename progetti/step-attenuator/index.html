@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step Attenuator · 121 dB con una manopola · Progetti · Ham Radio Pills</title><meta name="description" content="Una scheda per comandare gli attenuatori a scatti HP da 0 a 121 dB: manopola con conferma, schermo OLED, pagina web e programma per PC, con il WiFi che si spegne per le misure. Con lo schema e le piste in KiCad, la scheda in 3D e un simulatore in cui gira il firmware vero."><meta property="og:title" content="Step Attenuator · 121 dB con una manopola · Progetti · Ham Radio Pills"><meta property="og:description" content="Una scheda per comandare gli attenuatori a scatti HP da 0 a 121 dB: manopola con conferma, schermo OLED, pagina web e programma per PC, con il WiFi che si spegne per le misure. Con lo schema e le piste in KiCad, la scheda in 3D e un simulatore in cui gira il firmware vero.">
+<link rel="icon" href="../../assets/logo.png"><link rel="stylesheet" href="../../assets/site.css?v=08ea99f5"><script src="../../assets/theme.js?v=28624b13"></script><link rel="canonical" href="https://metallarox.github.io/hamradio-pills/progetti/step-attenuator/"><meta property="og:url" content="https://metallarox.github.io/hamradio-pills/progetti/step-attenuator/"><meta property="og:type" content="website"><meta property="og:site_name" content="Ham Radio Pills · IV3HGA"><meta property="og:image" content="https://metallarox.github.io/hamradio-pills/assets/logo.png"></head><body><nav class="topbar"><div class="wrap"><a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="">Ham Radio <span>Pills</span></a><div class="crumbs"><a href="../../index.html">Home</a> <span>›</span> <a href="../../progetti/index.html">Progetti</a> <span>›</span> <b>Step Attenuator · 121 dB con una manopola</b></div><div class="menu"><a href="../../corso/index.html">Corso</a><a href="../../progetti/index.html">Progetti</a></div></div></nav>
+<header class="chero"><div class="wrap"><span class="kicker">Progetti · KiCad · ESP8266 · ponti H · Python</span><h1>Step Attenuator · 121 dB con una manopola</h1><p class="lead">Una scheda per comandare gli attenuatori a scatti HP da 0 a 121 dB: manopola con conferma, schermo OLED, pagina web e programma per PC, con il WiFi che si spegne per le misure. Con lo schema e le piste in KiCad, la scheda in 3D e un simulatore in cui gira il firmware vero.</p>
+<div class="tags dark"><span>attenuatore</span><span>HP</span><span>DRV8871</span><span>74HC595</span><span>ESP8266</span><span>Wemos</span><span>OLED</span><span>KiCad</span><span>Python</span></div></div></header>
+<section class="prj"><div class="wrap">
+<div class="prj-intro"><div>
+<h2>Una manopola per 121 dB</h2>
+<p>Gli <b>attenuatori a scatti HP</b> da laboratorio nascono per essere comandati da uno strumento. Ogni sezione ha una bobina con memoria magnetica: un impulso a 24 V la fa scattare, uno con la polarità invertita la riporta indietro, e tra uno e l'altro non consuma nulla.</p>
+<p>Mettendone in serie due, da <b>0-11 dB</b> e da <b>0-110 dB</b>, si copre tutto da 0 a 121 dB a passi di 1 dB. Serve però qualcosa che decida quali sezioni muovere, in che ordine e per quanto tempo. È il lavoro di questa scheda, nata nel 2023 con <b>IW3SMV</b> attorno a un Arduino Pro Mini e ora rifatta con un <b>Wemos D1 mini</b>.</p>
+<p>Si comanda con una manopola e uno schermo OLED, da una pagina web o dal PC. Per le misure delicate un selettore <b>spegne il WiFi</b>.</p>
+<div class="btns"><a class="btn primary" href="#simulatore">Prova il simulatore</a><a class="btn ghost" href="download/StepAttenuator_KiCad_V2.1.zip" download>⬇ Progetto KiCad V2.1</a><a class="btn ghost" href="download/StepAttenuator_firmware_2.1.zip" download>⬇ Firmware 2.1</a><a class="btn ghost" href="download/StepAttenuator_programma_PC_1.0.zip" download>⬇ Programma per PC</a><a class="btn ghost" href="https://github.com/metallarox/hamradio-pills/tree/main/progetti/step-attenuator" target="_blank" rel="noopener">GitHub</a></div>
+</div>
+<a class="prj-hero" href="#modello3d"><img src="img/scheda.png" alt="La scheda dello Step Attenuator con il Wemos montato sullo zoccolo"></a></div>
+
+<h2 id="simulatore">Provalo qui</h2>
+<p>Non è un'animazione: nel tuo browser gira <b>il firmware vero</b> della scheda, compilato in WebAssembly e collegato a un modello dei registri, dei ponti H e delle otto bobine. Gira la manopola e premi per confermare. Prova anche a scendere a 0 dB, a spostare il selettore su RF o a togliere i 24 V.</p>
+<iframe id="sim" src="demo/" title="Simulatore dello Step Attenuator: schermo OLED, encoder, pagina web e comandi USB" loading="lazy" style="width:100%;height:900px;border:0;border-radius:14px;display:block"></iframe>
+<p class="vnote">La manopola si trascina, si gira con la rotellina o con le frecce della tastiera. <a href="demo/" target="_blank" rel="noopener">Apri il simulatore a tutto schermo</a>.</p>
+<script>
+addEventListener('message',function(e){var f=document.getElementById('sim');if(e.source===f.contentWindow&&e.data&&e.data.attH)f.style.height=e.data.attH+'px'});
+new MutationObserver(function(){document.getElementById('sim').contentWindow.postMessage({theme:document.documentElement.getAttribute('data-theme')},location.origin)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+</script>
+
+<h2>Come si usa</h2>
+<div class="grid3 prj-cards">
+<div class="card"><h4>Gira, poi conferma</h4><p>La manopola sceglie il valore ma non muove nulla: le sezioni scattano solo quando premi. Così si passa da 80 a 30 dB senza attraversare tutti i valori in mezzo.</p></div>
+<div class="card"><h4>0 dB si conferma due volte</h4><p>A 0 dB il segnale arriva intero all'ingresso dello strumento. La scheda chiede una seconda conferma, dalla manopola, dal web e dal PC.</p></div>
+<div class="card"><h4>All'accensione, 121 dB</h4><p>Le sezioni restano dove le hai lasciate, e nessuno può sapere dove. Per questo all'accensione la scheda le porta tutte al massimo.</p></div>
+<div class="card"><h4>Passo 1 o 10 dB</h4><p>Una pressione lunga cambia il passo della manopola. Un valore scelto e non confermato si annulla da solo dopo 20 secondi.</p></div>
+<div class="card"><h4>Selettore RF / WiFi</h4><p>In <b>RF</b> la radio dell'ESP8266 è spenta e si usano manopola e USB. In <b>WiFi</b> c'è anche la pagina web. Si sposta a scheda accesa e l'attenuazione non cambia.</p></div>
+<div class="card"><h4>Controllo dei 24 V</h4><p>Se la tensione manca o è fuori limite la scheda lo scrive e non muove le bobine: un impulso debole lascerebbe una sezione a metà strada.</p></div>
+</div>
+
+<h3>Le schermate dell'OLED</h3>
+<div class="gallery">
+<a href="img/oled_121.png" target="_blank" rel="noopener"><img src="img/oled_121.png" alt="OLED: 121 dB, tutte le sezioni inserite" loading="lazy"><span>All'accensione: 121 dB. In basso le otto sezioni, piene quando sono inserite.</span></a>
+<a href="img/oled_step10.png" target="_blank" rel="noopener"><img src="img/oled_step10.png" alt="OLED: 68 dB scelti, ora 118, premi per confermare" loading="lazy"><span>Un valore scelto ma non ancora confermato, con il passo da 10 dB.</span></a>
+<a href="img/oled_zero.png" target="_blank" rel="noopener"><img src="img/oled_zero.png" alt="OLED: richiesta di conferma per 0 dB" loading="lazy"><span>La seconda conferma per 0 dB: girando la manopola si annulla.</span></a>
+</div>
+
+<h2 id="ordine">Perché conta l'ordine degli scatti</h2>
+<p>Passare da 39 a 40 dB sembra un ritocco, ma le sezioni cambiano quasi tutte: escono 1, 4, 4, 10 e 20, entra 40. Le bobine si muovono una alla volta, con un impulso di 40 ms, e nel mezzo l'attenuazione passa per valori che nessuno ha chiesto.</p>
+<div style="overflow-x:auto"><table><tr><th>Da 39 a 40 dB</th><th>Durante il passaggio</th><th>Che cosa vede lo strumento</th></tr>
+<tr><td>Prima escono le vecchie</td><td>39 → 38 → 34 → 30 → 20 → <b>0</b> → 40</td><td>per un attimo il segnale intero, 39 dB in più</td></tr>
+<tr><td>Prima entra la nuova</td><td>39 → <b>79</b> → 78 → 74 → 70 → 60 → 40</td><td>solo un calo momentaneo</td></tr></table></div>
+<p>Il firmware fa sempre la seconda cosa: prima inserisce, dalla sezione più grande, poi toglie. L'attenuazione <b>non scende mai sotto il più piccolo tra il valore di partenza e quello di arrivo</b>. È stato verificato su tutte le coppie possibili, e nel simulatore il grafico dell'ultimo passaggio lo mostra impulso per impulso.</p>
+<h3>Quali sezioni per quale valore</h3>
+<p>I pesi sono 1, 2, 4, 4 dB e 10, 20, 40, 40 dB. La cifra delle unità si compone con i primi quattro, quella delle decine con gli altri: 37 dB sono 20 + 10 e 4 + 2 + 1. Sopra i 110 dB le unità arrivano fino a 11, e con tutto inserito si ottengono 121 dB.</p>
+
+<h2 id="modello3d">La scheda in 3D</h2>
+<p>La scheda misura <b>123 × 91 mm</b>, due strati. Contorno, fori e connettori degli attenuatori sono gli stessi della prima versione. Premi <b>Esplosa</b> per sfilare il Wemos dallo zoccolo.</p>
+<div class="v3d" data-base="3d/" data-up="y" data-scale="1000" data-cam="-52,126,138" data-target="0,2,5" data-cut="0,0,1" data-parts='[{"id":"pcb","file":"pcb.glb","noclip":true},{"id":"extra","file":"extra.glb","noclip":true},{"id":"wemos","file":"wemos.glb","explode":32,"noclip":true}]'>
+<div class="v3d-stage"><img class="v3d-fallback" src="img/scheda.png" alt="La scheda dello Step Attenuator"><div class="v3d-loading">caricamento del modello 3D…</div></div>
+<div class="v3d-bar"><button class="v3d-mounted">Montata</button><button class="v3d-exploded">Esplosa</button><button class="v3d-rotate">Rotazione</button><button class="v3d-home">Vista iniziale</button>
+<label class="v3d-sl">esploso <input type="range" class="v3d-explode" min="0" max="100" value="0"></label></div>
+<div class="v3d-legend"><label><input type="checkbox" value="wemos" checked><i style="background:#1c4678"></i>Wemos D1 mini</label></div></div>
+
+<h2 id="hardware">Com'è fatta</h2>
+<div style="overflow-x:auto"><table><tr><th>Parte</th><th>Scelta</th><th>Perché</th></tr>
+<tr><td>Controllo</td><td>Wemos D1 mini o D1 mini Pro, su zoccolo</td><td>Si toglie e si sostituisce in un attimo; il Pro ha il connettore per l'antenna esterna</td></tr>
+<tr><td>Bobine</td><td>8 ponti H DRV8871</td><td>Invertono la polarità e limitano la corrente a circa 0,64 A in caso di corto</td></tr>
+<tr><td>Comando dei ponti</td><td>2 registri 74HC595</td><td>Il pin OE stacca tutte le uscite: bobine spente all'avvio e durante un reset</td></tr>
+<tr><td>Alimentazione</td><td>24 V DC, con fusibile ripristinabile e protezioni</td><td>Un convertitore LM2675 ricava i 5 V per il Wemos</td></tr>
+<tr><td>Encoder</td><td>Connettore Dupont a 5 pin</td><td>Stesso ordine dei moduli KY-040: CLK, DT, SW, +, GND</td></tr>
+<tr><td>Schermo</td><td>OLED I2C 0,96" su connettore Dupont a 4 pin</td><td>GND, VCC, SCL, SDA a 3,3 V</td></tr></table></div>
+<p>C'è una doppia sicurezza sulla durata degli impulsi: a spegnere i ponti è un <b>interrupt hardware</b> ogni mezzo millisecondo, che lavora anche se il WiFi tiene occupato il programma.</p>
+<p class="vnote"><b>Controlla la scritta sul modulo OLED prima di collegarlo.</b> Alcuni hanno GND e VCC scambiati.</p>
+
+<h3>Lo schema</h3>
+<div class="gallery">
+<a href="img/schema.png" target="_blank" rel="noopener"><img src="img/schema.png" alt="Schema elettrico completo" loading="lazy"><span>Lo schema completo, V2.1.</span></a>
+<a href="img/alimentazione.png" target="_blank" rel="noopener"><img src="img/alimentazione.png" alt="Schema dell'alimentazione" loading="lazy"><span>L'ingresso a 24 V e il convertitore a 5 V.</span></a>
+<a href="img/driver.png" target="_blank" rel="noopener"><img src="img/driver.png" alt="Schema dei registri e dei ponti H" loading="lazy"><span>I registri 74HC595 e i ponti H.</span></a>
+<a href="img/wemos.png" target="_blank" rel="noopener"><img src="img/wemos.png" alt="Schema del Wemos" loading="lazy"><span>Il Wemos e la misura dei 24 V.</span></a>
+<a href="img/connettori.png" target="_blank" rel="noopener"><img src="img/connettori.png" alt="Schema dei connettori Dupont e del selettore" loading="lazy"><span>Encoder, OLED e selettore RF / WiFi.</span></a>
+<a href="img/piste_fronte.png" target="_blank" rel="noopener"><img src="img/piste_fronte.png" alt="Piste sul lato componenti" loading="lazy"><span>Le piste, lato componenti.</span></a>
+<a href="img/piste_retro.png" target="_blank" rel="noopener"><img src="img/piste_retro.png" alt="Piste sul retro" loading="lazy"><span>Le piste, retro: quasi tutto piano di massa.</span></a>
+</div>
+
+<h2 id="web">La pagina web</h2>
+<div class="prj-intro"><div>
+<p>Con il selettore su <b>WiFi</b> la scheda si collega alla rete salvata e risponde su <b>http://stepatt.local</b>. Se non ne conosce nessuna crea la sua, <code>StepAtt-XXXX</code>, e mostra la chiave sull'OLED.</p>
+<p>La pagina segue le stesse regole della manopola: scegli, confermi, e per 0 dB confermi due volte. Mostra le sezioni inserite e la tensione di alimentazione, e dalle impostazioni si cambiano rete, durata dell'impulso e polarità di ogni sezione. È tutta dentro il firmware e non ha bisogno di internet.</p>
+</div><a class="prj-hero" href="img/pagina.png" target="_blank" rel="noopener" style="max-width:380px;justify-self:center"><img src="img/pagina.png" alt="La pagina web dello Step Attenuator" loading="lazy"></a></div>
+
+<h2 id="software">Il programma per PC</h2>
+<div class="prj-intro"><div style="min-width:0">
+<p>Un unico file Python per Linux e Windows, che parla con la scheda via <b>USB</b> o via <b>WiFi</b>. Oltre a impostare il valore esegue le <b>sequenze</b>: da 100 a 20 dB a passi di 10, due secondi per passo, con l'ora di ogni scatto da salvare in CSV e confrontare con le misure.</p>
+<p>Senza interfaccia si usa da riga di comando o dentro uno script:</p>
+<pre style="overflow-x:auto"><code>python3 step_attenuator.py --port /dev/ttyUSB0 --set 37
+python3 step_attenuator.py --host stepatt.local \
+        --sweep 100:20:10 --dwell 2 --csv prova.csv</code></pre>
+<div class="btns"><a class="btn primary" href="download/StepAttenuator_programma_PC_1.0.zip" download>⬇ Programma per PC 1.0</a></div>
+</div><a class="prj-hero" href="img/programma.png" target="_blank" rel="noopener"><img src="img/programma.png" alt="Il programma per PC durante una sequenza" loading="lazy"></a></div>
+<h3>I comandi, da qualsiasi terminale</h3>
+<p>La porta USB del Wemos accetta comandi di testo a 115200 baud.</p>
+<div style="overflow-x:auto"><table><tr><th>Comando</th><th>Che cosa fa</th></tr>
+<tr><td><code>ATT 37</code>, <code>ATT?</code></td><td>imposta e legge l'attenuazione</td></tr>
+<tr><td><code>ATT 0 CONFIRM</code></td><td>porta a 0 dB: senza <code>CONFIRM</code> viene rifiutato</td></tr>
+<tr><td><code>STAT?</code>, <code>VIN?</code>, <code>*IDN?</code></td><td>stato, tensione e identificazione</td></tr>
+<tr><td><code>TEST 5</code></td><td>muove una sezione e la rimette a posto, da usare senza segnale applicato</td></tr>
+<tr><td><code>PULSE 40</code>, <code>INV 3 1</code></td><td>durata dell'impulso e polarità di una sezione</td></tr></table></div>
+
+<h2 id="download">Da scaricare</h2>
+<div class="grid3 prj-cards">
+<div class="card"><h4>Scheda</h4><p><a href="download/StepAttenuator_KiCad_V2.1.zip" download>Progetto KiCad 10</a> con libreria del Wemos, distinta base e Gerber, oppure i <a href="download/StepAttenuator_gerber_V2.1.zip" download>soli Gerber</a>.</p></div>
+<div class="card"><h4>Firmware</h4><p><a href="download/StepAttenuator_firmware_2.1.zip" download>Sorgente e binario</a>, oppure il <a href="download/StepAttenuator_firmware_2.1.bin" download>solo file .bin</a>. Si carica con <code style="overflow-wrap:anywhere">esptool --chip esp8266 write-flash 0x0 StepAttenuator_firmware_2.1.bin</code>.</p></div>
+<div class="card"><h4>Simulatore</h4><p>Il <a href="https://github.com/metallarox/hamradio-pills/tree/main/progetti/step-attenuator/firmware/simulatore" target="_blank" rel="noopener">codice su GitHub</a> compila il firmware per il PC e per il browser, con la prova automatica e una porta seriale virtuale.</p></div>
+</div>
+<p>Prima di collegare un attenuatore segui la <a href="https://github.com/metallarox/hamradio-pills/blob/main/progetti/step-attenuator/README.md#prima-accensione-in-questordine" target="_blank" rel="noopener">procedura di prima accensione</a>: si parte con la scheda da sola, poi si provano le sezioni senza segnale.</p>
+<p class="vnote">Scheda V2.1 · firmware 2.1 · programma 1.0 · schermo disegnato con la libreria U8g2 · 73 de IV3HGA</p>
+</div></section>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script><script type="module" src="../../assets/viewer3d.js?v=3389465e"></script><script src="../../assets/needle-lab.js?v=d8bd5ae2" defer></script><script src="../../assets/eload-lab.js?v=3153212b" defer></script><script src="../../assets/box-lab.js?v=15a22d97" defer></script><div class="wrap"><div class="pager"><a class="pg prev" href="../../progetti/psi-dmx-split/index.html"><small>← precedente</small><b>PSI DMX Split · due universi su quattro uscite</b></a><span></span></div><div style="height:30px"></div></div>
+<footer><div class="wrap"><div><b>Ham Radio Pills</b> · a cura di Elia, IV3HGA · 73!</div><div><a href="https://github.com/metallarox/hamradio-pills">github.com/metallarox/hamradio-pills</a></div></div></footer></body></html>

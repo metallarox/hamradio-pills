@@ -1,0 +1,13 @@
+Programmable Step Attenuator V2.1 - creato da Elia Parussini, IV3HGA, con IW3SMV
+
+Progetto KiCad 10: ERC e DRC senza errori, nessun collegamento aperto. Firmware provato in simulazione, scheda ancora da montare:
+controllare lo schema prima di mandare in produzione i file in gerber/ (2 strati, 123,17 x 91,11 mm).
+La libreria del Wemos e' nella cartella: aprire il progetto step_attenuator_v2.kicad_pro.
+
+J1-J8 bobine: 1, 2, 4A, 4B, 10, 20, 40A, 40B dB. Impulso di 40 ms a 24 V, polarita' invertita per tornare indietro.
+J9    alimentazione 24 V DC (il + e' indicato sulla scheda).
+J10   encoder: 1 CLK, 2 DT, 3 SW, 4 +3V3, 5 GND (ordine dei moduli KY-040).
+J11   interruttore RF/WiFi da pannello, in parallelo a SW1: chiuso = solo RF.
+J12   OLED I2C 0,96": 1 GND, 2 VCC 3,3 V, 3 SCL, 4 SDA. Controllare la scritta sul modulo PRIMA di collegarlo: alcuni hanno GND e VCC scambiati.
+
+Wemos D1 mini o D1 mini Pro (ESP8266) su due strip femmina 1x8, con la USB verso il bordo.

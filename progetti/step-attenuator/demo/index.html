@@ -1,0 +1,82 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Step Attenuator, simulatore · Ham Radio Pills</title><meta name="description" content="Il firmware vero dello Step Attenuator di IV3HGA che gira nel browser: schermo OLED, encoder, pagina web e comandi USB.">
+<link rel="icon" href="../../../assets/logo.png"><style>
+:root{--bg:#eef3f7;--p:#fff;--ink:#1b2430;--m:#5a6676;--l:#d5dee7;--a:#0f79b3;--ai:#fff;--w:#b8400f;--dev:#1c2530;--dl:#33414f;--dm:#a9bac9}
+[data-theme=dark]{--bg:#0b1623;--p:#122234;--ink:#e6eef6;--m:#94a7ba;--l:#25394d;--a:#22b8f0;--ai:#06202c;--w:#ff8a5c;--dev:#0a111a;--dl:#2b3b4b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:1120px;margin:auto;padding:18px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:18px;align-items:start}
+.pan{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:16px}
+.dev{background:var(--dev);border-radius:12px;padding:20px;color:#e6eef6;display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:22px;align-items:center}
+.glass{background:#04070a;border-radius:7px;padding:12px;border:1px solid var(--dl)}canvas{display:block;width:100%;aspect-ratio:2/1}
+.kn{text-align:center}#knob{width:136px;height:136px;display:block;margin:auto;touch-action:none;cursor:grab;border-radius:50%}#knob:active{cursor:grabbing}
+:focus-visible{outline:3px solid #22b8f0;outline-offset:3px}#knob:focus{outline-offset:2px}
+.rot{display:flex;justify-content:center;gap:8px;margin-top:10px}.dev button{background:#26323f;border:1px solid #3d4e5e;color:#e6eef6;border-radius:7px;font:600 15px system-ui;min-width:44px;height:40px;cursor:pointer;padding:0 12px}
+.dev button:active{background:#22b8f0;color:#06202c}.row{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 22px;border-top:1px solid var(--dl);padding-top:14px;color:var(--dm);font-size:14px}
+.sw{display:inline-flex;align-items:center;gap:9px;cursor:pointer}.sw input{position:absolute;opacity:0}.sw i{width:42px;height:22px;border-radius:11px;background:#3d4e5e;position:relative;transition:background .15s}.sw i::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#e6eef6;left:3px;top:3px;transition:left .15s}
+.sw input:checked+i{background:#0f79b3}.sw input:checked+i::after{left:23px}.sw input:focus-visible+i{outline:3px solid #22b8f0;outline-offset:2px}
+h2{font-size:17px;margin:0 0 4px}.m{color:var(--m);font-size:14px;margin:0 0 12px}
+svg{display:block;width:100%;height:auto}.lev{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-variant-numeric:tabular-nums}.lev b{font-size:19px}
+#chain text{font:600 13px system-ui;fill:var(--m);text-anchor:middle}#chain .on text{fill:var(--ink)}#chain path{fill:none;stroke:var(--l);stroke-width:3}#chain .z{stroke:var(--l)}#chain .on .z,#chain .off .t{stroke:var(--a)}#chain .hit rect{stroke:var(--w);stroke-width:2.5}
+#chain rect{fill:var(--bg);stroke:var(--l)}#hist text{font:12px system-ui;fill:var(--m)}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1;padding:10px 8px;border:1px solid var(--l);background:transparent;color:var(--m);border-radius:8px;font:600 14px system-ui;cursor:pointer}.tabs button[aria-selected=true]{background:var(--a);color:var(--ai);border-color:var(--a)}
+.web{position:relative;height:620px;border:1px solid var(--l);border-radius:10px;overflow:hidden}.web iframe{width:100%;height:100%;border:0;display:block}.off{position:absolute;inset:0;background:var(--p);display:grid;place-content:center;text-align:center;padding:30px;gap:12px}.off[hidden]{display:none}
+.off button,.term button{background:var(--a);color:var(--ai);border:0;border-radius:8px;padding:11px 16px;font:600 14px system-ui;cursor:pointer}
+#log{height:500px;overflow:auto;background:#04070a;color:#cfe3f0;border-radius:8px;padding:12px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}#log b{color:#22b8f0;font-weight:400}
+.term form{display:flex;gap:8px;margin-top:10px}.term input{flex:1;min-width:0;padding:10px;border:1px solid var(--l);border-radius:8px;background:var(--bg);color:var(--ink);font:14px ui-monospace,monospace}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips button{background:var(--bg);color:var(--ink);border:1px solid var(--l);font:13px ui-monospace,monospace;padding:7px 10px}
+[hidden]{display:none!important}@media(max-width:860px){#app{grid-template-columns:minmax(0,1fr);padding:12px}}@media(max-width:480px){.dev{grid-template-columns:1fr;padding:14px}}
+</style><script>(function(){var t;try{t=localStorage.getItem('hrp-theme')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})()</script></head><body>
+<div id="app"><div style="display:grid;gap:18px">
+<div class="dev"><div class="glass"><canvas id="oled" width="768" height="384" role="img" aria-label="Schermo OLED"></canvas></div>
+<div class="kn"><svg id="knob" viewBox="0 0 136 136" tabindex="0" role="spinbutton" aria-label="Encoder: frecce per girare, Invio per premere" aria-valuemin="0" aria-valuemax="121" aria-valuenow="121"><circle cx="68" cy="68" r="65" fill="#141c25" stroke="#3d4e5e" stroke-width="2"/><g id="ring"><circle cx="68" cy="68" r="55" fill="#2b3947"/><g id="ticks" stroke="#4d6275" stroke-width="3"></g><path d="M68 16v14" stroke="#22b8f0" stroke-width="5" stroke-linecap="round"/></g><g id="cap" style="cursor:pointer"><circle cx="68" cy="68" r="31" fill="#3a4b5c" stroke="#55697c" stroke-width="2"/><text x="68" y="73" text-anchor="middle" fill="#e6eef6" font-size="14" font-weight="600" font-family="system-ui">Premi</text></g></svg>
+<div class="rot"><button id="l" aria-label="Gira indietro">−</button><button id="pb">Premi</button><button id="r" aria-label="Gira avanti">+</button></div></div>
+<div class="row"><label class="sw"><input type="checkbox" id="wifi" checked><i></i><span id="wl">WiFi</span></label><label class="sw"><input type="checkbox" id="v24" checked><i></i>Alimentazione 24 V</label></div></div>
+<div class="pan"><h2>Il percorso del segnale</h2><p class="m">Le otto sezioni in serie. In colore la strada percorsa: dritta, oppure attraverso l'attenuatore.</p><svg id="chain" viewBox="0 0 640 96"></svg><div class="lev"><span>Ingresso <b>0 dBm</b></span><span>Uscita <b id="outl">0 dBm</b></span></div></div>
+<div class="pan"><h2>L'ultimo passaggio, un impulso alla volta</h2><p class="m" id="ht">Imposta un valore per vedere in che ordine scattano le sezioni.</p><svg id="hist" viewBox="0 0 640 170"></svg></div>
+</div>
+<div class="pan"><div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-t="web">Pagina web</button><button role="tab" aria-selected="false" data-t="usb">Comandi USB</button></div>
+<div id="web" class="web"><iframe id="pg" title="Pagina web dello Step Attenuator"></iframe><div class="off" id="off" hidden><b>Selettore su RF: il WiFi è spento</b><span class="m" style="margin:0">La pagina non è raggiungibile. Restano l'encoder e i comandi USB.</span><button id="won">Passa a WiFi</button></div></div>
+<div id="usb" class="term" hidden><div id="log" tabindex="0" aria-label="Terminale USB"></div><form id="f"><input id="c" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Comando" placeholder="ATT 37"><button>Invia</button></form><div class="chips"></div></div></div></div>
+<script>
+const $=i=>document.getElementById(i),DB=[1,2,4,4,10,20,40,40],NM=['1','2','4A','4B','10','20','40A','40B'],NS='http://www.w3.org/2000/svg';
+let X,mem,t0=0,mask=0,ev=[],run=[],line='';
+const db=m=>DB.reduce((s,d,i)=>s+(m>>i&1?d:0),0),now=()=>performance.now()-t0;
+// ---- disegno
+const cx=$('oled').getContext('2d');
+function oled(b){cx.fillStyle='#04070a';cx.fillRect(0,0,768,384);cx.fillStyle='#dff4ff';for(let y=0;y<64;y++)for(let x=0;x<128;x++)if(b[(y>>3)*128+x]>>(y&7)&1)cx.fillRect(x*6+.4,y*6+.4,5.2,5.2)}
+const small=()=>$('chain').clientWidth<480;
+function chainBuild(){let k=small()?4:8;$('chain').setAttribute('viewBox',k===4?'0 0 320 196':'0 0 640 96');$('chain').innerHTML=DB.map((n,i)=>{let x=i%k*80,y=(i/k|0)*100;return `<g id="s${i}" transform="translate(${x} ${y})"><path d="M0 52h14M66 52h14" style="stroke:var(--a)"/><path class="t" d="M14 52l8-20h36l8 20"/><path class="z" d="M14 52l8 18h4l4-7 6 14 6-14 6 14 6-14 4 7h0l8-18" stroke-linejoin="round"/><rect x="5" y="22" width="70" height="66" rx="6" style="fill:none"/><text x="40" y="14">${n} dB</text></g>`}).join('')}
+chainBuild();
+function chain(hit){for(let i=0;i<8;i++)$('s'+i).setAttribute('class',(mask>>i&1?'on':'off')+(i===hit?' hit':''));let d=db(mask);$('outl').textContent=(d?'−'+d:'0')+' dBm'}
+function hist(){if(!run.length)return;let a=run[0].t-70,z=run[run.length-1].t+70,mx=Math.max(run[0].from,...run.map(r=>db(r.m)),1),W=small()?360:640,px=t=>46+(t-a)/(z-a)*(W-60),py=d=>132-d/mx*104;
+let p=`M46 ${py(run[0].from)}`,o='';run.forEach((r,i)=>{p+=`H${px(r.t).toFixed(1)}V${py(db(r.m)).toFixed(1)}`;if(run.length<9)o+=`<text x="${px(r.t)}" y="${152+(i%2)*14}" text-anchor="middle" style="fill:${r.ins?'var(--a)':'var(--w)'};font-weight:600">${r.ins?'+':'−'}${DB[r.s]}</text>`});p+='H'+(W-14);$('hist').setAttribute('viewBox',`0 0 ${W} 170`);
+let e=db(run[run.length-1].m),lo=Math.min(run[0].from,e);$('hist').innerHTML=`<path d="M46 132H${W-14}" stroke="var(--l)"/><path d="M46 ${py(lo)}H${W-14}" stroke="var(--m)" stroke-dasharray="4 5"/><path d="${p}" fill="none" stroke="var(--a)" stroke-width="3"/>${o}<text x="40" y="${py(mx)+4}" text-anchor="end">${mx}</text><text x="40" y="136" text-anchor="end">0</text>`;
+$('ht').textContent=`Da ${run[0].from} a ${e} dB in ${run[run.length-1].t-run[0].t+48} ms. Prima entrano le sezioni nuove, poi escono le vecchie: non si scende mai sotto ${lo} dB.`}
+// ---- firmware
+const dec=new TextDecoder();
+function log(s,me){let e=$('log'),n=document.createElement(me?'b':'span');n.textContent=s+'\n';e.append(n);while(e.childNodes.length>300)e.firstChild.remove();e.scrollTop=e.scrollHeight}
+const env={hostFrame:(t,p)=>ev.push({t,f:mem().slice(p,p+1024)}),hostCoil:(t,m,s,i)=>ev.push({t,c:1,m,s,ins:i}),hostSerial:c=>{if(c===10){if(line.trim())ev.push({t:X.sim_now(),l:line.trim()});line=''}else line+=String.fromCharCode(c)}};
+const wasi=new Proxy({},{get:(_,k)=>k==='proc_exit'?c=>{throw Error('exit '+c)}:k==='fd_write'?(fd,io,n,w)=>{let d=new DataView(X.memory.buffer),s=0;for(let i=0;i<n;i++)s+=d.getUint32(io+8*i+4,true);d.setUint32(w,s,true);return 0}:()=>0});
+function apply(e){if(e.f)oled(e.f);else if(e.l)log(e.l);else{if(!run.length||e.t-run[run.length-1].t>200)run=[];run.push({t:e.t,m:e.m,s:e.s,ins:e.ins,from:run.length?0:db(mask)});mask=e.m;chain(e.s);hist();clearTimeout(apply.h);apply.h=setTimeout(()=>chain(-1),160);$('knob').setAttribute('aria-valuenow',db(mask))}}
+let last=0;function frame(){let n=now();if(n-last>1500){t0+=n-last-50;n=now()}last=n;X.sim_run(n);while(ev.length&&ev[0].t<=n)apply(ev.shift());requestAnimationFrame(frame)}
+window.schedaFetch=(u,o)=>new Promise((ok,no)=>{if(!X)return no(Error('spenta'));let h=o&&o.headers||{},q=[o&&o.method||'GET',new URL(u,'http://x').pathname,h['X-StepAtt']||''];if(o&&o.body)for(let[k,v]of new URLSearchParams(o.body))q.push(k+'='+v.replace(/\n/g,' '));
+let b=new TextEncoder().encode(q.join('\n')+'\n\0');if(b.length>4000)return no(Error('troppo lungo'));mem().set(b,X.sim_inbuf());let s=X.sim_http();if(!s)return no(Error('Scheda non raggiungibile'));let p=X.sim_body(),m=mem(),e=p;while(m[e])e++;let t=dec.decode(m.slice(p,e));
+setTimeout(()=>ok({ok:s<300,status:s,json:async()=>JSON.parse(t),text:async()=>t}),Math.max(30,X.sim_now()-now()))});
+// ---- comandi
+let ang=0;const turn=d=>{if(!X)return;X.sim_knob(d);ang+=d*15;$('ring').setAttribute('transform',`rotate(${ang} 68 68)`)},press=v=>{if(X)X.sim_button(v);$('cap').style.opacity=v?.55:1};
+$('ticks').innerHTML=Array.from({length:23},(_,i)=>`<path d="M68 15v7" transform="rotate(${(i+1)*15} 68 68)"/>`).join('');
+$('l').onclick=()=>turn(-1);$('r').onclick=()=>turn(1);
+for(const e of[$('pb'),$('cap')]){e.addEventListener('pointerdown',v=>{v.stopPropagation();e.setPointerCapture(v.pointerId);press(1)});for(const k of['pointerup','pointercancel'])e.addEventListener(k,()=>press(0))}
+$('pb').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();press(1)}});$('pb').addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();press(0)}});
+const K=$('knob');let g=null;const at=e=>{let r=K.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI};
+K.addEventListener('pointerdown',e=>{K.setPointerCapture(e.pointerId);g={a:at(e),s:0}});K.addEventListener('pointermove',e=>{if(!g)return;let a=at(e),d=a-g.a;d-=360*Math.round(d/360);g.a=a;g.s+=d;while(Math.abs(g.s)>=15){let k=Math.sign(g.s);g.s-=15*k;turn(k)}});for(const k of['pointerup','pointercancel'])K.addEventListener(k,()=>g=null);
+let wy=0;K.addEventListener('wheel',e=>{e.preventDefault();wy+=e.deltaY;if(Math.abs(wy)>=40){turn(wy<0?1:-1);wy=0}},{passive:false});
+K.addEventListener('keydown',e=>{let k=e.key;if(k==='ArrowRight'||k==='ArrowUp'){turn(1);e.preventDefault()}else if(k==='ArrowLeft'||k==='ArrowDown'){turn(-1);e.preventDefault()}else if((k==='Enter'||k===' ')){e.preventDefault();if(!e.repeat)press(1)}});K.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' ')press(0)});
+function mode(){let w=$('wifi').checked;X&&X.sim_rf(w?0:1);$('wl').textContent=w?'WiFi':'Solo RF';$('off').hidden=w}
+$('wifi').onchange=mode;$('won').onclick=()=>{$('wifi').checked=true;mode()};$('v24').onchange=e=>X&&X.sim_volts(e.target.checked?24.1:0);
+document.querySelectorAll('.tabs button').forEach((b,_,a)=>b.onclick=()=>a.forEach(x=>{let on=x===b;x.setAttribute('aria-selected',on);$(x.dataset.t).hidden=!on}));
+function send(s){if(!X||!s.trim())return;log('> '+s,1);for(const c of new TextEncoder().encode(s.slice(0,120)+'\n'))X.sim_serial(c)}
+$('f').onsubmit=e=>{e.preventDefault();send($('c').value);$('c').value=''};['HELP','STAT?','ATT 37','ATT 0','ATT 0 CONFIRM','TEST 5'].forEach(c=>{let b=document.createElement('button');b.type='button';b.textContent=c;b.onclick=()=>send(c);document.querySelector('.chips').append(b)});
+const size=()=>parent!==window&&parent.postMessage({attH:document.getElementById('app').offsetHeight},location.origin);new ResizeObserver(size).observe($('app'));
+let sm=small();addEventListener('resize',()=>{if(small()!==sm){sm=small();chainBuild();chain(-1);hist()}});addEventListener('storage',e=>{if(e.key==='hrp-theme'&&e.newValue)document.documentElement.dataset.theme=e.newValue});addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.theme)document.documentElement.dataset.theme=e.data.theme});
+(async()=>{oled(new Uint8Array(1024));chain(-1);try{const b=await(await fetch('firmware.wasm')).arrayBuffer(),m=await WebAssembly.instantiate(b,{env,wasi_snapshot_preview1:wasi});X=m.instance.exports;mem=()=>new Uint8Array(X.memory.buffer);X._initialize&&X._initialize();t0=performance.now();X.sim_init(0,0);$('pg').src='scheda.html';requestAnimationFrame(frame)}catch(e){console.error(e);$('ht').textContent='Il simulatore non parte in questo browser: serve WebAssembly.'}})();
+</script></body></html>
