@@ -2,8 +2,9 @@
 <div class="prj-intro"><div>
 <h2>Una uscita, e nient'altro</h2>
 <p><b>PSI DMX Mini</b> è la versione da hobby: un cavo di rete, una presa USB-C, una XLR. Niente schermo e niente alimentatore dedicato: basta un <b>caricatore da telefono</b>.</p>
-<p>È pensata per essere saldata a mano. I componenti sono quasi tutti <b>a foro passante</b>, il WT32-ETH01 e il <b>modulo MAX485</b> si innestano su zoccolo; l'unico pezzo SMD è la presa USB-C.</p>
-<div class="btns"><a class="btn primary" href="#modello3d">Guardalo in 3D</a><a class="btn ghost" href="download/PSI_DMX_Mini_schema_rev0.1.pdf" target="_blank" rel="noopener">Schema elettrico (PDF)</a><a class="btn ghost" href="download/PSI_DMX_Mini_KiCad_rev0.1.zip" download>⬇ Progetto KiCad rev 0.1</a><a class="btn ghost" href="download/PSI_DMX_Mini_scatola_rev0.1.zip" download>⬇ Scatola (3MF e STL)</a><a class="btn ghost" href="../psi-dmx/index.html#firmware">Firmware</a><a class="btn ghost" href="https://github.com/metallarox/hamradio-pills/tree/main/progetti/psi-dmx-mini" target="_blank" rel="noopener">GitHub</a></div>
+<p>È pensata per essere saldata a mano. I componenti sono quasi tutti <b>a foro passante</b>, il WT32-ETH01 e il <b>modulo MAX485</b> si innestano su zoccolo; l'unico pezzo SMD è la presa USB-C, e puoi evitare anche quello con una schedina già fatta.</p>
+<p>Vuoi provarla subito? C'è anche una <a href="#casa"><b>versione a una faccia</b></a>, da incidere in casa.</p>
+<div class="btns"><a class="btn primary" href="#modello3d">Guardalo in 3D</a><a class="btn ghost" href="download/PSI_DMX_Mini_schema_rev0.2.pdf" target="_blank" rel="noopener">Schema elettrico (PDF)</a><a class="btn ghost" href="download/PSI_DMX_Mini_KiCad_rev0.2.zip" download>⬇ Progetto KiCad rev 0.2</a><a class="btn ghost" href="download/PSI_DMX_Mini_scatola_rev0.2.zip" download>⬇ Scatola (3MF e STL)</a><a class="btn ghost" href="../psi-dmx/index.html#firmware">Firmware</a><a class="btn ghost" href="https://github.com/metallarox/hamradio-pills/tree/main/progetti/psi-dmx-mini" target="_blank" rel="noopener">GitHub</a></div>
 </div>
 <a class="prj-hero" href="img/logo.svg" target="_blank" rel="noopener"><img src="img/logo.svg" alt="Logo PSI DMX"></a></div>
 
@@ -28,7 +29,7 @@
 <div class="grid3 prj-cards" style="margin-top:28px">
 <div class="card"><h4>Il 74HCT125</h4><p>L'ESP32 lavora a 3,3 V, il modulo MAX485 a 5 V e con resistenze di pull-up verso i 5 V. Questo integrato sta in mezzo e tiene separati i due livelli.</p></div>
 <div class="card"><h4>Solo trasmissione</h4><p>L'uscita RO del modulo resta scollegata: così i suoi 5 V non arrivano all'ESP32. Niente RDM, quindi.</p></div>
-<div class="card"><h4>I 5 V da USB-C</h4><p>Due resistenze da 5,1 kΩ chiedono i 5 V alla presa, un fusibile ripristinabile protegge l'ingresso. La USB-C porta <b>solo alimentazione</b>, non i dati.</p></div>
+<div class="card"><h4>I 5 V da USB-C</h4><p>A scelta: la presa da saldare J1 con R1 e R2, oppure una <b>schedina USB-C già fatta</b> da 12 × 15 mm sui quattro fori di J5. Mai tutte e due. La USB-C porta <b>solo alimentazione</b>, non i dati.</p></div>
 </div>
 
 <h2 id="modello3d">La scatola in 3D</h2>
@@ -66,15 +67,25 @@
 <tr><td>J2, J3</td><td>due strip femmina 1×4 per il modulo MAX485</td></tr>
 <tr><td>U2</td><td>74HCT125N o 74AHCT125N, con zoccolo da 14 pin</td></tr>
 <tr><td>J4</td><td>XLR femmina 3 poli Neutrik NC3FAH2</td></tr>
-<tr><td>J1</td><td>presa USB-C GCT USB4125 a 6 contatti</td></tr>
+<tr><td>J5 oppure J1</td><td>schedina USB-C 12 × 15 mm con fori V, D−, D+, G a passo 2,54 mm; oppure presa GCT USB4125 a 6 contatti</td></tr>
 <tr><td>F1</td><td>fusibile ripristinabile da 1,1 A, passo 5,1 mm (MF-R110)</td></tr>
 <tr><td>C1, C2</td><td>220 µF 16 V e 100 nF</td></tr>
-<tr><td>R1, R2</td><td>5,1 kΩ</td></tr>
+<tr><td>R1, R2</td><td>5,1 kΩ, solo con la presa J1</td></tr>
 <tr><td>R4</td><td>4,7 kΩ</td></tr>
 <tr><td>R5, R8</td><td>10 kΩ</td></tr>
 <tr><td>R3, R6, R7</td><td>1 kΩ</td></tr>
 <tr><td>D1, D2, D3, SW1</td><td>tre LED da 3 mm a 90° e un tasto angolato PTS645</td></tr></table></div>
-<p class="vnote">U2 deve avere la <b>T</b> nella sigla: un 74HC125 non legge bene i 3,3 V dell'ESP32. Le file degli zoccoli MAX485 sono a 40,64 mm: misura il tuo modulo prima di ordinare la scheda.</p>
+<p class="vnote">U2 deve avere la <b>T</b> nella sigla: un 74HC125 non legge bene i 3,3 V dell'ESP32. Le file degli zoccoli MAX485 sono a 40,64 mm: misura il tuo modulo prima di ordinare la scheda. Alcune schedine USB-C non hanno le resistenze da 5,1 kΩ: in quel caso usa un cavo da USB-A a USB-C, perché con un caricatore USB-C i 5 V non arrivano.</p>
+
+<h2 id="casa">La versione da fare in casa</h2>
+<p>Stesso circuito, stessa sagoma e stessi connettori, ma con il rame <b>solo sotto</b>: nessuna via e sette ponticelli di filo. Le piste sono da 0,5 e 0,9 mm, adatte al toner o al bromografo.</p>
+<div class="btns"><a class="btn primary" href="download/PSI_DMX_Mini_una_faccia_stampe_1a1.pdf" target="_blank" rel="noopener">Stampe in scala 1:1 (PDF)</a><a class="btn ghost" href="download/PSI_DMX_Mini_una_faccia.zip" download>⬇ KiCad, stampe, SVG e forature</a></div>
+<div class="gallery">
+<a href="img/una_faccia_rame.png" target="_blank" rel="noopener"><img src="img/una_faccia_rame.png" alt="Rame della versione a una faccia" loading="lazy"><span>Il rame, visto dal lato saldature.</span></a>
+<a href="img/una_faccia_montaggio.png" target="_blank" rel="noopener"><img src="img/una_faccia_montaggio.png" alt="Piano di montaggio della versione a una faccia" loading="lazy"><span>Il montaggio: in rosso i sette ponticelli.</span></a>
+</div>
+
+<p class="vnote">Stampa al 100% e misura la riga da 50 mm prima di trasferire. Su questa versione la presa J1 si salda dal lato rame, sotto la scheda: con la scatola usa la schedina.</p>
 
 <h2 id="firmware">Il firmware</h2>
 <p>È lo stesso della <a href="../psi-dmx/index.html#firmware">PSI DMX Light</a>: lì trovi i file, le istruzioni per caricarlo e la <a href="../psi-dmx/index.html#demo">pagina web da provare dal vivo</a>. Sulla Mini si usa l'<b>universo A</b>: in QLC+ è l'universo 0. Si carica dal connettore di debug del WT32-ETH01, non dalla USB-C.</p>
@@ -90,7 +101,7 @@
 
 <h2>Lo schema</h2>
 <div class="gallery">
-<a href="img/schema.png" target="_blank" rel="noopener"><img src="img/schema.png" alt="Schema elettrico completo di PSI DMX Mini" loading="lazy"><span>Lo schema completo, rev 0.1.</span></a>
+<a href="img/schema.png" target="_blank" rel="noopener"><img src="img/schema.png" alt="Schema elettrico completo di PSI DMX Mini" loading="lazy"><span>Lo schema completo, rev 0.2.</span></a>
 <a href="img/uscita.png" target="_blank" rel="noopener"><img src="img/uscita.png" alt="Schema dell'uscita" loading="lazy"><span>Il traslatore di livello, il modulo MAX485 e la XLR.</span></a>
 <a href="img/ingresso.png" target="_blank" rel="noopener"><img src="img/ingresso.png" alt="Schema dell'alimentazione" loading="lazy"><span>I 5 V dalla USB-C.</span></a>
 <a href="img/controllo.png" target="_blank" rel="noopener"><img src="img/controllo.png" alt="Schema della parte di controllo" loading="lazy"><span>Il WT32-ETH01.</span></a>

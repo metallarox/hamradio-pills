@@ -1,5 +1,5 @@
 Ref,Val,Package,PosX,PosY,Rot,Side
-"C1","220u 16V","CP_Radial_D6.3mm_P2.50mm",116.000000,-101.400000,90.000000,top
+"C1","220u 16V","CP_Radial_D6.3mm_P2.50mm",123.300000,-96.650000,90.000000,top
 "C2","100n","C_Disc_D5.0mm_W2.5mm_P5.00mm",115.500000,-74.500000,0.000000,top
 "D1","PWR","LED_D3.0mm_Horizontal_O1.27mm_Z2.0mm",116.000000,-57.200000,180.000000,top
 "D2","ART-NET","LED_D3.0mm_Horizontal_O1.27mm_Z2.0mm",124.000000,-57.200000,180.000000,top
@@ -9,6 +9,7 @@ Ref,Val,Package,PosX,PosY,Rot,Side
 "J2","RO RE DE DI","PinSocket_1x04_P2.54mm_Vertical",109.930000,-58.190000,0.000000,top
 "J3","VCC B A GND","PinSocket_1x04_P2.54mm_Vertical",150.570000,-58.190000,0.000000,top
 "J4","XLR 3p femmina","Jack_XLR_Neutrik_NC3FAH2_Horizontal",143.810000,-101.500000,-90.000000,top
+"J5","V D- D+ G","PinHeader_1x04_P2.54mm_Vertical",112.190000,-101.300000,90.000000,top
 "R1","5k1","R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",108.700000,-110.200000,90.000000,top
 "R2","5k1","R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",123.200000,-110.200000,90.000000,top
 "R3","1k","R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",119.200000,-70.200000,90.000000,top
