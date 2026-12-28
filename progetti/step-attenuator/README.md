@@ -12,7 +12,7 @@ Creato da Elia Parussini (IV3HGA), con IW3SMV. Wemos D1 mini Pro (ESP8266), 8 po
    Il 7805 (U1) va avvitato coricato sulla scheda con una vite M3 e pad termico o pasta, prima di saldare i pin (aletta = massa); R23 va tenuta sollevata di circa 5 mm.
 2. Carica il firmware nel Wemos (sotto), spegni, inseriscilo con la USB verso il bordo e riaccendi. Il display deve mostrare la tensione letta e poi 121 dB.
 3. Metti un LED con 2,2 kohm in serie su un'uscita e manda `TEST 1`: deve lampeggiare.
-4. Collega l'attenuatore **senza segnale RF** e prova da `TEST 1` a `TEST 8`: ogni sezione deve scattare due volte.
+4. Misura le bobine con il tester (circa 262 ohm per l'HP 33304 a 24 V), poi collega l'attenuatore **senza segnale RF** e prova da `TEST 1` a `TEST 8`: ogni sezione deve scattare due volte.
 5. Misura le singole sezioni con VNA o generatore + analizzatore. Se una lavora al contrario: `INV n 1`.
 
 **Attenzione:** `TEST` cambia l'attenuazione per circa 0,6 s. Non usarlo con segnale applicato.
@@ -84,5 +84,9 @@ In Python:
 Calore stimato: 0,2 W su R23 e 0,7 W sul 7805 in modalita' RF; 0,8 W e 1,2 W con il WiFi acceso.
 Se R23 scotta appena accesa la scheda, spegni: c'e' un corto sui 5 V.
 
-## Uscite
+## Attenuatori e uscite
+Attenuatori: HP 33304 (0-11 dB) su J1-J4 e HP 33305 (0-110 dB) su J5-J8, bobine a 24 V.
+Pin A al terminale con il + dal lato del valore in dB, pin B all'altro (con INV = 0).
+Prima di collegare misurare le bobine: circa 262 ohm per il 33304 a 24 V. Potenza RF massima 2 W continui (etichetta del 33304).
+
 Ordine: 1, 2, 4A, 4B, 10, 20, 40A, 40B dB. Pin 1 = A. Inserita = A positivo, B negativo (se INV = 0).

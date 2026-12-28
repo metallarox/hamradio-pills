@@ -1,8 +1,8 @@
 <section class="prj"><div class="wrap">
 <div class="prj-intro"><div>
 <h2>Una manopola per 121 dB</h2>
-<p>Gli <b>attenuatori a scatti HP</b> da laboratorio nascono per essere comandati da uno strumento. Ogni sezione ha una bobina con memoria magnetica: un impulso a 24 V la fa scattare, uno con la polarità invertita la riporta indietro, e tra uno e l'altro non consuma nulla.</p>
-<p>Mettendone in serie due, da <b>0-11 dB</b> e da <b>0-110 dB</b>, si copre tutto da 0 a 121 dB a passi di 1 dB. Serve però qualcosa che decida quali sezioni muovere, in che ordine e per quanto tempo. È il lavoro di questa scheda, nata insieme a <b>IW3SMV</b> e costruita attorno a un <b>Wemos D1 mini</b>.</p>
+<p>Gli attenuatori programmabili <b>HP 33304</b> e <b>33305</b> lavorano dalla continua a 18 GHz e nascono per essere comandati da uno strumento. Ogni sezione ha una bobina con memoria magnetica: un impulso a 24 V la fa scattare, uno con la polarità invertita la riporta indietro, e tra uno e l'altro non consuma nulla.</p>
+<p>Mettendo in serie il 33304, da <b>0-11 dB</b>, e il 33305, da <b>0-110 dB</b>, si copre tutto da 0 a 121 dB a passi di 1 dB. Serve però qualcosa che decida quali sezioni muovere, in che ordine e per quanto tempo. È il lavoro di questa scheda, nata insieme a <b>IW3SMV</b> e costruita attorno a un <b>Wemos D1 mini</b>.</p>
 <p>Si comanda con una manopola e uno schermo OLED, da una pagina web o dal PC. Per le misure delicate un selettore <b>spegne il WiFi</b>.</p>
 <div class="btns"><a class="btn primary" href="#simulatore">Prova il simulatore</a><a class="btn ghost" href="download/StepAttenuator_KiCad_V2.2.zip" download>⬇ Progetto KiCad V2.2</a><a class="btn ghost" href="download/StepAttenuator_firmware_2.2.zip" download>⬇ Firmware 2.2</a><a class="btn ghost" href="download/StepAttenuator_programma_PC_1.0.zip" download>⬇ Programma per PC</a><a class="btn ghost" href="https://github.com/metallarox/hamradio-pills/tree/main/progetti/step-attenuator" target="_blank" rel="noopener">GitHub</a></div>
 </div>
@@ -50,6 +50,18 @@ new MutationObserver(function(){document.getElementById('sim').contentWindow.pos
 <div class="v3d-bar"><button class="v3d-mounted">Montata</button><button class="v3d-exploded">Esplosa</button><button class="v3d-rotate">Rotazione</button><button class="v3d-home">Vista iniziale</button>
 <label class="v3d-sl">esploso <input type="range" class="v3d-explode" min="0" max="100" value="0"></label></div>
 <div class="v3d-legend"><label><input type="checkbox" value="wemos" checked><i style="background:#1c4678"></i>Wemos D1 mini</label></div></div>
+
+<h2 id="attenuatori">Collegare gli HP 33304 e 33305</h2>
+<p>Ogni sezione ha <b>due terminali</b> e l'etichetta dice quale polarità la inserisce e quale la toglie. Il connettore della scheda ha due pin, A e B: con le impostazioni di fabbrica, quando la sezione è inserita <b>A è positivo</b>.</p>
+<a href="img/collegamento.svg" target="_blank" rel="noopener"><img src="img/collegamento.svg" alt="Collegamento di una sezione: il pin A va al terminale con il più dal lato del valore in dB, il pin B all'altro" loading="lazy" style="width:100%;max-width:860px;display:block;margin:18px 0"></a>
+<div style="overflow-x:auto"><table><tr><th></th><th>HP 33304</th><th>HP 33305</th></tr>
+<tr><td>Attenuazione</td><td>0-11 dB a passi di 1 dB</td><td>0-110 dB a passi di 10 dB</td></tr>
+<tr><td>Sezioni</td><td>1, 2, 4, 4 dB</td><td>10, 20, 40, 40 dB</td></tr>
+<tr><td>Connettori della scheda</td><td>J1, J2, J3, J4</td><td>J5, J6, J7, J8</td></tr>
+<tr><td>Bobine</td><td colspan="2">24 V, bistabili; impulso di circa 30 ms (la scheda ne dà 40)</td></tr>
+<tr><td>Frequenza</td><td colspan="2">DC - 18 GHz</td></tr></table></div>
+<p><b>La potenza ha un limite:</b> sull'etichetta del 33304 sono indicati <b>2 W continui</b>, cioè +33 dBm. Con un trasmettitore serve prima un attenuatore di potenza.</p>
+<p class="vnote">Prima di collegare, misura le bobine con il tester: quelle a 24 V del 33304 sono da circa 262 Ω. Un valore molto più basso indica una versione con bobine diverse. Se una sezione lavora al contrario non serve rifare i fili: si inverte dalle impostazioni della pagina web o con <code>INV n 1</code>.</p>
 
 <h2 id="hardware">Com'è fatta</h2>
 <div style="overflow-x:auto"><table><tr><th>Parte</th><th>Scelta</th><th>Perché</th></tr>

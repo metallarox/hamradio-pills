@@ -5,6 +5,10 @@ controllare lo schema prima di mandare in produzione i file in gerber/ (2 strati
 La libreria del Wemos e' nella cartella: aprire il progetto step_attenuator_v2.kicad_pro.
 
 J1-J8 bobine: 1, 2, 4A, 4B, 10, 20, 40A, 40B dB. Impulso di 40 ms a 24 V, polarita' invertita per tornare indietro.
+Attenuatori: HP 33304 (0-11 dB) su J1-J4 e HP 33305 (0-110 dB) su J5-J8, bobine a 24 V.
+Pin A al terminale con il + dal lato del valore in dB, pin B all'altro (con INV = 0).
+Prima di collegare misurare le bobine: circa 262 ohm per il 33304 a 24 V. Potenza RF massima 2 W continui (etichetta del 33304).
+
 J9    alimentazione 24 V DC (il + e' indicato sulla scheda).
 J10   encoder: 1 CLK, 2 DT, 3 SW, 4 +3V3, 5 GND (ordine dei moduli KY-040).
 J11   interruttore RF/WiFi da pannello, in parallelo a SW1: chiuso = solo RF.
