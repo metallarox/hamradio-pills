@@ -1,0 +1,31 @@
+partdown 3
+part "Staffa display" {
+  material "PETG"
+  color "#d9722e"
+  made by print(walls: 4, infill: 50)
+  or made by print(process: "SLS"), material "PA12"
+  // rough: misure stimate da una foto, da verificare col calibro sugli attenuatori veri
+  param att_l = 252 mm in 180..290 mm "Lunghezza corpo attenuatore"
+  param att_w = 50 mm in 35..56 mm "Larghezza corpo attenuatore"
+  param att_h = 32 mm in 20..50 mm "Altezza corpo attenuatore"
+  param axis_h = 16 mm in 8..30 mm "Altezza centro SMA dal fondo"
+  param sma_l = 16 mm in 6..26 mm "Sporgenza SMA anteriore dal corpo"
+  let wall = 3 mm
+  let half_w = max(att_w + 33 mm, 83 mm)
+  let att_x = att_w / 2 + 11 mm
+  let z_att = 6 mm
+  let z_axis = z_att + axis_h
+  let z_seam = z_att + att_h + 10 mm
+  let top_z = z_seam + 40 mm
+  let y_front = -att_l / 2 - sma_l - 9.8 mm
+  let y_rear = att_l / 2 + 46 mm
+  // Preme il modulo contro il pannello con due viti autofilettanti da 2,5
+  sketch plan on xz(-(y_front + 6.4 mm)) {
+    bar = slot(from: [-57 mm, z_seam + 9 mm], to: [-19 mm, z_seam + 9 mm], width: 7 mm)
+    holes = repeat(circle(d: 2.7 mm), at: [[-57 mm, z_seam + 9 mm], [-19 mm, z_seam + 9 mm]])
+    outline = bar - holes
+  }
+  bar = extrude(plan, 2 mm)
+  frame print_bed = place(bar.back, at: [0, 0])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

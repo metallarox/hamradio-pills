@@ -6,6 +6,7 @@ Creato da Elia Parussini (IV3HGA), con IW3SMV. Wemos D1 mini Pro (ESP8266), 8 po
 - `kicad/` progetto KiCad 10, libreria del Wemos, distinta base e Gerber (2 strati, 123,17 x 91,11 mm)
 - `firmware/` sorgente Arduino, `step_attenuator_v2.bin` e il simulatore
 - `software/` programma per PC
+- `contenitore/` scatola da stampare in 3D, versione 0.9: quote provvisorie, vedi [LEGGIMI](contenitore/LEGGIMI.md)
 
 ## Prima accensione, in quest'ordine
 1. **Senza Wemos** e senza attenuatore, alimenta a 24 V con limite di corrente a 0,2 A. Controlla 5 V su C4 e circa 4,7 V sul pin 5V dello zoccolo.

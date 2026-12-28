@@ -1,0 +1,11 @@
+partdown 3
+part "Piedino adesivo" {
+  material "TPU"
+  color "#55585a"
+  bought
+  designation "Piedino in gomma adesivo 12 mm"
+  sketch plan on xy { disc = circle(d: 12 mm) }
+  disc = extrude(plan, 5 mm, down: true)
+  soft = chamfer(edges(disc.end, disc.sides), 1 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

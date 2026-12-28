@@ -1,0 +1,72 @@
+partdown 3
+part "Coperchio" {
+  material "PETG"
+  color "#d8d5ca"
+  made by print(walls: 4, infill: 20)
+  or made by print(process: "SLS"), material "PA12"
+  // rough: misure stimate da una foto, da verificare col calibro sugli attenuatori veri
+  param att_l = 252 mm in 180..290 mm "Lunghezza corpo attenuatore"
+  param att_w = 50 mm in 35..56 mm "Larghezza corpo attenuatore"
+  param att_h = 32 mm in 20..50 mm "Altezza corpo attenuatore"
+  param axis_h = 16 mm in 8..30 mm "Altezza centro SMA dal fondo"
+  param sma_l = 16 mm in 6..26 mm "Sporgenza SMA anteriore dal corpo"
+  param half: count = 0 in 0..1 "Metà: 0 posteriore, 1 anteriore"
+  let wall = 3 mm
+  let half_w = max(att_w + 33 mm, 83 mm)
+  let att_x = att_w / 2 + 11 mm
+  let z_att = 6 mm
+  let z_axis = z_att + axis_h
+  let z_seam = z_att + att_h + 10 mm
+  let top_z = z_seam + 40 mm
+  let y_front = -att_l / 2 - sma_l - 9.8 mm
+  let y_rear = att_l / 2 + 46 mm
+  let col_x = half_w - 14 mm
+  // Guscio ottagonale: gli smussi a 45 gradi si stampano senza supporti
+  sketch skin_plan on xz(-y_rear - 6.4 mm) {
+    outer = polygon([[-half_w + 7 mm, 0], [half_w - 7 mm, 0], [half_w, 7 mm], [half_w, top_z - 7 mm], [half_w - 7 mm, top_z], [-half_w + 7 mm, top_z], [-half_w, top_z - 7 mm], [-half_w, 7 mm]])
+    ring = outer - offset(outer, -wall)
+  }
+  skin = extrude(skin_plan, y_rear - y_front + 12.8 mm)
+  // Cornice davanti al pannello frontale
+  sketch front_lip_plan on xz(-(y_front - 3.4 mm)) {
+    outer = polygon([[-half_w + 7 mm, 0], [half_w - 7 mm, 0], [half_w, 7 mm], [half_w, top_z - 7 mm], [half_w - 7 mm, top_z], [-half_w + 7 mm, top_z], [-half_w, top_z - 7 mm], [-half_w, 7 mm]])
+    ring = offset(outer, -1 mm) - offset(outer, -6 mm)
+  }
+  front_lip = extrude(front_lip_plan, 3 mm)
+  // Battuta dietro al pannello frontale
+  sketch front_rib_plan on xz(-(y_front + 3 mm)) {
+    outer = polygon([[-half_w + 7 mm, 0], [half_w - 7 mm, 0], [half_w, 7 mm], [half_w, top_z - 7 mm], [half_w - 7 mm, top_z], [-half_w + 7 mm, top_z], [-half_w, top_z - 7 mm], [-half_w, 7 mm]])
+    ring = offset(outer, -1 mm) - offset(outer, -6 mm)
+  }
+  front_rib = extrude(front_rib_plan, 3 mm)
+  // Battuta davanti al pannello posteriore
+  sketch rear_rib_plan on xz(-(y_rear)) {
+    outer = polygon([[-half_w + 7 mm, 0], [half_w - 7 mm, 0], [half_w, 7 mm], [half_w, top_z - 7 mm], [half_w - 7 mm, top_z], [-half_w + 7 mm, top_z], [-half_w, top_z - 7 mm], [-half_w, 7 mm]])
+    ring = offset(outer, -1 mm) - offset(outer, -6 mm)
+  }
+  rear_rib = extrude(rear_rib_plan, 3 mm)
+  // Cornice dietro al pannello posteriore
+  sketch rear_lip_plan on xz(-(y_rear + 6.4 mm)) {
+    outer = polygon([[-half_w + 7 mm, 0], [half_w - 7 mm, 0], [half_w, 7 mm], [half_w, top_z - 7 mm], [half_w - 7 mm, top_z], [-half_w + 7 mm, top_z], [-half_w, top_z - 7 mm], [-half_w, 7 mm]])
+    ring = offset(outer, -1 mm) - offset(outer, -6 mm)
+  }
+  rear_lip = extrude(rear_lip_plan, 3 mm)
+  // Il coperchio comincia dove finisce la base
+  upper = cut(below: xy(z_seam + 0.2 mm))
+  // Viti M3 svasate dall'alto
+  lid_screws = hole(skin.top, at: mirrored([[col_x, y_front + 10 mm], [col_x, -48 mm], [col_x, -12 mm], [col_x, y_rear - 12 mm]], across: y), d: 3.4 mm, countersink_d: 6.6 mm)
+  // Feritoie sopra regolatore e driver: l'aria calda esce da qui
+  sketch vents_plan on skin.top {
+    vents = repeat(slot(from: [0, y_rear - 82 mm], to: [0, y_rear - 32 mm], width: 3 mm), at: row(from: [-48 mm, 0], to: [48 mm, 0], count: 13))
+  }
+  vents = cut(vents_plan, depth: wall + 1 mm)
+  // Prese d'aria sui fianchi, all'altezza della scheda
+  sketch side_vents_plan on yz {
+    slits = repeat(slot(from: [0, z_seam + 9 mm], to: [0, z_seam + 25 mm], width: 3 mm), at: row(from: [y_rear - 84 mm, 0], to: [y_rear - 32 mm, 0], count: 9))
+  }
+  side_vents = cut(side_vents_plan)
+  // Giunzione sfalsata di 40 mm da quella della base, che così resta rigida
+  seam = split(by: xz(30 mm), half: half)
+  frame print_bed = place(skin.top, at: [0, 0])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

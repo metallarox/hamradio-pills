@@ -1,0 +1,41 @@
+partdown 3
+part "Ripiano scheda" {
+  material "PETG"
+  color "#d8d5ca"
+  made by print(walls: 4, infill: 40)
+  or made by machine, material "6061-T6"
+  // rough: misure stimate da una foto, da verificare col calibro sugli attenuatori veri
+  param att_l = 252 mm in 180..290 mm "Lunghezza corpo attenuatore"
+  param att_w = 50 mm in 35..56 mm "Larghezza corpo attenuatore"
+  param att_h = 32 mm in 20..50 mm "Altezza corpo attenuatore"
+  param axis_h = 16 mm in 8..30 mm "Altezza centro SMA dal fondo"
+  param sma_l = 16 mm in 6..26 mm "Sporgenza SMA anteriore dal corpo"
+  let wall = 3 mm
+  let half_w = max(att_w + 33 mm, 83 mm)
+  let att_x = att_w / 2 + 11 mm
+  let z_att = 6 mm
+  let z_axis = z_att + axis_h
+  let z_seam = z_att + att_h + 10 mm
+  let top_z = z_seam + 40 mm
+  let y_front = -att_l / 2 - sma_l - 9.8 mm
+  let y_rear = att_l / 2 + 46 mm
+  // Ripiano sopra gli attenuatori; gli angoli girano attorno alle colonne
+  sketch plan on xy(z_seam) {
+    plate = rect(2 * half_w - 26 mm, y_rear - 70 mm, center: [0, (y_rear + 62 mm) / 2], corner: 3 mm)
+    notch = rect(20 mm, 30 mm, center: [half_w - 9.5 mm, y_rear - 4 mm])
+    outline = plate - notch - mirror(notch, across: y)
+  }
+  plate = extrude(plan, 3 mm)
+  // Aperture per i cavi delle bobine e per l'aria
+  sketch windows_plan on plate.top {
+    windows = repeat(rect(28 mm, 52 mm, center: [0, y_rear - 46 mm], corner: 5 mm), at: [[-38 mm, 0], [0, 0], [38 mm, 0]])
+  }
+  windows = cut(windows_plan)
+  // Colonnine sui quattro fori M3 della scheda
+  sketch standoff_plan on plate.top { posts = repeat(circle(d: 8 mm), at: [[59.045 mm, y_rear - 5.48 mm], [-59.045 mm, y_rear - 5.48 mm], [59.045 mm, y_rear - 90.57 mm], [-59.045 mm, y_rear - 90.57 mm]]) }
+  standoffs = extrude(standoff_plan, 5 mm)
+  board_inserts = hole(standoffs.top, at: [[59.045 mm, y_rear - 5.48 mm], [-59.045 mm, y_rear - 5.48 mm], [59.045 mm, y_rear - 90.57 mm], [-59.045 mm, y_rear - 90.57 mm]], d: 4 mm, depth: 6 mm)
+  ledge_screws = hole(plate.top, at: mirrored([[half_w - 17 mm, 72 mm], [half_w - 17 mm, y_rear - 26 mm]], across: y), d: 3.4 mm)
+  frame print_bed = place(plate.bottom, at: [0, 0])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

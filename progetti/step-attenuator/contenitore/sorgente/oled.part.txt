@@ -1,0 +1,16 @@
+partdown 3
+part "Display OLED 0,96" {
+  material "FR4" (density: 1850 kg/m3)
+  color "#1d3f8a"
+  bought
+  designation "OLED 0.96 SSD1306 I2C"
+  // rough: i moduli in commercio variano di circa 1 mm
+  sketch glass_plan on xy { glass = rect(26.7 mm, 19.3 mm) }
+  glass = extrude(glass_plan, 1.5 mm)
+  sketch pcb_plan on xy(1.4 mm) { pcb = rect(27.3 mm, 27.8 mm) }
+  pcb = extrude(pcb_plan, 1.7 mm)
+  sketch screen_plan on glass.bottom { screen = rect(21.7 mm, 10.9 mm) }
+  screen = extrude(screen_plan, 0.05 mm)
+  color screen "#9fe8ff"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

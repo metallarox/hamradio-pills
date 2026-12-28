@@ -1,0 +1,113 @@
+partdown 3
+part "Base" {
+  material "PETG"
+  color "#d8d5ca"
+  made by print(walls: 4, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+  // rough: misure stimate da una foto, da verificare col calibro sugli attenuatori veri
+  param att_l = 252 mm in 180..290 mm "Lunghezza corpo attenuatore"
+  param att_w = 50 mm in 35..56 mm "Larghezza corpo attenuatore"
+  param att_h = 32 mm in 20..50 mm "Altezza corpo attenuatore"
+  param axis_h = 16 mm in 8..30 mm "Altezza centro SMA dal fondo"
+  param sma_l = 16 mm in 6..26 mm "Sporgenza SMA anteriore dal corpo"
+  param half: count = 0 in 0..1 "Metà: 0 posteriore, 1 anteriore"
+  let wall = 3 mm
+  let half_w = max(att_w + 33 mm, 83 mm)
+  let att_x = att_w / 2 + 11 mm
+  let z_att = 6 mm
+  let z_axis = z_att + axis_h
+  let z_seam = z_att + att_h + 10 mm
+  let top_z = z_seam + 40 mm
+  let y_front = -att_l / 2 - sma_l - 9.8 mm
+  let y_rear = att_l / 2 + 46 mm
+  let y_split = (y_front + y_rear) / 2
+  let col_x = half_w - 14 mm
+  // Guscio ottagonale: gli smussi a 45 gradi si stampano senza supporti
+  sketch skin_plan on xz(-y_rear - 6.4 mm) {
+    outer = polygon([[-half_w + 7 mm, 0], [half_w - 7 mm, 0], [half_w, 7 mm], [half_w, top_z - 7 mm], [half_w - 7 mm, top_z], [-half_w + 7 mm, top_z], [-half_w, top_z - 7 mm], [-half_w, 7 mm]])
+    ring = outer - offset(outer, -wall)
+  }
+  skin = extrude(skin_plan, y_rear - y_front + 12.8 mm)
+  // Cornice davanti al pannello frontale
+  sketch front_lip_plan on xz(-(y_front - 3.4 mm)) {
+    outer = polygon([[-half_w + 7 mm, 0], [half_w - 7 mm, 0], [half_w, 7 mm], [half_w, top_z - 7 mm], [half_w - 7 mm, top_z], [-half_w + 7 mm, top_z], [-half_w, top_z - 7 mm], [-half_w, 7 mm]])
+    ring = offset(outer, -1 mm) - offset(outer, -6 mm)
+  }
+  front_lip = extrude(front_lip_plan, 3 mm)
+  // Battuta dietro al pannello frontale
+  sketch front_rib_plan on xz(-(y_front + 3 mm)) {
+    outer = polygon([[-half_w + 7 mm, 0], [half_w - 7 mm, 0], [half_w, 7 mm], [half_w, top_z - 7 mm], [half_w - 7 mm, top_z], [-half_w + 7 mm, top_z], [-half_w, top_z - 7 mm], [-half_w, 7 mm]])
+    ring = offset(outer, -1 mm) - offset(outer, -6 mm)
+  }
+  front_rib = extrude(front_rib_plan, 3 mm)
+  // Battuta davanti al pannello posteriore
+  sketch rear_rib_plan on xz(-(y_rear)) {
+    outer = polygon([[-half_w + 7 mm, 0], [half_w - 7 mm, 0], [half_w, 7 mm], [half_w, top_z - 7 mm], [half_w - 7 mm, top_z], [-half_w + 7 mm, top_z], [-half_w, top_z - 7 mm], [-half_w, 7 mm]])
+    ring = offset(outer, -1 mm) - offset(outer, -6 mm)
+  }
+  rear_rib = extrude(rear_rib_plan, 3 mm)
+  // Cornice dietro al pannello posteriore
+  sketch rear_lip_plan on xz(-(y_rear + 6.4 mm)) {
+    outer = polygon([[-half_w + 7 mm, 0], [half_w - 7 mm, 0], [half_w, 7 mm], [half_w, top_z - 7 mm], [half_w - 7 mm, top_z], [-half_w + 7 mm, top_z], [-half_w, top_z - 7 mm], [-half_w, 7 mm]])
+    ring = offset(outer, -1 mm) - offset(outer, -6 mm)
+  }
+  rear_lip = extrude(rear_lip_plan, 3 mm)
+  // La base arriva alla linea di giunzione col coperchio
+  lower = cut(above: xy(z_seam))
+  // Colonne che ricevono le viti del coperchio e lo tengono centrato
+  sketch columns_plan on xy(1 mm) {
+    row_a = repeat(rect(17 mm, 11 mm, center: [half_w - 10.5 mm, 0]), at: [[0, y_front + 10 mm], [0, -48 mm], [0, -12 mm], [0, y_rear - 12 mm]])
+    both = row_a + mirror(row_a, across: y)
+  }
+  columns = extrude(columns_plan, top_z - wall - 1.5 mm)
+  // Appoggi rialzati sotto gli attenuatori
+  sketch pads_plan on xy(1 mm) {
+    pads = repeat(rect(att_w - 6 mm, 10 mm), at: [[att_x, 60 mm], [att_x, -60 mm], [-att_x, 60 mm], [-att_x, -60 mm], [att_x, att_l / 2 - 14 mm], [-att_x, att_l / 2 - 14 mm], [att_x, 14 mm - att_l / 2], [-att_x, 14 mm - att_l / 2]])
+  }
+  pads = extrude(pads_plan, z_att - 1 mm)
+  // Montanti per le due traverse, fra le file di terminali delle bobine
+  sketch posts_plan on xy(1 mm) {
+    mid = repeat(rect(21 mm, 12 mm), at: [[0, 60 mm], [0, -60 mm]])
+    side_a = repeat(rect(21 mm, 12 mm, center: [att_w + 22 mm, 0]), at: [[0, 60 mm], [0, -60 mm]])
+    all = mid + side_a + mirror(side_a, across: y)
+  }
+  posts = extrude(posts_plan, z_att + att_h - 2 mm)
+  // Lascia 0,3 mm tra colonne e coperchio, smussi compresi
+  sketch trim_plan on xz(-y_front + 20 mm) {
+    outer = polygon([[-half_w + 7 mm, 0], [half_w - 7 mm, 0], [half_w, 7 mm], [half_w, top_z - 7 mm], [half_w - 7 mm, top_z], [-half_w + 7 mm, top_z], [-half_w, top_z - 7 mm], [-half_w, 7 mm]])
+    keep_in = offset(outer, -wall - 0.3 mm) + (outer & rect(3 * half_w, z_seam, center: [0, z_seam / 2]))
+    waste = rect(3 * half_w, 2 * top_z, center: [0, top_z / 2]) - keep_in
+  }
+  trim = cut(trim_plan, depth: y_rear - y_front + 40 mm)
+  // Mensole a 45 gradi che portano il ripiano della scheda
+  sketch ledge_a_plan on xz(-76 mm) {
+    right = polygon([[half_w - 2 mm, z_seam], [half_w - 21 mm, z_seam], [half_w - 21 mm, z_seam - 7 mm], [half_w - 2 mm, z_seam - 26 mm]])
+    pair = right + mirror(right, across: y)
+  }
+  ledge_front = extrude(ledge_a_plan, 8 mm)
+  sketch ledge_b_plan on xz(-y_rear + 22 mm) {
+    right = polygon([[half_w - 2 mm, z_seam], [half_w - 21 mm, z_seam], [half_w - 21 mm, z_seam - 7 mm], [half_w - 2 mm, z_seam - 26 mm]])
+    pair = right + mirror(right, across: y)
+  }
+  ledge_rear = extrude(ledge_b_plan, 8 mm)
+  // Blocchetti attraversati dalle viti che uniscono le due metà
+  sketch joiner_plan on xz(-y_split - 7 mm) {
+    side = rect(9.5 mm, 18 mm, center: [half_w - 7 mm, 32 mm])
+    foot = polygon([[half_w - 11.75 mm, 23.5 mm], [half_w - 2 mm, 23.5 mm], [half_w - 2 mm, 13 mm]])
+    mid = rect(18 mm, 17 mm, center: [0, 9.5 mm])
+    all = side + foot + mirror(side + foot, across: y) + mid
+  }
+  joiners = extrude(joiner_plan, 14 mm)
+  // Viti M3 x 20 con dado, tre in tutto
+  joiner_holes = hole(joiners.front, at: [[half_w - 7.8 mm, 33 mm], [-half_w + 7.8 mm, 33 mm], [0, 12 mm]], d: 3.4 mm)
+  // Sedi degli inserti a caldo M3
+  lid_inserts = hole(columns.top, at: mirrored([[col_x, y_front + 10 mm], [col_x, -48 mm], [col_x, -12 mm], [col_x, y_rear - 12 mm]], across: y), d: 4 mm, depth: 8 mm)
+  clamp_inserts = hole(posts.top, at: [[0, 60 mm], [0, -60 mm], [att_w + 16.5 mm, 60 mm], [att_w + 16.5 mm, -60 mm], [-att_w - 16.5 mm, 60 mm], [-att_w - 16.5 mm, -60 mm]], d: 4 mm, depth: 10 mm)
+  shelf_inserts = hole(ledge_front.top, at: mirrored([[half_w - 17 mm, 72 mm], [half_w - 17 mm, y_rear - 26 mm]], across: y), d: 4 mm, depth: 6 mm)
+  // Impronte per i piedini adesivi
+  feet = hole(skin.bottom, at: mirrored([[half_w - 20 mm, -y_front - 26 mm], [half_w - 20 mm, 26 mm - y_rear]], across: y), d: 12.6 mm, depth: 0.8 mm)
+  // Due pezzi, così ognuno sta sul piatto
+  seam = split(by: xz(-y_split), half: half)
+  frame print_bed = place(skin.bottom, at: [0, 0])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

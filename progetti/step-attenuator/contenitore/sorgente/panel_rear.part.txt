@@ -1,0 +1,42 @@
+partdown 3
+part "Pannello posteriore" {
+  material "PETG"
+  color "#23485a"
+  made by print(walls: 4, infill: 40, multicolor: true, piece: "rear")
+  or made by laser, material "6061-T6"
+  // rough: misure stimate da una foto, da verificare col calibro sugli attenuatori veri
+  param att_l = 252 mm in 180..290 mm "Lunghezza corpo attenuatore"
+  param att_w = 50 mm in 35..56 mm "Larghezza corpo attenuatore"
+  param att_h = 32 mm in 20..50 mm "Altezza corpo attenuatore"
+  param axis_h = 16 mm in 8..30 mm "Altezza centro SMA dal fondo"
+  param sma_l = 16 mm in 6..26 mm "Sporgenza SMA anteriore dal corpo"
+  param jack_d = 11.2 mm in 7..16 mm "Foro presa 24 V"
+  let wall = 3 mm
+  let half_w = max(att_w + 33 mm, 83 mm)
+  let att_x = att_w / 2 + 11 mm
+  let z_att = 6 mm
+  let z_axis = z_att + axis_h
+  let z_seam = z_att + att_h + 10 mm
+  let top_z = z_seam + 40 mm
+  let y_front = -att_l / 2 - sma_l - 9.8 mm
+  let y_rear = att_l / 2 + 46 mm
+  // Lastra infilata nelle guide, senza viti
+  sketch plate_plan on xz(-(y_rear + 3.2 mm)) {
+    outer = polygon([[-half_w + 7 mm, 0], [half_w - 7 mm, 0], [half_w, 7 mm], [half_w, top_z - 7 mm], [half_w - 7 mm, top_z], [-half_w + 7 mm, top_z], [-half_w, top_z - 7 mm], [-half_w, 7 mm]])
+    plate = offset(outer, -wall - 0.3 mm)
+  }
+  plate = extrude(plate_plan, 3 mm)
+  // Presa di alimentazione, lontana dal ponticello RF
+  jack_hole = hole(plate.back, at: [att_w + 5 mm, z_axis], d: jack_d)
+  // Passaggio per la spina USB del Wemos
+  sketch usb_plan on plate.back { usb = rect(15 mm, 12 mm, center: [-33.8 mm, z_seam + 22.5 mm], corner: 2 mm) }
+  usb = cut(usb_plan)
+  // Scritte di un secondo colore, a filo: si stampano nei primi strati
+  sketch letters_plan on plate.back {
+    volt = text("24 V DC", height: 4 mm, font: bold, at: [att_w + 5 mm, z_axis - 13 mm], align: center)
+    usb = text("USB", height: 4 mm, font: bold, at: [-51 mm, z_seam + 20.5 mm], align: center)
+  }
+  letters = cut(letters_plan, depth: 0.6 mm)
+  frame print_bed = place(plate.back, at: [0, 0])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

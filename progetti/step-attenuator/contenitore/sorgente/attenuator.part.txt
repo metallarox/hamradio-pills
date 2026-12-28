@@ -1,0 +1,31 @@
+partdown 3
+part "Attenuatore HP" {
+  material "6061-T6"
+  color "#b9bcb4"
+  // rough: massa stimata
+  mass 700 g
+  bought
+  designation "HP 33304 / 33305"
+  // rough: misure stimate da una foto, da verificare col calibro sugli attenuatori veri
+  param att_l = 252 mm in 180..290 mm "Lunghezza corpo attenuatore"
+  param att_w = 50 mm in 35..56 mm "Larghezza corpo attenuatore"
+  param att_h = 32 mm in 20..50 mm "Altezza corpo attenuatore"
+  param axis_h = 16 mm in 8..30 mm "Altezza centro SMA dal fondo"
+  param sma_l = 16 mm in 6..26 mm "Sporgenza SMA anteriore dal corpo"
+  let z0 = axis_h
+  sketch plan on xy { body = rect(att_w, att_l) }
+  body = extrude(plan, att_h)
+  soft = chamfer(edges(body, vertical), 0.6 mm)
+  // rough: raccordo SMA femmina visto in foto
+  sketch cone_a on yz { half = polygon([[-att_l / 2 + 1 mm, z0], [-att_l / 2 + 1 mm, z0 + 7 mm], [-att_l / 2 - 3 mm, z0 + 7 mm], [-att_l / 2 - 5 mm, z0 + 3.2 mm], [-att_l / 2 - sma_l, z0 + 3.2 mm], [-att_l / 2 - sma_l, z0]]) }
+  sma_front = revolve(cone_a, axis: x, at: z0)
+  sketch cone_b on yz { half = polygon([[att_l / 2 - 1 mm, z0], [att_l / 2 - 1 mm, z0 + 4 mm], [att_l / 2 + 14 mm, z0 + 4 mm], [att_l / 2 + 14 mm, z0]]) }
+  sma_rear = revolve(cone_b, axis: x, at: z0)
+  sketch flange_plan on xz(att_l / 2 - 0.5 mm) { plate = slot(from: [-12 mm, z0], to: [12 mm, z0], width: 9 mm) }
+  flange_plate = extrude(flange_plan, 3 mm)
+  // rough: terminali delle quattro bobine sui due fianchi
+  sketch terminal_plan on yz { pins = repeat(circle(d: 5 mm, center: [0, z0]), at: [[-90 mm, 0], [-30 mm, 0], [30 mm, 0], [90 mm, 0]]) }
+  terminals = extrude(terminal_plan, att_w + 18 mm, both: true)
+  color body.top "#e6e7e2"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

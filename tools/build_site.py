@@ -373,8 +373,8 @@ PROJECTS=[
   tags=["Art-Net","DMX512","splitter","QLC+","ESP32","WT32-ETH01","RS-485","MAX485","OLED","KiCad","stampa 3D"],body="tools/progetti/psi-dmx-split.html"),
  dict(id="stepatt",cat="lab",dir="progetti/step-attenuator",title="Step Attenuator · 121 dB con una manopola",img="prj-stepatt.jpg",
   meta="KiCad · ESP8266 · ponti H · Python",repo="https://github.com/metallarox/hamradio-pills/tree/main/progetti/step-attenuator",
-  intro="Una scheda per comandare gli attenuatori programmabili HP 33304 e 33305, da 0 a 121 dB: manopola con conferma, schermo OLED, pagina web e programma per PC, con il WiFi che si spegne per le misure. Con lo schema e le piste in KiCad, la scheda in 3D e un simulatore in cui gira il firmware vero.",
-  tags=["attenuatore","HP 33304","HP 33305","DRV8871","74HC595","ESP8266","Wemos","OLED","KiCad","Python"],body="tools/progetti/step-attenuator.html"),
+  intro="Una scheda per comandare gli attenuatori programmabili HP 33304 e 33305, da 0 a 121 dB: manopola con conferma, schermo OLED, pagina web e programma per PC, con il WiFi che si spegne per le misure. Con lo schema e le piste in KiCad, il contenitore da stampare in 3D e un simulatore in cui gira il firmware vero.",
+  tags=["attenuatore","HP 33304","HP 33305","DRV8871","74HC595","ESP8266","Wemos","OLED","KiCad","Python","stampa 3D"],body="tools/progetti/step-attenuator.html"),
 ]
 PRJ_CATS=[("lab","Strumenti e laboratorio","Strumenti da banco e hardware: schede, schemi, modelli 3D e le misure."),
           ("sw","Software e utility","Programmi e piccoli strumenti software per il laboratorio e per il banco, da scaricare e usare."),

@@ -1,0 +1,25 @@
+partdown 3
+part "Adattatore N-SMA a flangia" {
+  material "360 brass"
+  color "#c9ccd0"
+  bought
+  designation "Adattatore N femmina / SMA maschio, flangia 4 fori"
+  param flange_p = 18.2 mm in 12..24 mm "Interasse fori flangia"
+  // rough: lunghezza totale 33,4 mm; posizione e lato della flangia stimati dalla foto
+  // z = 0 sulla faccia della flangia che appoggia dietro al pannello
+  sketch flange_plan on xy(-2.5 mm) { plate = rect(25.4 mm, 25.4 mm, corner: 0.5 mm) }
+  flange = extrude(flange_plan, 2.5 mm)
+  sketch barrel_plan on xy(-1 mm) { barrel = circle(d: 15.8 mm) }
+  barrel = extrude(barrel_plan, 18.4 mm)
+  bore = hole(barrel.end, at: [0, 0], d: 9 mm, depth: 9 mm)
+  sketch pin_plan on xy(5 mm) { pin = circle(d: 3 mm) }
+  pin = extrude(pin_plan, 9 mm)
+  sketch neck_plan on xz { half = polygon([[0, -2 mm], [6.5 mm, -2 mm], [6.5 mm, -4.5 mm], [3 mm, -6.5 mm], [3 mm, -9 mm], [0, -9 mm]]) }
+  neck = revolve(neck_plan, axis: y)
+  sketch nut_plan on xy(-16 mm) { nut = ngon(6, across: 7.7 mm) }
+  nut = extrude(nut_plan, 8.2 mm)
+  // Vano dove entra la SMA femmina dell'attenuatore
+  thread_bore = hole(nut.start, at: [0, 0], d: 6.5 mm, depth: 6.2 mm)
+  screws = hole(flange.bottom, at: grid(center: [0, 0], count: [2, 2], step: [flange_p, flange_p]), d: 3.2 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

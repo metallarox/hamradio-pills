@@ -1,0 +1,11 @@
+partdown 3
+part "Albero encoder" {
+  material "360 brass"
+  color "#a8abad"
+  bought
+  designation "Compreso nell'encoder KY-040"
+  // Gira insieme alla manopola
+  sketch shaft_plan on xy(0.7 mm) { shaft = circle(d: 6 mm) - rect(10 mm, 4 mm, center: [0, 3.5 mm]) }
+  shaft = extrude(shaft_plan, 10.5 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

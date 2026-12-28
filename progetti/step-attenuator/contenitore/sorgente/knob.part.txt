@@ -1,0 +1,23 @@
+partdown 3
+part "Manopola" {
+  material "PETG"
+  color "#d9722e"
+  made by print(walls: 4, infill: 40)
+  or made by turn, material "6061-T6"
+  param d = 26 mm in 18..34 mm "Diametro"
+  param h = 15 mm in 12..22 mm "Altezza"
+  sketch plan on xy { disc = round(circle(d: d) - spin(circle(d: 5 mm, center: [d / 2 + 1.2 mm, 0]), count: 12), 0.8 mm) }
+  knob = extrude(plan, h)
+  // Bordo smussato, comodo da premere
+  rim = chamfer(edges(knob.end, knob.sides), 1.2 mm)
+  // Incavo per il dado dell'encoder
+  recess = hole(knob.bottom, at: [0, 0], d: 14 mm, depth: 3 mm)
+  // Foro a D per l'albero da 6 mm
+  sketch bore_plan on recess.floor { bore = circle(d: 6.3 mm) - rect(10 mm, 4 mm, center: [0, -3.65 mm]) }
+  bore = cut(bore_plan, depth: h - 5.4 mm)
+  // Tacca di riferimento
+  sketch mark_plan on knob.top { mark = slot(from: [0, 5 mm], to: [0, d / 2 - 4 mm], width: 1.6 mm) }
+  mark = cut(mark_plan, depth: 0.8 mm)
+  frame print_bed = place(knob.top, at: [0, 0])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

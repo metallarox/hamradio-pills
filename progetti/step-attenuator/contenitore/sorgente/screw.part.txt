@@ -1,0 +1,13 @@
+partdown 3
+part "Vite M3 svasata" {
+  material "304 stainless"
+  color "#c4c7ca"
+  bought
+  designation "ISO 10642 M3 x 10"
+  // z = 0 sul piano superiore della testa
+  sketch half_plan on xz { half = polygon([[0, 0], [3 mm, 0], [1.5 mm, -1.5 mm], [1.5 mm, -10 mm], [0, -10 mm]]) }
+  body = revolve(half_plan, axis: y)
+  sketch socket_plan on xy { hex = ngon(6, across: 2 mm) }
+  socket = cut(socket_plan, depth: 1 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

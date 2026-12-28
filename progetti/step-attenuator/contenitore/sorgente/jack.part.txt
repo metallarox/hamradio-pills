@@ -1,0 +1,13 @@
+partdown 3
+part "Presa 24 V" {
+  material "ABS"
+  color "#3a3d40"
+  bought
+  designation "Presa DC 5,5 x 2,1 da pannello, foro 11 mm"
+  sketch rim_plan on xy { rim = circle(d: 14 mm) }
+  rim = extrude(rim_plan, 2 mm)
+  sketch body_plan on xy { body = circle(d: 11 mm) }
+  body = extrude(body_plan, 18 mm, down: true)
+  bore = hole(rim.top, at: [0, 0], d: 5.6 mm, depth: 11 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

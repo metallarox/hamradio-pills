@@ -1,0 +1,70 @@
+partdown 3
+part "Pannello frontale" {
+  material "PETG"
+  color "#23485a"
+  made by print(walls: 4, infill: 40, multicolor: true, piece: "front")
+  or made by laser, material "6061-T6"
+  // rough: misure stimate da una foto, da verificare col calibro sugli attenuatori veri
+  param att_l = 252 mm in 180..290 mm "Lunghezza corpo attenuatore"
+  param att_w = 50 mm in 35..56 mm "Larghezza corpo attenuatore"
+  param att_h = 32 mm in 20..50 mm "Altezza corpo attenuatore"
+  param axis_h = 16 mm in 8..30 mm "Altezza centro SMA dal fondo"
+  param sma_l = 16 mm in 6..26 mm "Sporgenza SMA anteriore dal corpo"
+ param con_d = 16.2 mm in 6..19 mm "Foro adattatori N"
+  param flange_p = 18.2 mm in 12..24 mm "Interasse fori flangia"
+  let wall = 3 mm
+  let half_w = max(att_w + 33 mm, 83 mm)
+  let att_x = att_w / 2 + 11 mm
+  let z_att = 6 mm
+  let z_axis = z_att + axis_h
+  let z_seam = z_att + att_h + 10 mm
+  let top_z = z_seam + 40 mm
+  let y_front = -att_l / 2 - sma_l - 9.8 mm
+  let y_rear = att_l / 2 + 46 mm
+  // Lastra infilata nelle guide, senza viti
+  sketch plate_plan on xz(-(y_front - 0.2 mm)) {
+    outer = polygon([[-half_w + 7 mm, 0], [half_w - 7 mm, 0], [half_w, 7 mm], [half_w, top_z - 7 mm], [half_w - 7 mm, top_z], [-half_w + 7 mm, top_z], [-half_w, top_z - 7 mm], [-half_w, 7 mm]])
+    plate = offset(outer, -wall - 0.3 mm)
+  }
+  plate = extrude(plate_plan, 3 mm)
+  // Gli adattatori N-SMA passano da dietro e si avvitano direttamente agli attenuatori
+  rf_holes = hole(plate.front, at: [[-att_x, z_axis], [att_x, z_axis]], d: con_d)
+  // Quattro viti M3 svasate per flangia, con dado dietro
+  flange_holes = hole(plate.front, at: grid(center: [-att_x, z_axis], count: [2, 2], step: [flange_p, flange_p]) + grid(center: [att_x, z_axis], count: [2, 2], step: [flange_p, flange_p]), d: 3.4 mm, countersink_d: 6.4 mm)
+  // Deviatore RF / WiFi, da portare al connettore J11
+  switch_hole = hole(plate.front, at: [0, z_axis], d: 6.3 mm)
+  // Interruttore generale, in serie ai 24 V
+  power_hole = hole(plate.front, at: [0, z_seam + 9 mm], d: 6.3 mm)
+  // Encoder con boccola M7
+  encoder_hole = hole(plate.front, at: [44 mm, z_seam + 9 mm], d: 7.3 mm)
+  // Finestra del display da 0,96 pollici
+  sketch window_plan on plate.front { window = rect(25 mm, 14.5 mm, center: [-38 mm, z_seam + 9 mm], corner: 1 mm) }
+  window = cut(window_plan)
+  window_bevel = chamfer(edges(window.walls, plate.front), 1.2 mm)
+  // Cornice che centra il modulo del display e porta le viti della staffa
+  sketch pocket_plan on plate.back {
+    frame_out = rect(31.4 mm, 31.4 mm, center: [38 mm, z_seam + 9 mm], corner: 1.5 mm)
+    frame_in = rect(27.8 mm, 28.4 mm, center: [38 mm, z_seam + 9 mm])
+    ears = repeat(circle(d: 7 mm, center: [38 mm, z_seam + 9 mm]), at: [[19 mm, 0], [-19 mm, 0]])
+    all = frame_out + ears - frame_in
+  }
+  pocket = extrude(pocket_plan, 4.6 mm)
+  ear_holes = hole(pocket.back, at: [[19 mm, z_seam + 9 mm], [57 mm, z_seam + 9 mm]], d: 2 mm, depth: 6 mm)
+  // Scritte di un secondo colore, a filo: si stampano nei primi strati
+  sketch letters_plan on plate.front {
+    title = text("STEP ATTENUATOR", height: 4.2 mm, font: bold, at: [-half_w + 14 mm, top_z - 14.5 mm])
+    range = text("0-121 dB", height: 4.2 mm, font: bold, at: [half_w - 14 mm, top_z - 14.5 mm], align: right)
+    line = rect(2 * half_w - 28 mm, 0.9 mm, center: [0, z_seam - 6 mm])
+    in_text = text("IN", height: 6 mm, font: bold, at: [-att_x - 24 mm, z_axis - 1 mm], align: center)
+    out_text = text("OUT", height: 6 mm, font: bold, at: [att_x + 24.5 mm, z_axis - 1 mm], align: center)
+    limit = text("MAX 2 W", height: 3 mm, font: bold, at: [-att_x - 24 mm, z_axis - 8 mm], align: center)
+    call = text("IV3HGA", height: 3 mm, font: bold, at: [att_x + 24.5 mm, z_axis - 8 mm], align: center)
+    on_text = text("ON", height: 3.4 mm, font: bold, at: [0, z_seam + 18 mm], align: center)
+    off_text = text("OFF", height: 3.4 mm, font: bold, at: [0, z_seam - 3.4 mm], align: center)
+    rf = text("RF", height: 3.4 mm, font: bold, at: [0, z_axis + 9 mm], align: center)
+    wifi = text("WiFi", height: 3.4 mm, font: bold, at: [0, z_axis - 12.4 mm], align: center)
+  }
+  letters = cut(letters_plan, depth: 0.6 mm)
+  frame print_bed = place(plate.front, at: [0, 0])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
