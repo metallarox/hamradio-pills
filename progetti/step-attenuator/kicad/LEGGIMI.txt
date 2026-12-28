@@ -12,5 +12,6 @@ J12   OLED I2C 0,96": 1 GND, 2 VCC 3,3 V, 3 SCL, 4 SDA. Controllare la scritta s
 
 Wemos D1 mini o D1 mini Pro (ESP8266) su due strip femmina 1x8, con la USB verso il bordo.
 
-Alimentazione lineare: U1 L7805CV in TO-220 sul bordo, con dissipatore o aletta avvitata alla scatola (aletta = massa).
+Alimentazione lineare: U1 L7805CV in TO-220 coricato, fissato con vite M3 e pad termico o pasta sul rame scoperto (aletta = massa).
+Avvitarlo prima di saldare i pin. Rame di massa sui due lati, via termiche sotto l'aletta.
 R23 68 ohm 3 W a ossido metallico ignifuga, da montare sollevata di circa 5 mm.

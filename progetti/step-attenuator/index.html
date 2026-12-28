@@ -50,7 +50,7 @@ new MutationObserver(function(){document.getElementById('sim').contentWindow.pos
 <p>I pesi sono 1, 2, 4, 4 dB e 10, 20, 40, 40 dB. La cifra delle unità si compone con i primi quattro, quella delle decine con gli altri: 37 dB sono 20 + 10 e 4 + 2 + 1. Sopra i 110 dB le unità arrivano fino a 11, e con tutto inserito si ottengono 121 dB.</p>
 
 <h2 id="modello3d">La scheda in 3D</h2>
-<p>La scheda misura <b>123 × 91 mm</b>, due strati. Il regolatore è sul bordo, così l'aletta si può avvitare alla scatola. Premi <b>Esplosa</b> per sfilare il Wemos dallo zoccolo.</p>
+<p>La scheda misura <b>123 × 91 mm</b>, due strati. Il regolatore è coricato e avvitato sul piano di massa, che gli fa da dissipatore. Premi <b>Esplosa</b> per sfilare il Wemos dallo zoccolo.</p>
 <div class="v3d" data-base="3d/" data-up="y" data-scale="1000" data-cam="-52,126,138" data-target="0,2,5" data-cut="0,0,1" data-parts='[{"id":"pcb","file":"pcb.glb","noclip":true},{"id":"extra","file":"extra.glb","noclip":true},{"id":"wemos","file":"wemos.glb","explode":32,"noclip":true}]'>
 <div class="v3d-stage"><img class="v3d-fallback" src="img/scheda.png" alt="La scheda dello Step Attenuator"><div class="v3d-loading">caricamento del modello 3D…</div></div>
 <div class="v3d-bar"><button class="v3d-mounted">Montata</button><button class="v3d-exploded">Esplosa</button><button class="v3d-rotate">Rotazione</button><button class="v3d-home">Vista iniziale</button>
@@ -72,7 +72,7 @@ new MutationObserver(function(){document.getElementById('sim').contentWindow.pos
 <div style="overflow-x:auto"><table><tr><th>Modalità</th><th>Corrente stimata</th><th>Sulla resistenza</th><th>Sul 7805</th></tr>
 <tr><td>Solo RF</td><td>50 mA</td><td>0,2 W</td><td>0,7 W</td></tr>
 <tr><td>WiFi</td><td>110 mA</td><td>0,8 W</td><td>1,2 W</td></tr></table></div>
-<p class="vnote">Il 7805 vuole un piccolo dissipatore, oppure l'aletta avvitata alla scatola metallica: è a massa, non serve isolarla. La resistenza va montata sollevata di qualche millimetro dalla scheda.</p>
+<p class="vnote">Il 7805 si fissa coricato con una vite M3 e un pad termico, o un velo di pasta: sotto c'è rame scoperto, collegato con una griglia di fori al piano di massa sul retro. L'aletta è a massa, quindi non serve isolarla. La resistenza va montata sollevata di qualche millimetro dalla scheda.</p>
 <p class="vnote"><b>Controlla la scritta sul modulo OLED prima di collegarlo.</b> Alcuni hanno GND e VCC scambiati.</p>
 
 <h3>Lo schema</h3>

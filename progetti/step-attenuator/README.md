@@ -9,7 +9,7 @@ Creato da Elia Parussini (IV3HGA), con IW3SMV. Wemos D1 mini Pro (ESP8266), 8 po
 
 ## Prima accensione, in quest'ordine
 1. **Senza Wemos** e senza attenuatore, alimenta a 24 V con limite di corrente a 0,2 A. Controlla 5 V su C4 e circa 4,7 V sul pin 5V dello zoccolo.
-   Il 7805 (U1) va montato con un dissipatore o avvitato alla scatola (aletta = massa); R23 va tenuta sollevata di circa 5 mm.
+   Il 7805 (U1) va avvitato coricato sulla scheda con una vite M3 e pad termico o pasta, prima di saldare i pin (aletta = massa); R23 va tenuta sollevata di circa 5 mm.
 2. Carica il firmware nel Wemos (sotto), spegni, inseriscilo con la USB verso il bordo e riaccendi. Il display deve mostrare la tensione letta e poi 121 dB.
 3. Metti un LED con 2,2 kohm in serie su un'uscita e manda `TEST 1`: deve lampeggiare.
 4. Collega l'attenuatore **senza segnale RF** e prova da `TEST 1` a `TEST 8`: ogni sezione deve scattare due volte.
