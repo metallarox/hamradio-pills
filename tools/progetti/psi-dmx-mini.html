@@ -75,12 +75,15 @@
 <tr><td>R5, R8</td><td>10 kΩ</td></tr>
 <tr><td>R3, R6, R7</td><td>1 kΩ</td></tr>
 <tr><td>D1, D2, D3, SW1</td><td>tre LED da 3 mm a 90° e un tasto angolato PTS645</td></tr></table></div>
-<p class="vnote">U2 deve avere la <b>T</b> nella sigla: un 74HC125 non legge bene i 3,3 V dell'ESP32. Le file degli zoccoli MAX485 sono a 40,64 mm: misura il tuo modulo prima di ordinare la scheda. Alcune schedine USB-C non hanno le resistenze da 5,1 kΩ: in quel caso usa un cavo da USB-A a USB-C, perché con un caricatore USB-C i 5 V non arrivano.</p>
+<p class="vnote">U2 deve avere la <b>T</b> nella sigla: un 74HC125 non legge bene i 3,3 V dell'ESP32. Le file degli zoccoli MAX485 sono a 40,64 mm: misura il tuo modulo prima di ordinare la scheda. Le resistenze da 5,1 kΩ devono stare <b>sulla schedina USB-C</b>, perché i suoi quattro fori non portano fuori i contatti CC: se mancano, usa un cavo da USB-A a USB-C, perché con un caricatore USB-C i 5 V non arrivano.</p>
 
 <h2 id="casa">La versione da fare in casa</h2>
 <p>Stesso circuito, stessa sagoma e stessi connettori, ma con il rame <b>solo sotto</b>: nessuna via e sette ponticelli di filo. Le piste sono da 0,5 e 0,9 mm, adatte al toner o al bromografo.</p>
 <div class="btns"><a class="btn primary" href="download/PSI_DMX_Mini_una_faccia.zip" download>⬇ Progetto KiCad a una faccia</a></div>
 <div class="gallery">
+<a href="img/una_faccia_3d_connettori.jpg" target="_blank" rel="noopener"><img src="img/una_faccia_3d_connettori.jpg" alt="La Mini a una faccia montata, lato connettori" loading="lazy"><span>Montata, lato connettori, con la schedina USB-C.</span></a>
+<a href="img/una_faccia_3d_led.jpg" target="_blank" rel="noopener"><img src="img/una_faccia_3d_led.jpg" alt="La Mini a una faccia montata, lato LED" loading="lazy"><span>Montata, lato LED e tasto.</span></a>
+<a href="img/una_faccia_piste.png" target="_blank" rel="noopener"><img src="img/una_faccia_piste.png" alt="Piste della versione a una faccia in KiCad" loading="lazy"><span>In blu il rame, in rosso i sette ponticelli, visto dal lato componenti.</span></a>
 <a href="img/una_faccia_rame.png" target="_blank" rel="noopener"><img src="img/una_faccia_rame.png" alt="Rame della versione a una faccia" loading="lazy"><span>Il rame, visto dal lato saldature.</span></a>
 <a href="img/una_faccia_montaggio.png" target="_blank" rel="noopener"><img src="img/una_faccia_montaggio.png" alt="Piano di montaggio della versione a una faccia" loading="lazy"><span>Il montaggio: in rosso i sette ponticelli.</span></a>
 </div>
