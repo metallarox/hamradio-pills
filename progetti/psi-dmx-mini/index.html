@@ -10,7 +10,7 @@
 <p><b>PSI DMX Mini</b> è la versione da hobby: un cavo di rete, una presa USB-C, una XLR. Niente schermo e niente alimentatore dedicato: basta un <b>caricatore da telefono</b>.</p>
 <p>È pensata per essere saldata a mano. I componenti sono quasi tutti <b>a foro passante</b>, il WT32-ETH01 e il <b>modulo MAX485</b> si innestano su zoccolo; l'unico pezzo SMD è la presa USB-C, e puoi evitare anche quello con una schedina già fatta.</p>
 <p>Vuoi provarla subito? C'è anche una <a href="#casa"><b>versione a una faccia</b></a>, da incidere in casa.</p>
-<div class="btns"><a class="btn primary" href="#modello3d">Guardalo in 3D</a><a class="btn ghost" href="download/PSI_DMX_Mini_schema_rev0.2.pdf" target="_blank" rel="noopener">Schema elettrico (PDF)</a><a class="btn ghost" href="download/PSI_DMX_Mini_KiCad_rev0.2.zip" download>⬇ Progetto KiCad rev 0.2</a><a class="btn ghost" href="download/PSI_DMX_Mini_scatola_rev0.2.zip" download>⬇ Scatola (3MF e STL)</a><a class="btn ghost" href="../psi-dmx/index.html#firmware">Firmware</a><a class="btn ghost" href="https://github.com/metallarox/hamradio-pills/tree/main/progetti/psi-dmx-mini" target="_blank" rel="noopener">GitHub</a></div>
+<div class="btns"><a class="btn primary" href="#modello3d">Guardalo in 3D</a><a class="btn ghost" href="download/PSI_DMX_Mini_KiCad_rev0.2.zip" download>⬇ Progetto KiCad rev 0.2</a><a class="btn ghost" href="download/PSI_DMX_Mini_scatola_rev0.2.zip" download>⬇ Scatola (3MF e STL)</a><a class="btn ghost" href="../psi-dmx/index.html#firmware">Firmware</a><a class="btn ghost" href="https://github.com/metallarox/hamradio-pills/tree/main/progetti/psi-dmx-mini" target="_blank" rel="noopener">GitHub</a></div>
 </div>
 <a class="prj-hero" href="img/logo.svg" target="_blank" rel="noopener"><img src="img/logo.svg" alt="Logo PSI DMX"></a></div>
 
@@ -85,13 +85,13 @@
 
 <h2 id="casa">La versione da fare in casa</h2>
 <p>Stesso circuito, stessa sagoma e stessi connettori, ma con il rame <b>solo sotto</b>: nessuna via e sette ponticelli di filo. Le piste sono da 0,5 e 0,9 mm, adatte al toner o al bromografo.</p>
-<div class="btns"><a class="btn primary" href="download/PSI_DMX_Mini_una_faccia_stampe_1a1.pdf" target="_blank" rel="noopener">Stampe in scala 1:1 (PDF)</a><a class="btn ghost" href="download/PSI_DMX_Mini_una_faccia.zip" download>⬇ KiCad, stampe, SVG e forature</a></div>
+<div class="btns"><a class="btn primary" href="download/PSI_DMX_Mini_una_faccia.zip" download>⬇ Progetto KiCad a una faccia</a></div>
 <div class="gallery">
 <a href="img/una_faccia_rame.png" target="_blank" rel="noopener"><img src="img/una_faccia_rame.png" alt="Rame della versione a una faccia" loading="lazy"><span>Il rame, visto dal lato saldature.</span></a>
 <a href="img/una_faccia_montaggio.png" target="_blank" rel="noopener"><img src="img/una_faccia_montaggio.png" alt="Piano di montaggio della versione a una faccia" loading="lazy"><span>Il montaggio: in rosso i sette ponticelli.</span></a>
 </div>
 
-<p class="vnote">Stampa al 100% e misura la riga da 50 mm prima di trasferire. Su questa versione la presa J1 si salda dal lato rame, sotto la scheda: con la scatola usa la schedina.</p>
+<p class="vnote">Il rame si stampa da KiCad: strati B.Cu ed Edge.Cuts, scala 1:1, senza specchiare. Prima di trasferire controlla che il contorno misuri 74 × 64 mm. Su questa versione la presa J1 si salda dal lato rame, sotto la scheda: con la scatola usa la schedina.</p>
 
 <h2 id="firmware">Il firmware</h2>
 <p>È lo stesso della <a href="../psi-dmx/index.html#firmware">PSI DMX Light</a>: lì trovi i file, le istruzioni per caricarlo e la <a href="../psi-dmx/index.html#demo">pagina web da provare dal vivo</a>. Sulla Mini si usa l'<b>universo A</b>: in QLC+ è l'universo 0. Si carica dal connettore di debug del WT32-ETH01, non dalla USB-C.</p>
