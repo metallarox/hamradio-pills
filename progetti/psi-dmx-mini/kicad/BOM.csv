@@ -1,0 +1,19 @@
+﻿Qta;Riferimenti;Valore;Footprint;MPN suggerito;Note
+1;J1;USB-C 5V;Connector_USB:USB_C_Receptacle_GCT_USB4125-xx-x_6P_TopMnt_Horizontal;GCT USB4125-GF-A;solo alimentazione
+1;F1;1.1A;Fuse:Fuse_Bourns_MF-RHT100;MF-R110 o RXEF110;passo 5,1 mm
+2;R1 R2;5k1;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;;
+1;C1;220u 16V;Capacitor_THT:CP_Radial_D6.3mm_P2.50mm;;
+3;R3 R6 R7;1k;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;;
+1;D1;PWR;LED_THT:LED_D3.0mm_Horizontal_O1.27mm_Z2.0mm;;
+1;U1;WT32-ETH01;PSI_DMX:WT32-ETH01;;su 2 strip femmina 1x13, interasse 22,86 mm
+1;R4;4k7;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;;
+2;R5 R8;10k;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;;
+1;D2;ART-NET;LED_THT:LED_D3.0mm_Horizontal_O1.27mm_Z2.0mm;;
+1;D3;DMX;LED_THT:LED_D3.0mm_Horizontal_O1.27mm_Z2.0mm;;
+1;SW1;RESET CONFIG;Button_Switch_THT:SW_Tactile_SPST_Angled_PTS645Vx31-2LFS;;
+4;H1 H2 H3 H4;M3;MountingHole:MountingHole_3.2mm_M3;;
+1;U2;74HCT125N;Package_DIP:DIP-14_W7.62mm_Socket;;"anche 74AHCT125N; da 3,3 a 5 V"
+1;C2;100n;Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm;;
+1;J2;RO RE DE DI;Connector_PinSocket_2.54mm:PinSocket_1x04_P2.54mm_Vertical;;zoccolo modulo MAX485, lato logica
+1;J3;VCC B A GND;Connector_PinSocket_2.54mm:PinSocket_1x04_P2.54mm_Vertical;;zoccolo modulo MAX485, lato linea
+1;J4;XLR 3p femmina;Connector_Audio:Jack_XLR_Neutrik_NC3FAH2_Horizontal;Neutrik NC3FAH2;

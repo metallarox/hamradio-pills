@@ -1,6 +1,6 @@
 # PSI DMX, firmware 1.1.0
 
-Nodo Art-Net / DMX512 a due universi per WT32-ETH01, scheda PSI DMX rev 0.7.
+Nodo Art-Net / DMX512 a due universi per WT32-ETH01. Lo stesso programma va sulle schede PSI DMX Mini (solo universo A), Light e Split (due uscite per universo).
 Creato da Elia Parussini, IV3HGA.
 
 ## Prima installazione
