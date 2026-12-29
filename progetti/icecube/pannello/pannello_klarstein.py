@@ -312,13 +312,55 @@ def controlla13(p, o):
     out["lamatura pulsante - colonnina bassa"] = abs(-35.1 - o["puls"][1][1]) - o["lamatura_d"]/2 - p["col_d"]/2
     return out
 
+# ---------------------------------------------------------------- adattatore: OLED 1.3" nel pannello da 2.42"
+AD = dict(
+    luce=0.3,                  # gioco per lato nella finestra e nello scanso
+    z_fronte=1.5,              # faccia a vista, in fondo allo smusso della finestra
+    pelle=1.2, passo_z=2.4,    # spessore davanti al vetro; da qui in poi il corpo si allarga nello scanso
+    tasca=(36.8, 34.8),        # vano del PCB (35.4..36 x 33.5..34)
+    smusso=0.8, ore_d=7.0, ore_foro=2.9,
+)
+
+def adattatore(o, d, k):
+    """coordinate del pannello (Z=0 faccia, Z+ verso il retro); usa le stesse 4 viti del display da 2.42"""
+    box = lambda cx, cy, w, h, za, zb: cq.Workplane("XY", origin=(cx, cy, za)).rect(w, h).extrude(zb - za)
+    cil = lambda cx, cy, q, za, zb: cq.Workplane("XY", origin=(cx, cy, za)).circle(q/2).extrude(zb - za)
+    x, y = o["pcb_c"]; g = o["gioco"]; L = k["luce"]; z0 = k["z_fronte"]
+    vy = y + o["vista_dy"]; cy = vy - d["vista_dy"]                    # centro PCB 1.3: schermo al centro della finestra
+    zo = o["fondo_z"] + o["telaio_h"] + .1                            # cima dei distanziali del pannello
+    zg = z0 + k["pelle"]; zp = zg + d["vetro_h"]
+    zb = zp + d["pcb_sp"] + (d["st_z"] + d["st_aria"] - d["fondo_z"] - d["vetro_h"] - d["pcb_sp"]) - d["st_aria"]   # stessa staffa
+    su, giu = y + o["telaio_su"] + g - L, y + o["telaio_giu"] - g + L
+    c = rrect(o["vista"][0] - 2*L, o["vista"][1] - 2*L, 1.0, x, vy, z0).extrude(k["passo_z"] - z0 + .5)
+    c = c.union(box(x, (su + giu)/2, o["telaio_w"] + 2*g - 2*L, su - giu, k["passo_z"], zb))
+    viti = [(x + i*o["fori"][0]/2, y + j*o["fori"][1]/2, i, j) for i in (-1, 1) for j in (-1, 1)]
+    for hx, hy, i, j in viti:                                          # orecchie sui distanziali
+        ze = zb + .5                                                  # cosi' le viti da 8 mm non toccano il fondo
+        c = c.union(cil(hx, hy, k["ore_d"], zo, ze)).union(box(hx - i*2.5, hy - j*2.5, k["ore_d"] - 1, k["ore_d"] - 1, zo, ze))
+    ang = [(x + i*d["fori"][0]/2, cy + j*d["fori"][1]/2) for i in (-1, 1) for j in (-1, 1)]
+    c = c.cut(box(x, cy, *k["tasca"], zp, zb + 1)).cut(box(x, cy, d["vetro"][0] + 2*d["gioco"], d["vetro"][1] + 2*d["gioco"], zg, zb + 1))
+    c = c.cut(box(x, cy + d["pin_y"], *d["pin"], zg - .2, zb)).cut(box(x, cy + d["flat_y"], *d["flat"], zg, zb))
+    for hx, hy in ang: c = c.union(cil(hx, hy, d["perno_d"], zp - .6, zp + d["perno_h"]).faces(">Z").chamfer(.3))
+    w, h = d["vista"]; s = k["smusso"]
+    c = c.cut(rrect(w, h, 1.0, x, vy, z0 - 1).extrude(6))
+    c = c.cut(cq.Workplane("XY", origin=(x, vy, z0)).rect(w + 2*s, h + 2*s).workplane(offset=s).rect(w, h).loft(combine=True))
+    for hx, hy, i, j in viti: c = c.cut(cq.Workplane("XY", origin=(hx, hy, zo - 1)).slot2D(k["ore_foro"] + .8, k["ore_foro"]).extrude(20))
+    for i in (-1, 1): c = c.cut(cil(x + i*d["st_x"], cy + d["st_y"], d["st_foro"], zb - 6.5, zb + 1))
+    return c, cy, zp, zb
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--finestra", help="LxH in mm, es. 70x28"); ap.add_argument("--centro", help="x,y")
     ap.add_argument("--svaso", help="lati,su,giu dello svaso frontale"); ap.add_argument("--nome")
     ap.add_argument("--oled", action="store_true", help="versione con OLED 2.42, encoder e 3 pulsanti")
     ap.add_argument("--oled13", action="store_true", help="versione con OLED 1.3, staffa, encoder e 3 pulsanti")
+    ap.add_argument("--adattatore", action="store_true", help="adattatore per montare l'OLED 1.3 nel pannello da 2.42")
     a = ap.parse_args()
+    if a.adattatore:
+        c, cy, zp, zb = adattatore(O, O13, AD); n = a.nome or "adattatore_oled13"; s = c.val(); bb = s.BoundingBox()
+        print(f"{n}: valido={s.isValid()} solidi={len(c.solids().vals())} volume={s.Volume()/1000:.2f} cm3 ingombro={bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f} centro PCB y={cy:.2f} zp={zp:.2f} retro={zb:.2f}")
+        cq.exporters.export(c, n + ".step"); esporta_stl(c, n + ".stl")
+        raise SystemExit
     if a.oled13:
         for k, v in controlla13(P, O13).items(): print(f"{k}: {v:.1f} mm")
         pn, st, pm = costruisci_oled13(P, O13), staffa_oled13(O13), pomello(POM)
