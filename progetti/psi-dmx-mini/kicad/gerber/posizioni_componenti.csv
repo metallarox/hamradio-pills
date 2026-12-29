@@ -1,6 +1,6 @@
 Ref,Val,Package,PosX,PosY,Rot,Side
 "C1","220u 16V","CP_Radial_D6.3mm_P2.50mm",123.300000,-96.650000,90.000000,top
-"C2","100n","C_Disc_D5.0mm_W2.5mm_P5.00mm",115.500000,-74.500000,0.000000,top
+"C2","100n","C_Disc_D5.0mm_W2.5mm_P5.00mm",121.600000,-73.000000,-90.000000,top
 "D1","PWR","LED_D3.0mm_Horizontal_O1.27mm_Z2.0mm",116.000000,-57.200000,180.000000,top
 "D2","ART-NET","LED_D3.0mm_Horizontal_O1.27mm_Z2.0mm",124.000000,-57.200000,180.000000,top
 "D3","DMX","LED_D3.0mm_Horizontal_O1.27mm_Z2.0mm",132.000000,-57.200000,180.000000,top
@@ -10,6 +10,7 @@ Ref,Val,Package,PosX,PosY,Rot,Side
 "J3","VCC B A GND","PinSocket_1x04_P2.54mm_Vertical",150.570000,-58.190000,0.000000,top
 "J4","XLR 3p femmina","Jack_XLR_Neutrik_NC3FAH2_Horizontal",143.810000,-101.500000,-90.000000,top
 "J5","V D- D+ G","PinHeader_1x04_P2.54mm_Vertical",112.190000,-101.300000,90.000000,top
+"J6","OLED I2C","PinHeader_1x04_P2.54mm_Vertical",108.500000,-70.200000,0.000000,top
 "R1","5k1","R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",108.700000,-110.200000,90.000000,top
 "R2","5k1","R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",123.200000,-110.200000,90.000000,top
 "R3","1k","R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",119.200000,-70.200000,90.000000,top
@@ -18,6 +19,8 @@ Ref,Val,Package,PosX,PosY,Rot,Side
 "R6","1k","R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",127.200000,-70.200000,90.000000,top
 "R7","1k","R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",135.200000,-70.200000,90.000000,top
 "R8","10k","R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",108.800000,-87.500000,0.000000,top
+"R9","4k7","R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",113.000000,-78.900000,90.000000,top
+"R10","4k7","R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",116.100000,-78.900000,90.000000,top
 "SW1","RESET CONFIG","SW_Tactile_SPST_Angled_PTS645Vx31-2LFS",140.000000,-54.200000,0.000000,top
 "U1","WT32-ETH01","WT32-ETH01",93.400000,-79.200000,0.000000,top
 "U2","74HCT125N","DIP-14_W7.62mm_Socket",125.000000,-81.000000,90.000000,top

@@ -16,7 +16,7 @@
 <tr><td>Universi</td><td>1</td><td>2</td><td>2, ognuno su due uscite</td></tr>
 <tr><td>Uscite isolate</td><td>no</td><td>sì, con gli ADM2587E</td><td>sì, con gli ADM2587E</td></tr>
 <tr><td>Alimentazione</td><td>5 V da USB-C</td><td>7 – 24 V DC</td><td>7 – 24 V DC</td></tr>
-<tr><td>Schermo OLED</td><td>no</td><td>facoltativo</td><td>facoltativo</td></tr>
+<tr><td>Schermo OLED</td><td>facoltativo, senza finestrella</td><td>facoltativo</td><td>facoltativo</td></tr>
 <tr><td>Costruzione</td><td>a foro passante, tranne la USB-C</td><td>componenti SMD o moduli già fatti</td><td>componenti SMD o moduli già fatti</td></tr>
 <tr><td>Scheda</td><td>74 × 64 mm</td><td>120 × 92 mm</td><td>182 × 92 mm</td></tr>
 <tr><td>Per chi</td><td>hobby, prove, casa</td><td>eventi dal vivo</td><td>palchi con più linee di fari</td></tr></table></div>
@@ -121,7 +121,7 @@ document.querySelectorAll('#demo button').forEach(function(b,_,a){b.addEventList
 <p>Dopo la prima volta gli aggiornamenti si fanno dalla pagina <b>Sistema</b>.</p>
 <h3>Cavo diretto, senza router</h3>
 <p>Se in 10 secondi non risponde nessun DHCP, il nodo prende l'indirizzo <b>2.0.0.10</b> con maschera 255.0.0.0. Dai al PC un indirizzo della stessa rete, per esempio 2.0.0.1. In QLC+ scegli ArtNet su quella scheda di rete: universo 0 per l'uscita A, 1 per la B.</p>
-<h3>Lo schermo OLED, se lo vuoi</h3>
+<h3 id="oled">Lo schermo OLED, se lo vuoi</h3>
 <p>Un modulo I2C da <b>0,96 pollici</b> si collega a J2 con quattro fili e il nodo lo riconosce da solo. Mostra l'indirizzo IP, chi comanda ogni uscita e se il segnale è caduto. Una pressione breve del pulsante <b>MENU</b>, accanto ai LED, cambia schermata; dopo 5 minuti si spegne e si riaccende con lo stesso pulsante o se cade il segnale. Il firmware gestisce anche gli 1,3 pollici, ma la finestrella del coperchio è fatta per lo 0,96.</p>
 <p class="vnote"><b>Controlla la scritta sul modulo prima di collegarlo.</b> Alcuni hanno i primi pin in ordine GND, VCC e altri VCC, GND. La scheda nasce per GND, VCC; per gli altri si taglia la pista fra 1 e 2 su JP2 e JP3 e si uniscono 2 e 3. Mai tutte e tre insieme: è un cortocircuito.</p>
 <h3>Cosa dicono i LED</h3>

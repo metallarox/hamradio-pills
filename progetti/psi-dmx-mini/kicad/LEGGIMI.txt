@@ -1,4 +1,4 @@
-PSI DMX Mini rev 0.2 - creato da Elia Parussini, IV3HGA
+PSI DMX Mini rev 0.3 - creato da Elia Parussini, IV3HGA
 
 Un universo, una uscita XLR femmina a 3 poli, alimentazione a 5 V da USB-C. Uso hobbistico: uscita NON isolata e senza protezioni di linea.
 Bozza: componenti disposti e piste tracciate (2 strati). DRC di KiCad 7 senza errori elettrici, nessun collegamento aperto. ERC ancora da eseguire, niente ancora costruito.
@@ -7,5 +7,7 @@ gerber/ contiene i file per il produttore: da mandare solo dopo ERC e un control
 Alimentazione, UNA sola delle due: presa USB-C J1 da saldare (unico pezzo SMD, con R1 e R2 da 5,1 kohm, da montare per prima), oppure schedina USB-C gia' fatta da 12 x 15 mm sui quattro fori J5 (V D- D+ G, passo 2,54 mm), con la presa verso il bordo; in quel caso J1, R1 e R2 non si montano.
 Il modulo MAX485 si innesta su J2 e J3 (file a 40,64 mm: misurare il proprio). RO resta scollegato.
 U2 e' un 74HCT125N o 74AHCT125N: NON un 74HC125, che non legge bene i 3,3 V.
+Schermo OLED I2C, facoltativo: J6, strip maschio 1x4 con GND, VCC (3,3 V), SCL (IO15) e SDA (IO14), gli stessi pin di Light e Split. Il firmware lo riconosce da solo. Alcuni moduli hanno VCC per primo: controllare la scritta e scambiare i fili.
+R9 e R10 (4,7 kohm) sono i pull-up di SCL e SDA: servono solo se il modulo non ha gia' i suoi.
 Firmware: lo stesso della Light e della Split; si usa l'universo A. Si carica dal connettore di debug del WT32-ETH01, non dalla USB-C.
 I modelli 3D di XLR, MAX485 e WT32-ETH01 sono semplificati e disegnati per questo progetto; gli altri vengono dalla libreria KiCad (CC-BY-SA 4.0).

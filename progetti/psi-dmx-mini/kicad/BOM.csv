@@ -7,12 +7,13 @@
 1;D1;PWR;LED_THT:LED_D3.0mm_Horizontal_O1.27mm_Z2.0mm;;
 1;J5;V D- D+ G;Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical;;schedina USB-C pronta, 12x15 mm, passo 2,54
 1;U1;WT32-ETH01;PSI_DMX:WT32-ETH01;;su 2 strip femmina 1x13, interasse 22,86 mm
-1;R4;4k7;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;;
+3;R4 R9 R10;4k7;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;;
 2;R5 R8;10k;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;;
 1;D2;ART-NET;LED_THT:LED_D3.0mm_Horizontal_O1.27mm_Z2.0mm;;
 1;D3;DMX;LED_THT:LED_D3.0mm_Horizontal_O1.27mm_Z2.0mm;;
 1;SW1;RESET CONFIG;Button_Switch_THT:SW_Tactile_SPST_Angled_PTS645Vx31-2LFS;;
 4;H1 H2 H3 H4;M3;MountingHole:MountingHole_3.2mm_M3;;
+1;J6;OLED I2C;Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical;;strip maschio 1x4 per cavetto dupont
 1;U2;74HCT125N;Package_DIP:DIP-14_W7.62mm_Socket;;"anche 74AHCT125N; da 3,3 a 5 V"
 1;C2;100n;Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm;;
 1;J2;RO RE DE DI;Connector_PinSocket_2.54mm:PinSocket_1x04_P2.54mm_Vertical;;zoccolo modulo MAX485, lato logica
