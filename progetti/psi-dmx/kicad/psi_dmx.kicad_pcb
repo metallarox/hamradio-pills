@@ -6985,7 +6985,7 @@
   (gr_text "B" (at 132.1 52.2) (layer "F.SilkS") (tstamp 76b4ccb0-2982-440c-84d0-b28234f09bd8)
     (effects (font (size 1 1) (thickness 0.16)))
   )
-  (gr_text "RESET" (at 154.8 51.6) (layer "F.SilkS") (tstamp 818aece1-fa52-4c43-bf70-6d1babe51f2f)
+  (gr_text "MENU" (at 154.8 51.6) (layer "F.SilkS") (tstamp 818aece1-fa52-4c43-bf70-6d1babe51f2f)
     (effects (font (size 1 1) (thickness 0.16)))
   )
   (gr_text "NET" (at 111.1 52.2) (layer "F.SilkS") (tstamp 8a695d7d-3c6a-40aa-b307-828ce65410d3)

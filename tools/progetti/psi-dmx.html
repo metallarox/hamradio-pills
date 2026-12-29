@@ -24,7 +24,7 @@
 
 <h2 id="modello3d">La scatola in 3D</h2>
 <p>La scatola è da stampare in due colori, <b>blu e nero</b>, con il logo e le scritte a filo sul coperchio. Il pannello dei connettori è un pezzo a parte che scende in una guida: se un foro non torna, si ristampa solo quello. Premi <b>▶ Montaggio</b> per vederla chiudersi, oppure togli il coperchio dalla legenda per guardare dentro.</p>
-<div class="v3d" data-base="3d/" data-cam="-150,280,235" data-target="0,0,46" data-cut="0,-1,0" data-parts='[{"id":"base","file":"base.stl","color":"#1f55e0","rough":0.6},{"id":"b_pcb","file":"pcb.glb","explode":44,"noclip":true,"lift":9},{"id":"b_modulo","file":"modulo.glb","explode":44,"noclip":true,"lift":9},{"id":"b_connettori","file":"connettori.glb","explode":44,"noclip":true,"lift":9},{"id":"b_singoli","file":"singoli.glb","explode":44,"noclip":true,"lift":9},{"id":"b_moduli","file":"moduli.glb","explode":44,"noclip":true,"lift":9},{"id":"b_componenti","file":"componenti.glb","explode":44,"noclip":true,"lift":9},{"id":"panel","file":"panel.stl","color":"#1b1c20","rough":0.6,"explode":44},{"id":"lid","file":"lid.stl","color":"#1b1c20","rough":0.6,"explode":74},{"id":"oled","file":"oled.stl","color":"#101820","rough":0.25,"explode":62},{"id":"mark","file":"mark.stl","color":"#2f6bff","rough":0.6,"explode":74}]'>
+<div class="v3d" data-base="3d/" data-cam="-150,280,235" data-target="0,0,46" data-cut="0,-1,0" data-parts='[{"id":"base","file":"base.stl","color":"#1f55e0","rough":0.6},{"id":"b_pcb","file":"pcb.glb","explode":44,"noclip":true,"lift":9},{"id":"b_modulo","file":"modulo.glb","explode":44,"noclip":true,"lift":9},{"id":"b_connettori","file":"connettori.glb","explode":44,"noclip":true,"lift":9},{"id":"b_singoli","file":"singoli.glb","explode":44,"noclip":true,"lift":9},{"id":"b_moduli","file":"moduli.glb","explode":44,"noclip":true,"lift":9},{"id":"b_componenti","file":"componenti.glb","explode":44,"noclip":true,"lift":9},{"id":"button","file":"button.stl","color":"#1b1c20","rough":0.6,"explode":44},{"id":"panel","file":"panel.stl","color":"#1b1c20","rough":0.6,"explode":44},{"id":"lid","file":"lid.stl","color":"#1b1c20","rough":0.6,"explode":74},{"id":"oled","file":"oled.stl","color":"#101820","rough":0.25,"explode":62},{"id":"mark","file":"mark.stl","color":"#2f6bff","rough":0.6,"explode":74}]'>
 <div class="v3d-stage"><img class="v3d-fallback" src="img/scatola.png" alt="La scatola di PSI DMX, blu e nera con il logo sul coperchio"><div class="v3d-loading">caricamento del modello 3D…</div></div>
 <div class="v3d-bar">
 <button class="v3d-mounted">Montata</button><button class="v3d-exploded">Esplosa</button><button class="v3d-play">▶ Montaggio</button><button class="v3d-cut">Sezione</button><button class="v3d-rotate">Rotazione</button><button class="v3d-home">Vista iniziale</button>
@@ -33,15 +33,16 @@
 <label><input type="checkbox" value="lid,mark" checked><i style="background:#1b1c20"></i>coperchio con logo</label>
 <label><input type="checkbox" value="oled" checked><i style="background:#101820"></i>schermo OLED</label>
 <label><input type="checkbox" value="panel" checked><i style="background:#1b1c20"></i>pannello connettori</label>
+<label><input type="checkbox" value="button" checked><i style="background:#1b1c20"></i>pulsantino</label>
 <label><input type="checkbox" value="b_pcb,b_modulo,b_connettori,b_componenti" checked><i style="background:#144a3a"></i>scheda</label>
 <label><input type="checkbox" value="b_singoli" checked><i style="background:#8c929b"></i>componenti singoli</label>
 <label><input type="checkbox" value="b_moduli"><i style="background:#1a59cc"></i>moduli già fatti</label>
 <label><input type="checkbox" value="base" checked><i style="background:#1f55e0"></i>base</label></div>
-<p class="vnote">Trascina per ruotare, rotella o due dita per lo zoom, tasto destro per spostare. Misura circa 127 × 100 × 42 mm e si stampa senza supporti, con circa 119 g di filamento. Meglio il PETG: il PLA si ammorbidisce in auto al sole o vicino ai fari. Servono 8 inserti M3 a caldo. Nel pacchetto ci sono due coperchi: <b>con</b> e <b>senza</b> la finestrella dello schermo. <b>L'altezza dei fori XLR è stimata</b>: prima di stampare tutto, prova il pannello sui connettori veri.</p>
+<p class="vnote">Trascina per ruotare, rotella o due dita per lo zoom, tasto destro per spostare. Misura circa 127 × 100 × 42 mm e si stampa senza supporti, con circa 119 g di filamento. Meglio il PETG: il PLA si ammorbidisce in auto al sole o vicino ai fari. Servono 8 inserti M3 a caldo. Il <b>pulsantino MENU</b> si infila dall'interno prima della scheda: tienilo tirato in fuori mentre la cali, poi resta prigioniero. Nel pacchetto ci sono due coperchi: <b>con</b> e <b>senza</b> la finestrella dello schermo. <b>L'altezza dei fori XLR è stimata</b>: prima di stampare tutto, prova il pannello sui connettori veri.</p>
 </div>
 
 <h2 id="scheda3d">La scheda in 3D</h2>
-<p>Viene direttamente dal progetto KiCad: 120 × 92 mm, con i connettori da un lato e LED e reset dall'altro. Con i due pulsanti qui sotto vedi la <b>stessa scheda</b> montata nei due modi.</p>
+<p>Viene direttamente dal progetto KiCad: 120 × 92 mm, con i connettori da un lato, i LED e il tasto MENU dall'altro. Con i due pulsanti qui sotto vedi la <b>stessa scheda</b> montata nei due modi.</p>
 <div class="btns" id="psi-ver"><button type="button" class="btn primary" data-v="singoli">Componenti singoli</button><button type="button" class="btn ghost" data-v="moduli">Moduli già fatti</button></div>
 <div class="v3d" id="v3d-scheda" data-base="3d/" data-cam="-102,182,166" data-target="0,0,15" data-parts='[{"id":"pcb","file":"pcb.glb"},{"id":"componenti","file":"componenti.glb","explode":14},{"id":"singoli","file":"singoli.glb","explode":18},{"id":"moduli","file":"moduli.glb","explode":30},{"id":"connettori","file":"connettori.glb","explode":22},{"id":"modulo","file":"modulo.glb","explode":34}]'>
 <div class="v3d-stage"><img class="v3d-fallback" src="img/scheda.png" alt="La scheda di PSI DMX in 3D"><div class="v3d-loading">caricamento del modello 3D…</div></div>
@@ -121,13 +122,13 @@ document.querySelectorAll('#demo button').forEach(function(b,_,a){b.addEventList
 <h3>Cavo diretto, senza router</h3>
 <p>Se in 10 secondi non risponde nessun DHCP, il nodo prende l'indirizzo <b>2.0.0.10</b> con maschera 255.0.0.0. Dai al PC un indirizzo della stessa rete, per esempio 2.0.0.1. In QLC+ scegli ArtNet su quella scheda di rete: universo 0 per l'uscita A, 1 per la B.</p>
 <h3>Lo schermo OLED, se lo vuoi</h3>
-<p>Un modulo I2C da <b>0,96 pollici</b> si collega a J2 con quattro fili e il nodo lo riconosce da solo. Mostra l'indirizzo IP, chi comanda ogni uscita e se il segnale è caduto. Una pressione breve del tasto cambia schermata; dopo 5 minuti si spegne e si riaccende al tasto o se cade il segnale. Il firmware gestisce anche gli 1,3 pollici, ma la finestrella del coperchio è fatta per lo 0,96.</p>
+<p>Un modulo I2C da <b>0,96 pollici</b> si collega a J2 con quattro fili e il nodo lo riconosce da solo. Mostra l'indirizzo IP, chi comanda ogni uscita e se il segnale è caduto. Una pressione breve del pulsante <b>MENU</b>, accanto ai LED, cambia schermata; dopo 5 minuti si spegne e si riaccende con lo stesso pulsante o se cade il segnale. Il firmware gestisce anche gli 1,3 pollici, ma la finestrella del coperchio è fatta per lo 0,96.</p>
 <p class="vnote"><b>Controlla la scritta sul modulo prima di collegarlo.</b> Alcuni hanno i primi pin in ordine GND, VCC e altri VCC, GND. La scheda nasce per GND, VCC; per gli altri si taglia la pista fra 1 e 2 su JP2 e JP3 e si uniscono 2 e 3. Mai tutte e tre insieme: è un cortocircuito.</p>
 <h3>Cosa dicono i LED</h3>
 <div style="overflow-x:auto"><table><tr><th>LED</th><th>Spento</th><th>Lampeggio lento</th><th>Acceso</th><th>Lampeggio veloce</th></tr>
 <tr><td>Art-Net</td><td>cavo scollegato</td><td>attende l'indirizzo</td><td>rete pronta</td><td>arrivano dati</td></tr>
 <tr><td>Universo A e B</td><td>nessun segnale</td><td>prova dalla pagina</td><td>riceve</td><td>—</td></tr></table></div>
-<p>Sui WT32-ETH01 con IO5 e IO35 scambiati il LED Art-Net resta spento: il resto funziona, e lo schermo ne fa le veci. Tenendo premuto il tasto per <b>5 secondi</b> si torna alle impostazioni iniziali.</p>
+<p>Sui WT32-ETH01 con IO5 e IO35 scambiati il LED Art-Net resta spento: il resto funziona, e lo schermo ne fa le veci. Tenendo premuto il pulsante MENU per <b>5 secondi</b> si torna alle impostazioni iniziali.</p>
 
 <h2>Le caratteristiche</h2>
 <table><tr><th>Parametro</th><th>Valore</th></tr>
@@ -136,7 +137,7 @@ document.querySelectorAll('#demo button').forEach(function(b,_,a){b.addEventList
 <tr><td>Modulo</td><td>WT32-ETH01 su zoccolo</td></tr>
 <tr><td>Alimentazione</td><td>7 – 24 V DC (9 – 24 V con l'LM2596), circa 4 W stimati (1 A a 12 V o 0,5 A a 24 V)</td></tr>
 <tr><td>Scheda e scatola</td><td>120 × 92 mm; 127 × 100 × 42 mm</td></tr>
-<tr><td>Segnalazioni</td><td>LED di alimentazione, Art-Net, universo A e universo B; tasto; schermo OLED I2C facoltativo</td></tr>
+<tr><td>Segnalazioni</td><td>LED di alimentazione, Art-Net, universo A e universo B; pulsante MENU; schermo OLED I2C facoltativo</td></tr>
 <tr><td>Piedinatura XLR</td><td>1 = massa isolata, 2 = Data−, 3 = Data+</td></tr></table>
 
 <h3>I pin dell'ESP32</h3>
