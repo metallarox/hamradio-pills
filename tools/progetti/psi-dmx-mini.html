@@ -85,7 +85,7 @@
 
 <h2 id="casa">La versione da fare in casa</h2>
 <p>Stesso circuito, stessa sagoma e stessi connettori, ma con il rame <b>solo sotto</b>: nessuna via e otto ponticelli di filo. Tutte le piste sono da <b>1,25 mm</b>, per incidere senza problemi in casa. I 5 V arrivano dalla schedina USB-C già pronta: qui non ci sono la presa da saldare e le sue resistenze.</p>
-<div class="btns" style="margin-bottom:28px"><a class="btn primary" href="download/PSI_DMX_Mini_una_faccia_A4.pdf" target="_blank" rel="noopener">Foglio A4 da stampare (PDF)</a><a class="btn ghost" href="download/PSI_DMX_Mini_una_faccia.zip" download>⬇ Progetto KiCad a una faccia</a></div>
+<div class="btns" style="margin-bottom:28px"><a class="btn primary" href="download/PSI_DMX_Mini_una_faccia_A4.pdf" target="_blank" rel="noopener">Foglio A4 da stampare (PDF)</a><a class="btn ghost" href="download/PSI_DMX_Mini_una_faccia_laser.svg" download>⬇ File per il laser (SVG)</a><a class="btn ghost" href="download/PSI_DMX_Mini_una_faccia.zip" download>⬇ Progetto KiCad a una faccia</a></div>
 <div class="gallery">
 <a href="img/una_faccia_3d_connettori.jpg" target="_blank" rel="noopener"><img src="img/una_faccia_3d_connettori.jpg" alt="La Mini a una faccia montata, lato connettori" loading="lazy"><span>Montata, lato connettori, con la schedina USB-C.</span></a>
 <a href="img/una_faccia_3d_led.jpg" target="_blank" rel="noopener"><img src="img/una_faccia_3d_led.jpg" alt="La Mini a una faccia montata, lato LED" loading="lazy"><span>Montata, lato LED e tasto.</span></a>
@@ -94,7 +94,25 @@
 <a href="img/una_faccia_montaggio.png" target="_blank" rel="noopener"><img src="img/una_faccia_montaggio.png" alt="Piano di montaggio della versione a una faccia" loading="lazy"><span>Il montaggio: in rosso gli otto ponticelli.</span></a>
 </div>
 
-<p class="vnote">Sul foglio A4 ci sono il rame in scala 1:1 in due copie, i fori, il montaggio e l'elenco dei componenti. Stampalo al 100% e controlla che la riga in alto misuri 100 mm. Per i ponticelli usa filo isolato.</p>
+<h3 id="casa3d">La scheda a una faccia in 3D</h3>
+<div class="v3d" data-base="3d/" data-cam="70,-125,105" data-target="0,0,8" data-parts='[{"id":"casa_rame","file":"casa_rame.glb","explode":-16},{"id":"casa_pcb","file":"casa_pcb.glb"},{"id":"casa_ponticelli","file":"casa_ponticelli.glb","explode":8},{"id":"casa_componenti","file":"casa_componenti.glb","explode":15},{"id":"casa_usb","file":"casa_usb.glb","explode":12},{"id":"casa_connettori","file":"casa_connettori.glb","explode":18},{"id":"casa_moduli","file":"casa_moduli.glb","explode":26},{"id":"casa_modulo","file":"casa_modulo.glb","explode":28}]'>
+<div class="v3d-stage"><img class="v3d-fallback" src="img/una_faccia_3d_connettori.jpg" alt="La Mini a una faccia in 3D"><div class="v3d-loading">caricamento del modello 3D…</div></div>
+<div class="v3d-bar">
+<button class="v3d-mounted">Montata</button><button class="v3d-exploded">Esplosa</button><button class="v3d-play">▶ Montaggio</button><button class="v3d-rotate">Rotazione</button><button class="v3d-home">Vista iniziale</button>
+<label class="v3d-sl">esploso <input type="range" class="v3d-explode" min="0" max="100" value="0"></label></div>
+<div class="v3d-legend">
+<label><input type="checkbox" value="casa_modulo" checked><i style="background:#121723"></i>WT32-ETH01</label>
+<label><input type="checkbox" value="casa_connettori" checked><i style="background:#0f0f12"></i>XLR</label>
+<label><input type="checkbox" value="casa_usb" checked><i style="background:#0f5a3c"></i>schedina USB-C</label>
+<label><input type="checkbox" value="casa_moduli" checked><i style="background:#1a59cc"></i>modulo MAX485</label>
+<label><input type="checkbox" value="casa_componenti" checked><i style="background:#c9b37a"></i>componenti</label>
+<label><input type="checkbox" value="casa_ponticelli" checked><i style="background:#d8342c"></i>ponticelli</label>
+<label><input type="checkbox" value="casa_pcb" checked><i style="background:#c9a869"></i>scheda</label>
+<label><input type="checkbox" value="casa_rame" checked><i style="background:#d67a48"></i>rame</label></div>
+<p class="vnote">Girala per vedere il rame da sotto, oppure premi Esplosa per separare i pezzi. Le piste sono quelle vere del progetto KiCad.</p>
+</div>
+
+<p class="vnote">Sul foglio A4 ci sono il rame in scala 1:1 in due copie, i fori, il montaggio e l'elenco dei componenti. Stampalo al 100% e controlla che la riga in alto misuri 100 mm. Per i ponticelli usa filo isolato. Il <b>file per il laser</b> serve a chi incide la vernice nera prima dell'acido: il nero è la parte da togliere, ed è già nel verso giusto. Non specchiarlo: le scritte si devono leggere dritte.</p>
 
 <h2 id="firmware">Il firmware</h2>
 <p>È lo stesso della <a href="../psi-dmx/index.html#firmware">PSI DMX Light</a>: lì trovi i file, le istruzioni per caricarlo e la <a href="../psi-dmx/index.html#demo">pagina web da provare dal vivo</a>. Sulla Mini si usa l'<b>universo A</b>: in QLC+ è l'universo 0. Si carica dal connettore di debug del WT32-ETH01, non dalla USB-C.</p>
