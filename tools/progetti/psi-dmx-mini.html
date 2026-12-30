@@ -84,7 +84,7 @@
 <p>Su <b>J6</b> si collega con quattro fili lo stesso schermo OLED I2C da 0,96 pollici di Light e Split. Il nodo lo riconosce da solo e mostra <a href="../psi-dmx/index.html#oled">le stesse schermate</a>: una pressione breve del tasto le cambia. L'ordine dei pin è GND, VCC, SCL, SDA: <b>alcuni moduli hanno VCC per primo</b>, quindi controlla la scritta e scambia i fili. Il coperchio della Mini non ha la finestrella.</p>
 
 <h2 id="casa">La versione da fare in casa</h2>
-<p>Stesso circuito, stessa sagoma e stessi connettori, ma con il rame <b>solo sotto</b>: nessuna via e otto ponticelli di filo. Le piste sono larghe, <b>0,8 mm i segnali e 1,25 mm l'alimentazione</b>, per incidere senza problemi in casa.</p>
+<p>Stesso circuito, stessa sagoma e stessi connettori, ma con il rame <b>solo sotto</b>: nessuna via e otto ponticelli di filo. Tutte le piste sono da <b>1,25 mm</b>, per incidere senza problemi in casa. I 5 V arrivano dalla schedina USB-C già pronta: qui non ci sono la presa da saldare e le sue resistenze.</p>
 <div class="btns" style="margin-bottom:28px"><a class="btn primary" href="download/PSI_DMX_Mini_una_faccia_A4.pdf" target="_blank" rel="noopener">Foglio A4 da stampare (PDF)</a><a class="btn ghost" href="download/PSI_DMX_Mini_una_faccia.zip" download>⬇ Progetto KiCad a una faccia</a></div>
 <div class="gallery">
 <a href="img/una_faccia_3d_connettori.jpg" target="_blank" rel="noopener"><img src="img/una_faccia_3d_connettori.jpg" alt="La Mini a una faccia montata, lato connettori" loading="lazy"><span>Montata, lato connettori, con la schedina USB-C.</span></a>
@@ -94,7 +94,7 @@
 <a href="img/una_faccia_montaggio.png" target="_blank" rel="noopener"><img src="img/una_faccia_montaggio.png" alt="Piano di montaggio della versione a una faccia" loading="lazy"><span>Il montaggio: in rosso gli otto ponticelli.</span></a>
 </div>
 
-<p class="vnote">Sul foglio A4 ci sono il rame in scala 1:1 in due copie, i fori, il montaggio e l'elenco dei componenti. Stampalo al 100% e controlla che la riga in alto misuri 100 mm. Su questa versione la presa J1 si salda dal lato rame, sotto la scheda: con la scatola usa la schedina.</p>
+<p class="vnote">Sul foglio A4 ci sono il rame in scala 1:1 in due copie, i fori, il montaggio e l'elenco dei componenti. Stampalo al 100% e controlla che la riga in alto misuri 100 mm. Per i ponticelli usa filo isolato.</p>
 
 <h2 id="firmware">Il firmware</h2>
 <p>È lo stesso della <a href="../psi-dmx/index.html#firmware">PSI DMX Light</a>: lì trovi i file, le istruzioni per caricarlo e la <a href="../psi-dmx/index.html#demo">pagina web da provare dal vivo</a>. Sulla Mini si usa l'<b>universo A</b>: in QLC+ è l'universo 0. Si carica dal connettore di debug del WT32-ETH01, non dalla USB-C.</p>
