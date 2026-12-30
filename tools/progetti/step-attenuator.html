@@ -53,6 +53,13 @@ new MutationObserver(function(){document.getElementById('sim').contentWindow.pos
 
 <h2 id="attenuatori">Collegare gli HP 33304 e 33305</h2>
 <p>Ogni sezione ha <b>due terminali</b> e l'etichetta dice quale polarità la inserisce e quale la toglie. Il connettore della scheda ha due pin, A e B: con le impostazioni di fabbrica, quando la sezione è inserita <b>A è positivo</b>.</p>
+<div class="gallery">
+<a href="img/foto_33304.jpg" target="_blank" rel="noopener"><img src="img/foto_33304.jpg" alt="Agilent 33304 su carta a quadretti, con le quattro sezioni da 1, 2, 4 e 4 dB" loading="lazy"><span>Il 33304, qui con il marchio Agilent: 1, 2, 4 e 4 dB.</span></a>
+<a href="img/foto_33305.jpg" target="_blank" rel="noopener"><img src="img/foto_33305.jpg" alt="HP 33305 su carta a quadretti, con le sezioni da 10, 20, 40 e 40 dB" loading="lazy"><span>Il 33305 con il marchio HP: 10, 20, 40 e 40 dB.</span></a>
+<a href="img/foto_terminali.jpg" target="_blank" rel="noopener"><img src="img/foto_terminali.jpg" alt="I terminali di due bobine e la targhetta 24-30 VDC" loading="lazy"><span>I terminali: due per sezione, tutti sullo stesso fianco.</span></a>
+<a href="img/foto_sma_femmina.jpg" target="_blank" rel="noopener"><img src="img/foto_sma_femmina.jpg" alt="Il capo con la SMA femmina, dal lato della sezione da 1 dB" loading="lazy"><span>La SMA femmina, dal lato della sezione più piccola.</span></a>
+<a href="img/foto_sma_maschio.jpg" target="_blank" rel="noopener"><img src="img/foto_sma_maschio.jpg" alt="Il capo con la SMA maschio" loading="lazy"><span>La SMA maschio, all'altro capo.</span></a>
+</div>
 <a href="img/collegamento.svg" target="_blank" rel="noopener"><img src="img/collegamento.svg" alt="Collegamento di una sezione: il pin A va al terminale con il più dal lato del valore in dB, il pin B all'altro" loading="lazy" style="width:100%;max-width:860px;display:block;margin:18px 0"></a>
 <div style="overflow-x:auto"><table><tr><th></th><th>HP 33304</th><th>HP 33305</th></tr>
 <tr><td>Attenuazione</td><td>0-11 dB a passi di 1 dB</td><td>0-110 dB a passi di 10 dB</td></tr>
@@ -63,6 +70,13 @@ new MutationObserver(function(){document.getElementById('sim').contentWindow.pos
 <tr><td>Connettori RF</td><td colspan="2">SMA: femmina dal lato della sezione più piccola, maschio dall'altro</td></tr></table></div>
 <p><b>La potenza ha un limite:</b> sulle etichette sono indicati <b>2 W continui</b>, cioè +33 dBm. Con un trasmettitore serve prima un attenuatore di potenza.</p>
 <p class="vnote">Prima di collegare, misura le bobine con il tester: quelle a 24 V del 33304 sono da circa 262 Ω. Un valore molto più basso indica una versione con bobine diverse. Se una sezione lavora al contrario non serve rifare i fili: si inverte dalle impostazioni della pagina web o con <code>INV n 1</code>.</p>
+
+<h3 id="modello-attenuatore">L'attenuatore in 3D</h3>
+<p>I due modelli hanno lo stesso corpo: <b>234 × 38 × 32 mm</b>, 267 mm con i connettori. Le misure vengono dalle foto sulla carta a quadretti, con circa 1 mm di incertezza.</p>
+<div class="v3d" data-base="3d/" data-up="y" data-scale="1000" data-cam="235,185,310" data-target="0,14,0" data-cut="1,0,0" data-parts='[{"id":"att","file":"attenuatore.glb","noclip":true}]'>
+<div class="v3d-stage"><img class="v3d-fallback" src="img/foto_33304.jpg" alt="L'attenuatore 33304"><div class="v3d-loading">caricamento del modello 3D…</div></div>
+<div class="v3d-bar"><button class="v3d-rotate">Rotazione</button><button class="v3d-home">Vista iniziale</button></div></div>
+<div class="btns"><a class="btn ghost" href="contenitore/attenuatore_33304_33305.step" download>⬇ Modello STEP dell'attenuatore</a></div>
 
 <h2 id="contenitore">Il contenitore</h2>
 <p>I due attenuatori e la scheda stanno in una scatola da banco stampata in 3D, <b>166 × 319 × 93 mm</b>. Davanti ci sono i connettori N, lo schermo, la manopola e due interruttori a leva: <b>ON/OFF</b> e <b>RF/WiFi</b>. Premi <b>Esplosa</b> per aprirla, oppure nascondi i pezzi uno per volta.</p>

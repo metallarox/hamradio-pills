@@ -24,6 +24,7 @@ Dalla flangia dell'adattatore alla punta della SMA sono stati considerati 16 mm:
 - `3mf/` sei piatti per Bambu Studio, piatto da 256 x 256 mm. Il primo è a due colori
 - `stl/` i singoli pezzi. La traversa va stampata due volte
 - `contenitore_assieme.step` l'assieme, con attenuatori, scheda e connettori schematici
+- `attenuatore_33304_33305.step` il solo attenuatore
 - `sorgente/` il modello parametrico in formato Partdown
 
 ## Stampa
