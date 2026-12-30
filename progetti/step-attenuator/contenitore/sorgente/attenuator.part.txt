@@ -1,31 +1,35 @@
 partdown 3
 part "Attenuatore HP" {
   material "6061-T6"
-  color "#b9bcb4"
+  color "#8d9186"
   // rough: massa stimata
   mass 700 g
   bought
   designation "HP 33304 / 33305"
-  // rough: misure stimate da una foto, da verificare col calibro sugli attenuatori veri
-  param att_l = 252 mm in 180..290 mm "Lunghezza corpo attenuatore"
-  param att_w = 50 mm in 35..56 mm "Larghezza corpo attenuatore"
-  param att_h = 32 mm in 20..50 mm "Altezza corpo attenuatore"
-  param axis_h = 16 mm in 8..30 mm "Altezza centro SMA dal fondo"
-  param sma_l = 16 mm in 6..26 mm "Sporgenza SMA anteriore dal corpo"
+  // Misure ricavate da foto su carta a quadretti da 5 mm, incertezza circa 1 mm
+  param att_l = 234 mm in 180..290 mm "Lunghezza corpo attenuatore"
+  param att_w = 38 mm in 35..50 mm "Larghezza corpo attenuatore"
+  param att_h = 32 mm in 25..45 mm "Altezza corpo attenuatore"
+  param axis_h = 9.3 mm in 7..20 mm "Altezza centro SMA dal fondo"
+  param sma_l = 16.3 mm in 10..22 mm "Sporgenza SMA anteriore dal corpo"
   let z0 = axis_h
   sketch plan on xy { body = rect(att_w, att_l) }
   body = extrude(plan, att_h)
   soft = chamfer(edges(body, vertical), 0.6 mm)
-  // rough: raccordo SMA femmina visto in foto
-  sketch cone_a on yz { half = polygon([[-att_l / 2 + 1 mm, z0], [-att_l / 2 + 1 mm, z0 + 7 mm], [-att_l / 2 - 3 mm, z0 + 7 mm], [-att_l / 2 - 5 mm, z0 + 3.2 mm], [-att_l / 2 - sma_l, z0 + 3.2 mm], [-att_l / 2 - sma_l, z0]]) }
+  // Flange a due viti, spesse 2,4 mm, uguali ai due capi
+  sketch flange_plan on xz(att_l / 2 + 2.4 mm) { plate = circle(d: 30 mm, center: [0, z0]) & rect(40 mm, 17.6 mm, center: [0, z0]) }
+  flanges = extrude(flange_plan, att_l + 4.8 mm, down: true)
+  // SMA femmina davanti, dal lato della sezione più piccola
+  sketch cone_a on yz { half = polygon([[-att_l / 2 + 1 mm, z0], [-att_l / 2 + 1 mm, z0 + 5.5 mm], [-att_l / 2 - 2.4 mm, z0 + 5.5 mm], [-att_l / 2 - 9 mm, z0 + 2.7 mm], [-att_l / 2 - 10 mm, z0 + 3.1 mm], [-att_l / 2 - sma_l, z0 + 3.1 mm], [-att_l / 2 - sma_l, z0]]) }
   sma_front = revolve(cone_a, axis: x, at: z0)
-  sketch cone_b on yz { half = polygon([[att_l / 2 - 1 mm, z0], [att_l / 2 - 1 mm, z0 + 4 mm], [att_l / 2 + 14 mm, z0 + 4 mm], [att_l / 2 + 14 mm, z0]]) }
+  // SMA maschio dietro
+  sketch cone_b on yz { half = polygon([[att_l / 2 - 1 mm, z0], [att_l / 2 - 1 mm, z0 + 5.5 mm], [att_l / 2 + 2.4 mm, z0 + 5.5 mm], [att_l / 2 + 8 mm, z0 + 2.7 mm], [att_l / 2 + 8 mm, z0 + 4 mm], [att_l / 2 + 16.4 mm, z0 + 4 mm], [att_l / 2 + 16.4 mm, z0]]) }
   sma_rear = revolve(cone_b, axis: x, at: z0)
-  sketch flange_plan on xz(att_l / 2 - 0.5 mm) { plate = slot(from: [-12 mm, z0], to: [12 mm, z0], width: 9 mm) }
-  flange_plate = extrude(flange_plan, 3 mm)
-  // rough: terminali delle quattro bobine sui due fianchi
-  sketch terminal_plan on yz { pins = repeat(circle(d: 5 mm, center: [0, z0]), at: [[-90 mm, 0], [-30 mm, 0], [30 mm, 0], [90 mm, 0]]) }
-  terminals = extrude(terminal_plan, att_w + 18 mm, both: true)
+  // Terminali delle quattro bobine, tutti sul fianco destro
+  sketch base_plan on yz(att_w / 2 - 0.5 mm) { pins = repeat(circle(d: 5.4 mm), at: [[31.4 mm - att_l / 2, 26.3 mm], [31.4 mm - att_l / 2, 19 mm], [84 mm - att_l / 2, 26.3 mm], [84 mm - att_l / 2, 19 mm], [140 mm - att_l / 2, 26.3 mm], [140 mm - att_l / 2, 19 mm], [199.5 mm - att_l / 2, 26.3 mm], [199.5 mm - att_l / 2, 19 mm]]) }
+  terminal_bases = extrude(base_plan, 4.7 mm)
+  sketch pin_plan on yz(att_w / 2 + 4 mm) { pins = repeat(circle(d: 1.8 mm), at: [[31.4 mm - att_l / 2, 26.3 mm], [31.4 mm - att_l / 2, 19 mm], [84 mm - att_l / 2, 26.3 mm], [84 mm - att_l / 2, 19 mm], [140 mm - att_l / 2, 26.3 mm], [140 mm - att_l / 2, 19 mm], [199.5 mm - att_l / 2, 26.3 mm], [199.5 mm - att_l / 2, 19 mm]]) }
+  terminal_pins = extrude(pin_plan, 4.2 mm)
   color body.top "#e6e7e2"
   frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

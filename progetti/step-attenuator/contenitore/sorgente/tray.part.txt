@@ -4,22 +4,24 @@ part "Base" {
   color "#d8d5ca"
   made by print(walls: 4, infill: 25)
   or made by print(process: "SLS"), material "PA12"
-  // rough: misure stimate da una foto, da verificare col calibro sugli attenuatori veri
-  param att_l = 252 mm in 180..290 mm "Lunghezza corpo attenuatore"
-  param att_w = 50 mm in 35..56 mm "Larghezza corpo attenuatore"
-  param att_h = 32 mm in 20..50 mm "Altezza corpo attenuatore"
-  param axis_h = 16 mm in 8..30 mm "Altezza centro SMA dal fondo"
-  param sma_l = 16 mm in 6..26 mm "Sporgenza SMA anteriore dal corpo"
+  // Misure ricavate da foto su carta a quadretti da 5 mm, incertezza circa 1 mm
+  param att_l = 234 mm in 180..290 mm "Lunghezza corpo attenuatore"
+  param att_w = 38 mm in 35..50 mm "Larghezza corpo attenuatore"
+  param att_h = 32 mm in 25..45 mm "Altezza corpo attenuatore"
+  param axis_h = 9.3 mm in 7..20 mm "Altezza centro SMA dal fondo"
+  param sma_l = 16.3 mm in 10..22 mm "Sporgenza SMA anteriore dal corpo"
   param half: count = 0 in 0..1 "Metà: 0 posteriore, 1 anteriore"
   let wall = 3 mm
   let half_w = max(att_w + 33 mm, 83 mm)
-  let att_x = att_w / 2 + 11 mm
-  let z_att = 6 mm
+  let att_x = max(36 mm, att_w / 2 + 14 mm)
+  let z_att = max(20 mm - axis_h, 6 mm)
   let z_axis = z_att + axis_h
   let z_seam = z_att + att_h + 10 mm
   let top_z = z_seam + 40 mm
   let y_front = -att_l / 2 - sma_l - 9.8 mm
   let y_rear = att_l / 2 + 46 mm
+  let post_x = att_x + att_w / 2 + 0.7 mm
+  let clamp_x = post_x + 5.5 mm
   let y_split = (y_front + y_rear) / 2
   let col_x = half_w - 14 mm
   // Guscio ottagonale: gli smussi a 45 gradi si stampano senza supporti
@@ -60,15 +62,15 @@ part "Base" {
     both = row_a + mirror(row_a, across: y)
   }
   columns = extrude(columns_plan, top_z - wall - 1.5 mm)
-  // Appoggi rialzati sotto gli attenuatori
+  // Appoggi 2 mm più bassi del corpo: la spugna lascia che sia la SMA a dare la quota
   sketch pads_plan on xy(1 mm) {
     pads = repeat(rect(att_w - 6 mm, 10 mm), at: [[att_x, 60 mm], [att_x, -60 mm], [-att_x, 60 mm], [-att_x, -60 mm], [att_x, att_l / 2 - 14 mm], [-att_x, att_l / 2 - 14 mm], [att_x, 14 mm - att_l / 2], [-att_x, 14 mm - att_l / 2]])
   }
-  pads = extrude(pads_plan, z_att - 1 mm)
+  pads = extrude(pads_plan, z_att - 3 mm)
   // Montanti per le due traverse, fra le file di terminali delle bobine
   sketch posts_plan on xy(1 mm) {
-    mid = repeat(rect(21 mm, 12 mm), at: [[0, 60 mm], [0, -60 mm]])
-    side_a = repeat(rect(21 mm, 12 mm, center: [att_w + 22 mm, 0]), at: [[0, 60 mm], [0, -60 mm]])
+    mid = repeat(rect(2 * att_x - att_w - 1.4 mm, 12 mm), at: [[0, 60 mm], [0, -60 mm]])
+    side_a = repeat(rect(half_w - 1 mm - post_x, 12 mm, center: [(half_w - 1 mm + post_x) / 2, 0]), at: [[0, 60 mm], [0, -60 mm]])
     all = mid + side_a + mirror(side_a, across: y)
   }
   posts = extrude(posts_plan, z_att + att_h - 2 mm)
@@ -102,7 +104,7 @@ part "Base" {
   joiner_holes = hole(joiners.front, at: [[half_w - 7.8 mm, 33 mm], [-half_w + 7.8 mm, 33 mm], [0, 12 mm]], d: 3.4 mm)
   // Sedi degli inserti a caldo M3
   lid_inserts = hole(columns.top, at: mirrored([[col_x, y_front + 10 mm], [col_x, -48 mm], [col_x, -12 mm], [col_x, y_rear - 12 mm]], across: y), d: 4 mm, depth: 8 mm)
-  clamp_inserts = hole(posts.top, at: [[0, 60 mm], [0, -60 mm], [att_w + 16.5 mm, 60 mm], [att_w + 16.5 mm, -60 mm], [-att_w - 16.5 mm, 60 mm], [-att_w - 16.5 mm, -60 mm]], d: 4 mm, depth: 10 mm)
+  clamp_inserts = hole(posts.top, at: [[0, 60 mm], [0, -60 mm], [clamp_x, 60 mm], [clamp_x, -60 mm], [-clamp_x, 60 mm], [-clamp_x, -60 mm]], d: 4 mm, depth: 10 mm)
   shelf_inserts = hole(ledge_front.top, at: mirrored([[half_w - 17 mm, 72 mm], [half_w - 17 mm, y_rear - 26 mm]], across: y), d: 4 mm, depth: 6 mm)
   // Impronte per i piedini adesivi
   feet = hole(skin.bottom, at: mirrored([[half_w - 20 mm, -y_front - 26 mm], [half_w - 20 mm, 26 mm - y_rear]], across: y), d: 12.6 mm, depth: 0.8 mm)

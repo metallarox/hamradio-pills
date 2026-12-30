@@ -6,7 +6,7 @@ Creato da Elia Parussini (IV3HGA), con IW3SMV. Wemos D1 mini Pro (ESP8266), 8 po
 - `kicad/` progetto KiCad 10, libreria del Wemos, distinta base e Gerber (2 strati, 123,17 x 91,11 mm)
 - `firmware/` sorgente Arduino, `step_attenuator_v2.bin` e il simulatore
 - `software/` programma per PC
-- `contenitore/` scatola da stampare in 3D, versione 0.9: quote provvisorie, vedi [LEGGIMI](contenitore/LEGGIMI.md)
+- `contenitore/` scatola da stampare in 3D, versione 1.0, vedi [LEGGIMI](contenitore/LEGGIMI.md)
 
 ## Prima accensione, in quest'ordine
 1. **Senza Wemos** e senza attenuatore, alimenta a 24 V con limite di corrente a 0,2 A. Controlla 5 V su C4 e circa 4,7 V sul pin 5V dello zoccolo.
@@ -86,7 +86,7 @@ Calore stimato: 0,2 W su R23 e 0,7 W sul 7805 in modalita' RF; 0,8 W e 1,2 W con
 Se R23 scotta appena accesa la scheda, spegni: c'e' un corto sui 5 V.
 
 ## Attenuatori e uscite
-Attenuatori: HP 33304 (0-11 dB) su J1-J4 e HP 33305 (0-110 dB) su J5-J8, bobine a 24 V.
+Attenuatori: HP 33304 (0-11 dB) su J1-J4 e HP 33305 (0-110 dB) su J5-J8, bobine a 24 V (targhetta 24-30 V DC).
 Pin A al terminale con il + dal lato del valore in dB, pin B all'altro (con INV = 0).
 Prima di collegare misurare le bobine: circa 262 ohm per il 33304 a 24 V. Potenza RF massima 2 W continui (etichetta del 33304).
 

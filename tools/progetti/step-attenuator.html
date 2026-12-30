@@ -58,26 +58,27 @@ new MutationObserver(function(){document.getElementById('sim').contentWindow.pos
 <tr><td>Attenuazione</td><td>0-11 dB a passi di 1 dB</td><td>0-110 dB a passi di 10 dB</td></tr>
 <tr><td>Sezioni</td><td>1, 2, 4, 4 dB</td><td>10, 20, 40, 40 dB</td></tr>
 <tr><td>Connettori della scheda</td><td>J1, J2, J3, J4</td><td>J5, J6, J7, J8</td></tr>
-<tr><td>Bobine</td><td colspan="2">24 V, bistabili; impulso di circa 30 ms (la scheda ne dà 40)</td></tr>
-<tr><td>Frequenza</td><td colspan="2">DC - 18 GHz</td></tr></table></div>
-<p><b>La potenza ha un limite:</b> sull'etichetta del 33304 sono indicati <b>2 W continui</b>, cioè +33 dBm. Con un trasmettitore serve prima un attenuatore di potenza.</p>
+<tr><td>Bobine</td><td colspan="2">24-30 V, come da targhetta, bistabili; impulso di circa 30 ms (la scheda ne dà 40)</td></tr>
+<tr><td>Frequenza</td><td colspan="2">DC - 18 GHz</td></tr>
+<tr><td>Connettori RF</td><td colspan="2">SMA: femmina dal lato della sezione più piccola, maschio dall'altro</td></tr></table></div>
+<p><b>La potenza ha un limite:</b> sulle etichette sono indicati <b>2 W continui</b>, cioè +33 dBm. Con un trasmettitore serve prima un attenuatore di potenza.</p>
 <p class="vnote">Prima di collegare, misura le bobine con il tester: quelle a 24 V del 33304 sono da circa 262 Ω. Un valore molto più basso indica una versione con bobine diverse. Se una sezione lavora al contrario non serve rifare i fili: si inverte dalle impostazioni della pagina web o con <code>INV n 1</code>.</p>
 
 <h2 id="contenitore">Il contenitore</h2>
-<p>I due attenuatori e la scheda stanno in una scatola da banco stampata in 3D, <b>166 × 337 × 88 mm</b>. Davanti ci sono i connettori N, lo schermo, la manopola e due interruttori a leva: <b>ON/OFF</b> e <b>RF/WiFi</b>. Premi <b>Esplosa</b> per aprirla, oppure nascondi i pezzi uno per volta.</p>
+<p>I due attenuatori e la scheda stanno in una scatola da banco stampata in 3D, <b>166 × 319 × 93 mm</b>. Davanti ci sono i connettori N, lo schermo, la manopola e due interruttori a leva: <b>ON/OFF</b> e <b>RF/WiFi</b>. Premi <b>Esplosa</b> per aprirla, oppure nascondi i pezzi uno per volta.</p>
 <div class="v3d" data-base="3d/" data-up="y" data-scale="1000" data-cam="-340,290,490" data-target="0,62,0" data-cut="1,0,0" data-parts='[{"id":"base","file":"box_base.glb"},{"id":"attenuatori","file":"box_attenuatori.glb","explode":25,"noclip":true},{"id":"traverse","file":"box_traverse.glb","explode":50,"noclip":true},{"id":"scheda","file":"box_scheda.glb","explode":70,"noclip":true},{"id":"pannelli","file":"box_pannelli.glb","noclip":true},{"id":"coperchio","file":"box_coperchio.glb","explode":110}]'>
 <div class="v3d-stage"><img class="v3d-fallback" src="img/contenitore.png" alt="Il contenitore dello Step Attenuator, visto dal lato dei comandi"><div class="v3d-loading">caricamento del modello 3D…</div></div>
 <div class="v3d-bar"><button class="v3d-mounted">Montata</button><button class="v3d-exploded">Esplosa</button><button class="v3d-cut">Sezione</button><button class="v3d-rotate">Rotazione</button><button class="v3d-home">Vista iniziale</button>
 <label class="v3d-sl">esploso <input type="range" class="v3d-explode" min="0" max="100" value="0"></label></div>
 <div class="v3d-legend"><label><input type="checkbox" value="coperchio" checked><i style="background:#d8d5ca"></i>Coperchio</label><label><input type="checkbox" value="scheda" checked><i style="background:#1f6b45"></i>Scheda e ripiano</label><label><input type="checkbox" value="traverse" checked><i style="background:#d9722e"></i>Traverse</label><label><input type="checkbox" value="attenuatori" checked><i style="background:#b9bcb4"></i>Attenuatori e jumper</label><label><input type="checkbox" value="pannelli" checked><i style="background:#23485a"></i>Pannelli</label></div></div>
 <div class="grid3 prj-cards">
-<div class="card"><h4>Niente cavi sul davanti</h4><p>Due adattatori <b>N femmina / SMA maschio</b> a flangia sono avvitati al pannello e vanno diretti sugli attenuatori. Il segnale entra nel 33304, passa al 33305 con un <b>jumper</b> dietro e torna sul frontale.</p></div>
-<div class="card"><h4>Due traverse</h4><p>Tengono fermi entrambi gli attenuatori, con un po' di spugna in mezzo. La scheda sta sopra, su un ripiano, sotto le feritoie da cui esce il calore del 7805.</p></div>
-<div class="card"><h4>Stampa senza supporti</h4><p>Base e coperchio sono in due metà e stanno su un piatto da 256 × 256 mm. Servono circa 760 g di PETG. Le scritte sono a filo, in un secondo colore.</p></div>
+<div class="card"><h4>Niente cavi sul davanti</h4><p>Due adattatori <b>N femmina / SMA maschio</b> a flangia sono avvitati al pannello e vanno diretti sugli attenuatori. Il segnale entra nel 33304, passa al 33305 con un <b>jumper SMA femmina-femmina</b> dietro e torna sul frontale.</p></div>
+<div class="card"><h4>Due traverse</h4><p>Tengono fermi entrambi gli attenuatori, appoggiati sulla spugna: la quota la danno gli adattatori, così le SMA non lavorano sotto sforzo. La scheda sta sopra, su un ripiano, sotto le feritoie da cui esce il calore del 7805.</p></div>
+<div class="card"><h4>Stampa senza supporti</h4><p>Base e coperchio sono in due metà e stanno su un piatto da 256 × 256 mm. Servono circa 770 g di PETG. Le scritte sono a filo, in un secondo colore.</p></div>
 </div>
-<p><b>Versione 0.9, non ancora stampata.</b> Le quote degli attenuatori e degli adattatori sono provvisorie: misura i tuoi col calibro prima di stampare. Il modello è parametrico e segue le misure che gli dai.</p>
+<p><b>Versione 1.0, non ancora stampata.</b> Gli attenuatori sono stati misurati da foto su carta a quadretti, con circa 1 mm di incertezza: <b>234 × 38 × 32 mm</b>, con il centro della SMA a 9,3 mm dal fondo. Prima di stampare controlla con il calibro i fori della flangia del tuo adattatore: qui sono a 18,2 mm.</p>
 <p class="vnote">L'interruttore ON/OFF va in serie ai 24 V, prima di J9: con la USB collegata il Wemos resta acceso. RF/WiFi va su J11, con SW1 lasciato su WiFi.</p>
-<div class="btns"><a class="btn primary" href="download/StepAttenuator_contenitore_0.9.zip" download>⬇ Contenitore 0.9 (3MF, STL, STEP)</a><a class="btn ghost" href="https://github.com/metallarox/hamradio-pills/blob/main/progetti/step-attenuator/contenitore/LEGGIMI.md" target="_blank" rel="noopener">Viteria e montaggio</a></div>
+<div class="btns"><a class="btn primary" href="download/StepAttenuator_contenitore_1.0.zip" download>⬇ Contenitore 1.0 (3MF, STL, STEP)</a><a class="btn ghost" href="https://github.com/metallarox/hamradio-pills/blob/main/progetti/step-attenuator/contenitore/LEGGIMI.md" target="_blank" rel="noopener">Viteria e montaggio</a></div>
 
 <h2 id="hardware">Com'è fatta</h2>
 <div style="overflow-x:auto"><table><tr><th>Parte</th><th>Scelta</th><th>Perché</th></tr>
@@ -136,9 +137,9 @@ python3 step_attenuator.py --host stepatt.local \
 <div class="grid3 prj-cards">
 <div class="card"><h4>Scheda</h4><p><a href="download/StepAttenuator_KiCad_V2.2.zip" download>Progetto KiCad 10</a> con libreria del Wemos, distinta base e Gerber, oppure i <a href="download/StepAttenuator_gerber_V2.2.zip" download>soli Gerber</a>.</p></div>
 <div class="card"><h4>Firmware</h4><p><a href="download/StepAttenuator_firmware_2.2.zip" download>Sorgente e binario</a>, oppure il <a href="download/StepAttenuator_firmware_2.2.bin" download>solo file .bin</a>. Si carica con <code style="overflow-wrap:anywhere">esptool --chip esp8266 write-flash 0x0 StepAttenuator_firmware_2.2.bin</code>.</p></div>
-<div class="card"><h4>Contenitore</h4><p><a href="download/StepAttenuator_contenitore_0.9.zip" download>Versione 0.9</a> da stampare in 3D: 3MF, STL, STEP e sorgente parametrico. Le quote sono da verificare prima della stampa.</p></div>
+<div class="card"><h4>Contenitore</h4><p><a href="download/StepAttenuator_contenitore_1.0.zip" download>Versione 1.0</a> da stampare in 3D: 3MF, STL, STEP e sorgente parametrico.</p></div>
 <div class="card"><h4>Simulatore</h4><p>Il <a href="https://github.com/metallarox/hamradio-pills/tree/main/progetti/step-attenuator/firmware/simulatore" target="_blank" rel="noopener">codice su GitHub</a> compila il firmware per il PC e per il browser, con la prova automatica e una porta seriale virtuale.</p></div>
 </div>
 <p>Prima di collegare un attenuatore segui la <a href="https://github.com/metallarox/hamradio-pills/blob/main/progetti/step-attenuator/README.md#prima-accensione-in-questordine" target="_blank" rel="noopener">procedura di prima accensione</a>: si parte con la scheda da sola, poi si provano le sezioni senza segnale.</p>
-<p class="vnote">Scheda V2.2 · firmware 2.2 · programma 1.0 · contenitore 0.9 · schermo disegnato con la libreria U8g2 · 73 de IV3HGA</p>
+<p class="vnote">Scheda V2.2 · firmware 2.2 · programma 1.0 · contenitore 1.0 · schermo disegnato con la libreria U8g2 · 73 de IV3HGA</p>
 </div></section>

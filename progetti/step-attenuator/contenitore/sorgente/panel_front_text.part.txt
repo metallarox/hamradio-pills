@@ -4,21 +4,23 @@ part "Scritte frontale" {
   color "#f3efe4"
   made by print(walls: 4, infill: 40, multicolor: true, piece: "front")
   or made by print(process: "SLS"), material "PA12"
-  // rough: misure stimate da una foto, da verificare col calibro sugli attenuatori veri
-  param att_l = 252 mm in 180..290 mm "Lunghezza corpo attenuatore"
-  param att_w = 50 mm in 35..56 mm "Larghezza corpo attenuatore"
-  param att_h = 32 mm in 20..50 mm "Altezza corpo attenuatore"
-  param axis_h = 16 mm in 8..30 mm "Altezza centro SMA dal fondo"
-  param sma_l = 16 mm in 6..26 mm "Sporgenza SMA anteriore dal corpo"
+  // Misure ricavate da foto su carta a quadretti da 5 mm, incertezza circa 1 mm
+  param att_l = 234 mm in 180..290 mm "Lunghezza corpo attenuatore"
+  param att_w = 38 mm in 35..50 mm "Larghezza corpo attenuatore"
+  param att_h = 32 mm in 25..45 mm "Altezza corpo attenuatore"
+  param axis_h = 9.3 mm in 7..20 mm "Altezza centro SMA dal fondo"
+  param sma_l = 16.3 mm in 10..22 mm "Sporgenza SMA anteriore dal corpo"
   let wall = 3 mm
   let half_w = max(att_w + 33 mm, 83 mm)
-  let att_x = att_w / 2 + 11 mm
-  let z_att = 6 mm
+  let att_x = max(36 mm, att_w / 2 + 14 mm)
+  let z_att = max(20 mm - axis_h, 6 mm)
   let z_axis = z_att + axis_h
   let z_seam = z_att + att_h + 10 mm
   let top_z = z_seam + 40 mm
   let y_front = -att_l / 2 - sma_l - 9.8 mm
   let y_rear = att_l / 2 + 46 mm
+  let post_x = att_x + att_w / 2 + 0.7 mm
+  let clamp_x = post_x + 5.5 mm
   // Lettere spesse 0,6 mm che riempiono le sedi del pannello
   sketch letters_plan on xz(-(y_front - 2.6 mm)) {
     title = text("STEP ATTENUATOR", height: 4.2 mm, font: bold, at: [-half_w + 14 mm, top_z - 14.5 mm])
