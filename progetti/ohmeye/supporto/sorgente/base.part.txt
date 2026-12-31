@@ -1,0 +1,90 @@
+partdown 3
+part "Base con colonna" {
+  material "PLA"
+  color "#ece7db"
+  made by print(walls: 4, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+
+  param width = 120 mm in 110..180 mm "Larghezza base"
+  param front = 50 mm in 40..90 mm "Sporgenza davanti all'obiettivo"
+  param thick = 8 mm in 6..12 mm "Spessore base"
+  param column_top = 184 mm in 130..240 mm "Altezza colonna"
+  param plate_w = 90 mm in 60..100 mm "Larghezza piazzola"
+  param plate_d = 60 mm in 40..64 mm "Profondità piazzola"
+  param gap = 0.3 mm in 0.2..0.6 mm "Gioco piazzola per lato"
+
+  param rack_m = 1.25 mm in 1..1.5 mm "Modulo cremagliera"
+
+  // Rack sizes that the slider and the pinion read
+  let rack_pitch = pi * rack_m
+  let teeth = 10
+  let pinion_shift = 0.4
+  let mesh_gap = 0.15 mm
+
+  // Column size and position, which the slider follows
+  let col_w = 24 mm
+  let col_d = 18 mm
+  let col_y = 48 mm
+  let col_r = 2 mm
+  let pocket_floor = thick - 3 mm
+  let plate_top = pocket_floor + 6 mm
+
+  // Wide foot, with the lens axis at 0, 0
+  sketch foot_plan on xy { outline = rect(width, front + 70 mm, center: [0, (70 mm - front) / 2], corner: 14 mm) }
+  foot = extrude(foot_plan, thick)
+
+  // The rail that the slider runs on
+  sketch column_plan on foot.top { outline = rect(col_w, col_d, center: [0, col_y], corner: col_r) }
+  column = extrude(column_plan, column_top - thick)
+
+  // Stiff, printable root for the column
+  root = fillet(edges(foot.top, column, concave), 6 mm)
+
+  // Pocket that centers the plate under the lens
+  sketch pocket_plan on xy(thick) { outline = rect(plate_w + 2 * gap, plate_d + 2 * gap, corner: 5 mm + gap) }
+  pocket = cut(pocket_plan, depth: thick - pocket_floor)
+
+  // Finger room to lift the plate from the front
+  sketch finger_plan on xy(thick) { outline = circle(d: 24 mm, center: [0, -plate_d / 2]) }
+  finger = cut(finger_plan, depth: thick - pocket_floor)
+
+  // Soft upper rim, and a relief for the spread first layer
+  soft_rim = fillet(edges(foot.top, foot.sides), 2 mm)
+  bed_rim = chamfer(edges(foot.bottom, foot.sides), 0.6 mm)
+
+  // Lead-in for the slider
+  lead_in = chamfer(edges(column.top, column.sides), 1 mm)
+
+  // Rack, sunk into the back so that the slider and the lights still pass over it
+  let back_y = col_y + col_d / 2
+  let axle_y = back_y - rack_m + teeth * rack_m / 2 + pinion_shift * rack_m + mesh_gap
+  let rack_mid = plate_top + 122 mm
+  let gash_top = rack_pitch / 4 + rack_m * tan(20 deg) + 0.08 mm
+  let gash_low = gash_top - 2.9 mm * tan(20 deg)
+  sketch rack_plan on yz(5 mm) {
+    gash = polygon([[back_y - 2.9 mm, -gash_low], [back_y, -gash_top], [back_y + 1 mm, -gash_top], [back_y + 1 mm, gash_top], [back_y, gash_top], [back_y - 2.9 mm, gash_low]])
+    gashes = repeat(gash, at: row(from: [0, rack_mid - 13 * rack_pitch], to: [0, rack_mid + 13 * rack_pitch], count: 27))
+  }
+  // why: closed at both sides, so the roofs print as short bridges and the pinion can't wander out
+  rack = cut(rack_plan, depth: 13 mm)
+
+  // Holds the USB cable so that it doesn't pull on the microscope
+  sketch cable_plan on xz(-col_y) { notch = slot(from: [0, column_top - 8 mm], to: [0, column_top + 10 mm], width: 4.6 mm) }
+  cable_notch = cut(cable_plan)
+
+  // Scale: the slider's top edge reads the lens distance in mm
+  sketch scale_plan on column.left {
+    long_ticks = repeat(rect(7 mm, 0.8 mm, center: [-col_y - 5.5 mm, 0]), at: row(from: [0, plate_top + 110 mm], to: [0, plate_top + 170 mm], count: 4))
+    short_ticks = repeat(rect(4 mm, 0.8 mm, center: [-col_y - 7 mm, 0]), at: row(from: [0, plate_top + 120 mm], to: [0, plate_top + 160 mm], count: 3))
+    n20 = text("20", height: 4 mm, font: bold, at: [-col_y + 3.2 mm, plate_top + 108 mm], align: center)
+    n40 = text("40", height: 4 mm, font: bold, at: [-col_y + 3.2 mm, plate_top + 128 mm], align: center)
+    n60 = text("60", height: 4 mm, font: bold, at: [-col_y + 3.2 mm, plate_top + 148 mm], align: center)
+    n80 = text("80", height: 4 mm, font: bold, at: [-col_y + 3.2 mm, plate_top + 168 mm], align: center)
+  }
+  scale_marks = cut(scale_plan, depth: 0.5 mm)
+
+  frame world_seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame rail = place(origin: [0, col_y, plate_top], z: [0, 0, 1], x: [1, 0, 0])
+  frame plate_seat = place(origin: [0, 0, pocket_floor], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(foot.bottom, at: [0, 0])
+}

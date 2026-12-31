@@ -1,0 +1,78 @@
+partdown 3
+part "Ponte luci LED" {
+  use base = part("base.part")
+  material "PETG"
+  color "#ece7db"
+  made by print(walls: 3, infill: 20)
+  or made by print, material "PLA", warning "Tieni i LED al minimo: il PLA si ammorbidisce verso i 55 °C"
+
+  param strip_w = 8 mm in 5..10 mm "Larghezza striscia COB"
+  param strip_room = 62 mm in 50..64 mm "Lunghezza sede striscia"
+  param slide_gap = 0.25 mm in 0.15..0.5 mm "Gioco sulla colonna per lato"
+
+  // Heights are measured from the underside of the base
+  let top = 64 mm
+  let in_x = base.col_w / 2 + slide_gap
+  let in_y = base.col_d / 2 + slide_gap
+  let y0 = base.col_y
+  // Middle of the strip's seat. It looks down at the resistor at 45 degrees
+  let fx = 50.5 mm
+  let fz = 54.5 mm
+  let c = sqrt(0.5)
+  let deep = 1.4 mm
+  let half_seat = strip_w / 2 + 0.3 mm
+
+  // Bridge that joins the two lights behind the microscope
+  sketch bridge_plan on xy(56 mm) {
+    plate = rect(124 mm, 35.75 mm, center: [0, 52.125 mm], corner: 4 mm)
+    tail = rect(20 mm, 14 mm, center: [0, 69 mm], corner: 3 mm)
+    outline = round(plate + tail, 2 mm)
+  }
+  bridge = extrude(bridge_plan, top - 56 mm)
+
+  // Collar that keeps the bridge straight on the column
+  sketch collar_plan on xy(36 mm) { outline = rect(49.2 mm, 2 * (in_y + 4.5 mm), center: [0, y0], corner: 3 mm) }
+  collar = extrude(collar_plan, 24 mm)
+
+  // Two legs stand on the base beside the column's root, so no screw is needed
+  sketch leg_plan on xy(base.thick) { legs = repeat(rect(6 mm, 20 mm, corner: 1.5 mm), at: [[-21.6 mm, y0], [21.6 mm, y0]]) }
+  legs = extrude(leg_plan, 40 mm)
+
+  // Light bars. The inner lip hides the LEDs from the lens
+  sketch bar_plan on xz(-40 mm) {
+    bar = polygon([[41 mm, top], [62 mm, top], [62 mm, 54 mm], [57.5 mm, 49.4 mm],
+      [fx + c * (6 mm - deep), fz - c * (6 mm + deep)], [fx - c * (6 mm + deep), fz + c * (6 mm - deep)], [41 mm, 57 mm]])
+    outline = bar + mirror(bar, across: y)
+  }
+  bars = extrude(bar_plan, 74 mm)
+
+  // Opening for the column
+  sketch bore_plan on xy(top) { outline = rect(2 * in_x, 2 * in_y, center: [0, y0], corner: base.col_r + slide_gap) }
+  bore = cut(bore_plan, depth: 40 mm)
+
+  // Seats that the adhesive strips stick into
+  sketch seat_plan on xz(strip_room - 33 mm) {
+    seat = polygon([[fx - c * half_seat, fz + c * half_seat], [fx + c * half_seat, fz - c * half_seat],
+      [fx + c * (half_seat - 9 mm), fz - c * (half_seat + 9 mm)], [fx - c * (half_seat + 9 mm), fz + c * (half_seat - 9 mm)]])
+    outline = seat + mirror(seat, across: y)
+  }
+  seats = cut(seat_plan, depth: strip_room)
+
+  // Wire channel, open below: from both strips to the back
+  sketch wire_plan on xy(60.5 mm) {
+    wires = stroke([[-fx, 30 mm], [-fx, 65 mm], [fx, 65 mm], [fx, 30 mm]], width: 4 mm) + stroke([[0, 65 mm], [0, 80 mm]], width: 4 mm)
+  }
+  wire_channel = cut(wire_plan, depth: 14 mm)
+
+  // Holes for a small cable tie that takes the pull of the USB lead
+  sketch tie_plan on xy(top) { ties = repeat(slot(from: [0, -1 mm], to: [0, 1 mm], width: 3 mm), at: [[-5 mm, 71 mm], [5 mm, 71 mm]]) }
+  tie_holes = cut(tie_plan, depth: 10 mm)
+
+  // Relief for the spread first layer, since this side is printed on the bed
+  bore_rim = chamfer(edges(bore.walls, bridge.top), 0.6 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame right_led = place(origin: [fx, 0, fz], z: [-1, 0, -1], x: [0, 1, 0])
+  frame left_led = place(origin: [-fx, 0, fz], z: [1, 0, -1], x: [0, 1, 0])
+  frame print_bed = place(bridge.top, at: [0, 0])
+}

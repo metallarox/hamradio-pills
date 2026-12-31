@@ -1,0 +1,84 @@
+partdown 3
+part "Cursore portamicroscopio" {
+  use base = part("base.part")
+  material "PLA"
+  color "#e2703a"
+  made by print(walls: 4, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+
+  // rough: the diameter is estimated from photos. The V also takes 28 to 40 mm
+  param scope_d = 35 mm in 28..40 mm "Diametro microscopio"
+  param slide_gap = 0.25 mm in 0.15..0.5 mm "Gioco sulla colonna per lato"
+  param wall = 4.5 mm in 3..7 mm "Spessore pareti"
+  param strap_w = 12 mm in 6..14 mm "Altezza asola fascetta"
+
+  // Heights are measured from the lens tip
+  let top = 90 mm
+  let low = 45 mm
+  let vee_low = 64 mm
+  let in_x = base.col_w / 2 + slide_gap
+  let in_y = base.col_d / 2 + slide_gap
+  // why: fixed at the 35 mm apex, so other diameters only shift the lens by a little
+  let apex = 17.5 mm * sqrt(2)
+  let pad = 12 mm
+  let screw_z = 67 mm
+  let axle_z = 67 mm
+  let in_back = base.col_y + in_y
+
+  // Sleeve round the column, with a thick side for the screw thread
+  sketch sleeve_plan on xy(low) {
+    ring = rect(2 * (in_x + wall), 2 * (in_y + wall), center: [0, base.col_y], corner: 5 mm)
+    boss = rect(in_x + pad, 22 mm, center: [(in_x + pad) / 2, base.col_y], corner: 3 mm)
+    bore = rect(2 * in_x, 2 * in_y, center: [0, base.col_y], corner: base.col_r + slide_gap)
+    outline = round(ring + boss, 2 mm) - bore
+  }
+  sleeve = extrude(sleeve_plan, top - low)
+
+  // Housing for the pinion, behind the column
+  sketch housing_plan on xy(axle_z - 12 mm) {
+    back = rect(41 mm, base.axle_y + 11 mm - in_back, center: [-3.5 mm, (base.axle_y + 11 mm + in_back) / 2], corner: [0, 0, 3 mm, 3 mm])
+    cheek = rect(11 mm, 25 mm, center: [-18.5 mm, base.axle_y + 11 mm - 12.5 mm], corner: 3 mm)
+    outline = back + cheek
+  }
+  housing = extrude(housing_plan, top - axle_z + 12 mm)
+
+  // V cradle: it holds the body from behind, clear of the button and wheel
+  sketch cradle_plan on xy(vee_low) {
+    block = rect(38 mm, 26 mm, center: [0, 23 mm], corner: 3 mm)
+    vee = polygon([[0, apex], [-40 mm, apex - 40 mm], [40 mm, apex - 40 mm]])
+    outline = block - vee
+  }
+  cradle = extrude(cradle_plan, top - vee_low)
+
+  // Slot for a hook-and-loop strap or a cable tie
+  sketch strap_plan on yz { slot_shape = rect(4 mm, strap_w, center: [30 mm, top - 3 mm - strap_w / 2], corner: 1 mm) }
+  strap_slot = cut(strap_plan)
+
+  // Reliefs for the edges on the bed and for the way onto the column
+  bore_top = chamfer(edges(sleeve.top, sleeve.side(bore.left) + sleeve.side(bore.right) + sleeve.side(bore.bottom) + sleeve.side(bore.top)), 0.6 mm)
+
+  // Seat for the pinion's journal, wide enough for its teeth to go in from the left
+  sketch journal_plan on yz(5.5 mm) { journal = circle(d: 16.8 mm, center: [base.axle_y, axle_z]) }
+  journal_bore = cut(journal_plan, depth: 40 mm)
+
+  // Seat for the far end of the pinion
+  sketch pin_plan on yz(17.5 mm) { pin = circle(d: 8.6 mm, center: [base.axle_y, axle_z]) }
+  pin_bore = cut(pin_plan, depth: 14 mm)
+
+  // Printed thread for the thumb screw, with room for printer error
+  frame screw_axis = place(origin: [in_x + pad, base.col_y, screw_z], z: [1, 0, 0], x: [0, 1, 0])
+  screw_bore = hole(screw_axis, at: [0, 0], d: 11.7 mm, depth: pad + 1 mm)
+  screw_thread = thread(screw_bore.wall, pitch: 3 mm, from: sleeve.right)
+
+  // Pocket for the friction spring between the screw and the column
+  sketch spring_plan on yz(in_x + 2.2 mm) { pocket = rect(12.6 mm, 28.6 mm, center: [base.col_y, screw_z], corner: 1 mm) }
+  spring_pocket = cut(spring_plan, depth: 6 mm)
+
+  frame rail = place(origin: [0, base.col_y, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame scope_seat = place(origin: [0, apex - scope_d / 2 * sqrt(2), 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame strap_seat = place(origin: [0, 0, top - 3 mm - strap_w / 2], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_tip = place(origin: [base.col_w / 2 + 2 mm, base.col_y, screw_z], z: [1, 0, 0], x: [0, cos(240 deg), sin(240 deg)])
+  frame axle = place(origin: [0, base.axle_y, axle_z], z: [1, 0, 0], x: [0, -1, 0])
+  frame spring_seat = place(origin: [base.col_w / 2, base.col_y, screw_z], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(sleeve.top, at: [0, 0])
+}

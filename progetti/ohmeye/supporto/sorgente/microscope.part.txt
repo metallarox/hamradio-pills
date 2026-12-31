@@ -1,0 +1,36 @@
+partdown 3
+part "Microscopio USB" {
+  mass 110 g
+  color "#1b1b1d"
+  bought
+
+  // rough: every size is estimated from photos with a ruler
+  sketch profile on xz { half = polygon([[0, 0], [9.5 mm, 0], [14.5 mm, 21 mm], [16 mm, 21.2 mm], [17 mm, 61 mm], [17.5 mm, 61.5 mm], [17.5 mm, 90 mm], [15.5 mm, 106 mm], [11 mm, 119 mm], [4 mm, 119.5 mm], [3.5 mm, 131 mm], [0, 131 mm]]) }
+  body = revolve(profile, axis: y)
+  color body.side(edge[1]) "#cfdde2"
+  color body.side(edge[0]) "#cfdde2"
+
+  // Chrome ring
+  sketch ring_plan on xy(90 mm) { outline = circle(d: 35.3 mm) }
+  chrome = extrude(ring_plan, 1 mm)
+  color chrome.sides "#c9ccd0"
+
+  // Focus wheel
+  sketch wheel_plan on xy(35 mm) { outline = rect(17 mm, 6 mm, center: [0, -14.7 mm], corner: 1.5 mm) }
+  wheel = extrude(wheel_plan, 22 mm)
+  color wheel.sides "#a9988f"
+
+  // Side clips, which must stay clear of the cradle
+  sketch clip_plan on yz { outline = rect(6 mm, 22 mm, center: [0, 60 mm], corner: 1 mm) + rect(3 mm, 4 mm, center: [0, 60 mm]) }
+  clips = extrude(clip_plan, 48 mm, both: true)
+  color clips.left "#dfe6e8"
+  color clips.right "#dfe6e8"
+
+  // LED button
+  frame button_axis = place(origin: [-14.5 mm, -5.3 mm, 73 mm], z: [-0.94, -0.342, 0])
+  sketch button_plan on button_axis { outline = circle(d: 6 mm) }
+  button = extrude(button_plan, 3.5 mm)
+  color button.end "#c9ccd0"
+
+  frame tip = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

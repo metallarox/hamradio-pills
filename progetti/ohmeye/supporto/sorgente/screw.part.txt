@@ -1,0 +1,25 @@
+partdown 3
+part "Pomello a vite" {
+  material "PLA"
+  color "#ece7db"
+  made by print(walls: 5, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+
+  param knob_d = 28 mm in 22..34 mm "Diametro pomello"
+  let reach = 17 mm
+
+  // Threaded shank, whose flat tip presses on the column
+  sketch shank_plan on xy { outline = circle(d: 14 mm) }
+  shank = extrude(shank_plan, reach + 1 mm)
+  tip = chamfer(edges(shank.bottom, shank.sides), 2 mm)
+
+  // Lobed grip
+  sketch knob_plan on xy(reach) { outline = round(circle(d: knob_d) - spin(circle(d: 9 mm, center: [knob_d / 2 + 2 mm, 0]), count: 7), 1.5 mm) }
+  knob = extrude(knob_plan, 11 mm)
+  knob_rim = chamfer(edges(knob.top, knob.sides), 1 mm)
+
+  turns = thread(shank.sides, pitch: 3 mm, length: 14 mm, from: shank.bottom)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(knob.top, at: [0, 0])
+}

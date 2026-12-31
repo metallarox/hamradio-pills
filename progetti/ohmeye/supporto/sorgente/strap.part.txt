@@ -1,0 +1,13 @@
+partdown 3
+part "Fascetta a strappo 10 mm" {
+  material "Nylon strap" (density: 700 kg/m3)
+  color "#3d7f8c"
+  bought
+
+  // rough: drawn closed round a 35 mm body
+  sketch plan on xy {
+    band = stroke([0, 30 mm], line([-19.9 mm, 30 mm]), line([-19.9 mm, 10 mm]), line([-18.3 mm, 0]), arc([18.3 mm, 0], through: [0, -18.3 mm]), line([19.9 mm, 10 mm]), line([19.9 mm, 30 mm]), line([-0.1 mm, 30 mm]), width: 1.4 mm)
+  }
+  band = extrude(plan, 10 mm, both: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

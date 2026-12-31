@@ -1,0 +1,33 @@
+partdown 3
+assembly "Supporto microscopio OhmEye" {
+  use base = part("base.part")
+  use plate = part("plate.part")
+  use slider = part("slider.part")
+  use screw = part("screw.part")
+  use microscope = part("microscope.part")
+  use strap = part("strap.part")
+
+  use lamp = part("lamp.part")
+  use led_right = part("cob.part")
+  use led_left = part("cob.part")
+
+  use pinion = part("pinion.part")
+  use brake = part("brake.part")
+
+  joint plate_joint = fixed(base.plate_seat, plate.seat, same_way: true)
+  // The value is the lens distance from the plate
+  joint height = prismatic(base.rail, slider.rail, limit: 15..80 mm, at: 55 mm, same_way: true)
+  // One full turn of the knob moves the microscope by 39.3 mm
+  joint drive = revolute(slider.axle, pinion.axle, follows: height, per_turn: base.teeth * base.rack_pitch, at: 0 deg, same_way: true)
+  joint brake_joint = fixed(slider.spring_seat, brake.seat, same_way: true)
+  joint screw_joint = fixed(slider.screw_tip, screw.seat, same_way: true)
+  joint scope_joint = fixed(slider.scope_seat, microscope.tip, same_way: true)
+  joint strap_joint = fixed(slider.strap_seat, strap.seat, same_way: true)
+
+  joint lamp_joint = fixed(base.world_seat, lamp.seat, same_way: true)
+  joint led_right_joint = fixed(lamp.right_led, led_right.back_face, same_way: true)
+  joint led_left_joint = fixed(lamp.left_led, led_left.back_face, same_way: true)
+
+  fit screw_thread = threaded(screw, slider)
+  check no_collisions()
+}

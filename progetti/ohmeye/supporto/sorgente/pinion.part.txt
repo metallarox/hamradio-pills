@@ -1,0 +1,39 @@
+partdown 3
+part "Manopola con pignone" {
+  use base = part("base.part")
+  material "PLA"
+  color "#ece7db"
+  made by print(walls: 5, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+
+  param knob_d = 44 mm in 36..50 mm "Diametro manopola"
+
+  // z runs along the axle, and 0 is the middle of the rack
+  sketch knob_plan on xy(-37 mm) { outline = round(circle(d: knob_d) - spin(circle(d: 8 mm, center: [knob_d / 2 + 2 mm, 0]), count: 14), 1 mm) }
+  knob = extrude(knob_plan, 12 mm)
+  knob_rim = chamfer(edges(knob.bottom, knob.sides), 1 mm)
+
+  // Journal that turns in the slider's left cheek
+  sketch journal_plan on xy(-26 mm) { outline = circle(d: 16.2 mm) }
+  journal = extrude(journal_plan, 12.7 mm)
+
+  // Neck that passes behind the column
+  sketch neck_plan on xy(-14 mm) { outline = circle(d: 10 mm) }
+  neck = extrude(neck_plan, 18 mm)
+
+  // Teeth that run in the rack
+  sketch gear_plan on xy(-7 mm) { outline = gear(base.teeth, module: base.rack_m, shift: base.pinion_shift, backlash: 0.15 mm) }
+  gear_teeth = extrude(gear_plan, 11 mm)
+
+  // why: 45 degree run-in, so the teeth print without supports
+  sketch run_in on xz { ring = polygon([[5 mm, -7.1 mm], [12 mm, -7.1 mm], [12 mm, -0.1 mm]]) }
+  run_in_cut = cut(run_in, axis: y)
+
+  // End pin that runs in the right side
+  sketch pin_plan on xy(3 mm) { outline = circle(d: 8 mm) }
+  pin = extrude(pin_plan, 13 mm)
+  pin_tip = chamfer(edges(pin.top, pin.sides), 1 mm)
+
+  frame axle = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(knob.bottom, at: [0, 0])
+}

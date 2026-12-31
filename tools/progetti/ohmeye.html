@@ -5,7 +5,7 @@
 <p>Marrone o rosso? Oro o giallo? Su una resistenza piccola le bande si leggono male, e basta un colore sbagliato per confondere 1 kΩ con 10 kΩ.</p>
 <p><b>OhmEye</b> guarda la resistenza con un <b>microscopio USB</b>: trova il corpo, separa le bande, prova tutte le letture plausibili nei due versi e mostra la più probabile, con le alternative e quanto è sicuro.</p>
 <p>È scritto in Python, con l'interfaccia in inglese. Le immagini restano sul tuo computer.</p>
-<div class="btns"><a class="btn primary" href="download/OhmEye-1.0-source.zip" download>⬇ OhmEye 1.0 (ZIP)</a></div>
+<div class="btns"><a class="btn primary" href="download/OhmEye-1.0-source.zip" download>⬇ OhmEye 1.0 (ZIP)</a><a class="btn ghost" href="#supporto">Il supporto in 3D ↓</a></div>
 <p class="vnote">Versione <b>1.0</b> del 26 dicembre 2026, la prima. Il riconoscimento è stato provato su <b>foto reali</b> e su immagini simulate; l'interfaccia, finora, solo con una <b>telecamera simulata</b>. I valori importanti controllali sempre con il multimetro.</p>
 </div>
 <a class="prj-hero" href="img/lettura.png" target="_blank" rel="noopener"><img src="img/lettura.png" alt="OhmEye legge 1 kΩ 5% su una resistenza marrone, nero, rosso, oro"></a></div>
@@ -70,4 +70,88 @@
 <tr><td><b>Altri componenti</b></td><td>Per ora legge solo resistenze a bande, una alla volta.</td></tr>
 <tr><td><b>Windows e macOS</b></td><td>Non ancora provato. I controlli dell'immagine ci sono solo su Linux.</td></tr></table>
 <div class="btns"><a class="btn primary" href="download/OhmEye-1.0-source.zip" download>⬇ Scarica OhmEye 1.0</a></div>
+</div></section>
+
+<section class="prj"><div class="wrap">
+<h2 id="supporto">Il supporto da stampare in 3D</h2>
+<p>Tenere il microscopio in mano è il modo migliore per leggere male. Questo supporto lo tiene fermo sopra una <b>piazzola</b>, sempre con la stessa luce: così i colori imparati restano validi da una resistenza all'altra.</p>
+<div class="v3d" data-base="3d/" data-cam="-330,-440,250" data-target="0,10,112" data-cut="1,0,0" data-parts='[{"id":"base","file":"base.stl","color":"#d8d2c2","rough":0.6},{"id":"piazzola","file":"piazzola.stl","color":"#2b2c2e","explode":22},{"id":"luci","file":"luci.stl","color":"#c9d3da","explode":45},{"id":"cob","file":"cob.stl","color":"#f6dc7a","explode":45,"rough":0.4},{"id":"cursore","file":"cursore.stl","color":"#e2703a","explode":95},{"id":"manopola","file":"manopola.stl","color":"#d8d2c2","explode":95,"noclip":true},{"id":"vite","file":"vite.stl","color":"#d8d2c2","explode":95,"noclip":true},{"id":"molla","file":"molla.stl","color":"#3d7f8c","explode":95,"noclip":true},{"id":"microscopio","file":"microscopio.stl","color":"#24262b","explode":95,"rough":0.35,"noclip":true},{"id":"fascetta","file":"fascetta.stl","color":"#3d7f8c","explode":95,"noclip":true}]'>
+<div class="v3d-stage"><img class="v3d-fallback" src="img/supporto.png" alt="Il supporto con il microscopio, la piazzola e le luci laterali"><div class="v3d-loading">caricamento del modello 3D…</div></div>
+<div class="v3d-bar"><button class="v3d-mounted">Montato</button><button class="v3d-exploded">Esploso</button><button class="v3d-play">▶ Montaggio</button><button class="v3d-cut">Sezione</button><button class="v3d-rotate">Rotazione</button><button class="v3d-home">Vista iniziale</button>
+<label class="v3d-sl">esploso <input type="range" class="v3d-explode" min="0" max="100" value="0"></label></div>
+<div class="v3d-legend">
+<label><input type="checkbox" value="microscopio,fascetta" checked><i style="background:#24262b"></i>microscopio</label>
+<label><input type="checkbox" value="cursore,manopola,vite,molla" checked><i style="background:#e2703a"></i>cursore e comandi</label>
+<label><input type="checkbox" value="luci,cob" checked><i style="background:#c9d3da"></i>ponte luci</label>
+<label><input type="checkbox" value="piazzola" checked><i style="background:#2b2c2e"></i>piazzola</label>
+<label><input type="checkbox" value="base" checked><i style="background:#d8d2c2"></i>base</label></div>
+<p class="vnote">Trascina per ruotare, rotella o due dita per lo zoom. <b>Sezione</b> mostra la cremagliera nella colonna. Microscopio e strisce LED sono sagome indicative.</p>
+</div>
+<div class="btns"><a class="btn primary" href="download/OhmEye_supporto_1.0.zip" download>⬇ Supporto 1.0 (3MF, STL, STEP)</a><a class="btn ghost" href="supporto/3mf/supporto_PLA.3mf" download>⬇ 3MF in PLA</a><a class="btn ghost" href="supporto/3mf/luci_e_molla_PETG.3mf" download>⬇ 3MF in PETG</a><a class="btn ghost" href="https://github.com/metallarox/hamradio-pills/blob/main/progetti/ohmeye/supporto/LEGGIMI.md" target="_blank" rel="noopener">Materiale e montaggio</a></div>
+
+<h3>I pezzi, uno per uno</h3>
+<div style="overflow-x:auto"><table><tr><th>Pezzo</th><th>A cosa serve</th></tr>
+<tr><td><b>Base con colonna</b></td><td>Un pezzo solo, 120 × 120 mm e alta 184. Dietro la colonna ci sono i denti della cremagliera; di lato una scala incisa dice quanti millimetri ci sono tra la punta del microscopio e la piazzola. In cima c'è un incavo per il cavo USB, così non tira sul microscopio.</td></tr>
+<tr><td><b>Cursore</b></td><td>Scorre sulla colonna con 0,25 mm di gioco per lato. Davanti ha una <b>culla a V</b>: un cilindro appoggiato in una V tocca sempre lungo due righe, quindi resta diritto anche se il diametro cambia un po'. Una fascetta lo tiene fermo.</td></tr>
+<tr><td><b>Manopola con pignone</b></td><td>Manopola, perno e ruota da 10 denti in un pezzo solo. I denti lavorano dentro una scanalatura chiusa ai lati, che impedisce alla manopola di sfilarsi.</td></tr>
+<tr><td><b>Vite e molla di attrito</b></td><td>Regolano la durezza del movimento e bloccano l'altezza.</td></tr>
+<tr><td><b>Piazzola</b></td><td>90 × 60 mm, si toglie con un dito. Da un lato una scanalatura a V mette la resistenza in asse sotto la lente; girandola c'è una faccia piana per i pezzi più grossi.</td></tr>
+<tr><td><b>Ponte luci</b></td><td>Porta le due strisce LED. Si infila sulla colonna e poggia sulla base, senza viti: le luci restano sempre alla stessa distanza dalla resistenza, anche quando alzi il microscopio.</td></tr></table></div>
+
+<h3 id="stampa-supporto">La prima stampa</h3>
+<video class="ice-video" style="display:block;width:100%;max-width:960px;height:auto;border-radius:14px" controls muted loop playsinline preload="none" poster="img/supporto_stampa.jpg" width="960" height="540" aria-label="Time lapse della stampa 3D del supporto in plastica bianca, dai primi strati alla colonna finita"><source src="img/supporto_stampa.mp4" type="video/mp4"></video>
+<p class="skcap">Time lapse della stampa su Bambu Lab X2D, 20 secondi, senza audio.</p>
+<div class="gallery">
+<a href="img/supporto_pignone.jpg" target="_blank" rel="noopener"><img src="img/supporto_pignone.jpg" alt="Manopola con pignone, vite di blocco e cursore sul piatto della stampante" loading="lazy"><span>Manopola, vite e cursore a metà stampa. La manopola nasce in piedi, con i denti verso l'alto.</span></a>
+<a href="img/supporto_stampa.jpg" target="_blank" rel="noopener"><img src="img/supporto_stampa.jpg" alt="La base con la colonna finita sul piatto della stampante" loading="lazy"><span>La colonna finita, con la scala incisa. Dietro c'è il supporto ad albero.</span></a>
+</div>
+<p>I cinque pezzi principali stanno su un solo piatto. In questa stampa si vede un <b>supporto ad albero dietro la colonna</b>: il progetto non lo prevede, perché i vani della cremagliera sono chiusi ai lati e il loro soffitto si stampa come un ponte corto, di 13 mm. Se lo usi, pulisci bene i denti prima di montare il cursore.</p>
+<div style="overflow-x:auto"><table><tr><th>Piatto</th><th>Pezzi</th><th>Materiale</th><th>Stima di Bambu Studio</th></tr>
+<tr><td>Supporto</td><td>base, cursore, manopola, vite, piazzola</td><td>PLA</td><td>circa 209 g, 4 h 45 min</td></tr>
+<tr><td>Luci e molla</td><td>ponte luci, molla di attrito</td><td>PETG, perché i LED scaldano e la molla deve restare elastica</td><td>circa 52 g, 1 h 45 min</td></tr></table></div>
+<p class="vnote">I progetti 3MF sono pronti per X2D con ugello da 0,4 mm; per le altre stampanti ci sono gli STL. Le misure del microscopio sono <b>stimate da foto</b>: qui è da 35 mm e la culla è disegnata per 28-40 mm. Misura il tuo prima di stampare. La piazzola conviene <b>nera opaca</b>: fa anche da fondo uniforme per OhmEye.</p>
+</div></section>
+
+<section class="vezzo" id="supporto-come"><div class="wrap">
+<span class="kicker">Approfondimento</span>
+<h2>Perché il supporto è fatto così</h2>
+<p class="lead2">Due cose rovinano una lettura al microscopio: la mano che trema e la lampada che si specchia nella vernice.</p>
+<div class="mgrid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))"><div style="min-width:0">
+<h3>1 · Dal giro ai millimetri</h3>
+<p>La cremagliera è una ruota dentata srotolata su una retta. A ogni giro il pignone percorre la sua circonferenza primitiva, che dipende solo dal modulo <i>m</i> e dal numero di denti <i>z</i>:</p>
+<div class="nl-eq">corsa = π · m · z<br>= π · 1,25 · 10 ≈ 39,3 mm a giro</div>
+<p>La manopola è larga 44 mm, quindi il bordo fa circa 138 mm a giro. Spostando il dito di 1 mm il microscopio si muove di <b>0,28 mm</b>: la manopola grande demoltiplica il gesto.</p>
+<div class="nl-eq">39,3 / (π · 44) ≈ 0,28</div>
+</div><div style="min-width:0">
+<h3>2 · Pochi denti, ma corretti</h3>
+<p>Meno denti vuol dire meno corsa a giro, quindi più precisione. Sotto i 17, però, un dente normale viene scavato alla base e si indebolisce. Qui il profilo è <b>spostato verso l'esterno</b> di 0,4 moduli, che a 10 denti evita quasi del tutto il problema.</p>
+<h3>3 · E il gioco tra i denti?</h3>
+<p>Un po' ce n'è sempre, altrimenti una coppia stampata si impunta. Il peso del microscopio però spinge sempre verso il basso e tiene i denti appoggiati <b>dallo stesso lato</b>. Per la messa a fuoco conviene arrivare in posizione sempre salendo.</p>
+</div></div>
+<h3>4 · Una vite che regola l'attrito</h3>
+<p>Una vite che preme direttamente sulla colonna passa da libera a bloccata in pochi gradi. In mezzo c'è quindi una <b>lamina elastica</b>, spessa 1,2 mm, che può flettersi di 0,8 mm. Con il passo della vite di 3 mm fa circa <b>un quarto di giro</b> di regolazione, dal morbido al duro. Oltre, la lamina è a fondo corsa e la vite blocca.</p>
+<a href="img/supporto_attrito.svg" target="_blank" rel="noopener"><img src="img/supporto_attrito.svg" alt="La molla di attrito in tre stati: morbido, duro e bloccato" loading="lazy" style="width:100%;max-width:860px;display:block;margin:18px 0"></a>
+<h3>5 · Da dove far arrivare la luce</h3>
+<p>Il corpo della resistenza è un cilindro lucido. Se la lampada sta <b>di fianco</b>, c'è sempre una riga della superficie inclinata nel modo giusto per rimandarla nell'obiettivo: è il riflesso bianco che copre i colori. Se la luce arriva <b>dai due capi</b>, il riflesso prosegue verso il capo opposto e la lente non lo vede.</p>
+<a href="img/supporto_luce.svg" target="_blank" rel="noopener"><img src="img/supporto_luce.svg" alt="A sinistra la luce di fianco si riflette nella lente; a destra la luce dai due capi si riflette verso il lato opposto" loading="lazy" style="width:100%;max-width:860px;display:block;margin:18px 0"></a>
+<h3>6 · Quale striscia LED</h3>
+<div style="overflow-x:auto"><table><tr><th>Scelta</th><th>Perché</th></tr>
+<tr><td><b>COB, non LED singoli</b></td><td>Fa una riga di luce continua, senza i puntini che si specchiano nella vernice.</td></tr>
+<tr><td><b>Bianco neutro, circa 4000 K</b></td><td>La luce calda ha poco blu e avvicina marrone, rosso e arancio; quella molto fredda spesso rende male i rossi.</td></tr>
+<tr><td><b>CRI 90 o più</b></td><td>Conta più della tinta: il bianco si corregge nel programma, un colore che manca nella luce non si recupera.</td></tr>
+<tr><td><b>Strisce uguali sui due lati</b></td><td>Due tinte diverse darebbero due colori alla stessa banda. Per lo stesso motivo spegni i LED del microscopio.</td></tr>
+<tr><td><b>5 V con dimmer</b></td><td>Basta una presa USB. Se nell'immagine scorrono bande scure è la regolazione a impulsi del dimmer: alza la luce e abbassa l'esposizione.</td></tr></table></div>
+</div></section>
+
+<section class="prj"><div class="wrap">
+<h2 id="supporto-montaggio">Montare il supporto</h2>
+<div class="sc-steps">
+<div class="sc-step"><b>1</b><div><h4>Prepara le luci</h4><p>Incolla le due strisce nelle sedi del ponte e collegale <b>in parallelo</b>, con i fili nel canale sotto. Isola le saldature e ferma il cavo con una fascetta.</p></div></div>
+<div class="sc-step"><b>2</b><div><h4>Infila il ponte</h4><p>Dall'alto, fino ad appoggiare le due gambe sulla base. Va messo <b>prima</b> del cursore.</p></div></div>
+<div class="sc-step"><b>3</b><div><h4>Arma il cursore</h4><p>Molla nella tasca, con i piedini verso la colonna; manopola nel foro, dal lato sinistro.</p></div></div>
+<div class="sc-step"><b>4</b><div><h4>Aggancia i denti</h4><p>Fai scendere il cursore e gira la manopola quando il pignone tocca la cremagliera. Poi avvita la vite a destra.</p></div></div>
+<div class="sc-step"><b>5</b><div><h4>Metti il microscopio</h4><p>Appoggialo nella V e stringi la fascetta sopra il pulsante, sotto l'anello cromato.</p></div></div>
+<div class="sc-step"><b>6</b><div><h4>Regola e calibra</h4><p>Metti a fuoco, blocca la vite, accendi i LED e <b>rifai il bianco</b> in OhmEye. Dopo dieci minuti tocca il ponte: deve essere al più tiepido.</p></div></div>
+</div>
+<div class="btns"><a class="btn primary" href="download/OhmEye_supporto_1.0.zip" download>⬇ Supporto 1.0 (3MF, STL, STEP)</a><a class="btn ghost" href="supporto/3mf/supporto_PLA.3mf" download>⬇ 3MF in PLA</a><a class="btn ghost" href="supporto/3mf/luci_e_molla_PETG.3mf" download>⬇ 3MF in PETG</a><a class="btn ghost" href="https://github.com/metallarox/hamradio-pills/blob/main/progetti/ohmeye/supporto/LEGGIMI.md" target="_blank" rel="noopener">Materiale e montaggio</a></div>
 </div></section>

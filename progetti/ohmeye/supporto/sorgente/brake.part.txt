@@ -1,0 +1,18 @@
+partdown 3
+part "Molla di attrito" {
+  material "PETG"
+  color "#3d7f8c"
+  made by print(walls: 4, infill: 100)
+  or made by print(walls: 4, infill: 100), material "PLA", warning "Col tempo perde elasticità"
+
+  param leaf = 1.2 mm in 1..1.4 mm "Spessore lamina"
+
+  // The two feet touch the column, and the screw bends the middle toward it.
+  // After 0.8 mm the middle touches too, and then the screw locks
+  sketch side_view on xz(-6 mm) {
+    outline = polygon([[0, -14 mm], [0.8 mm + leaf, -14 mm], [0.8 mm + leaf, 14 mm], [0, 14 mm], [0, 11 mm], [0.8 mm, 10.2 mm], [0.8 mm, -10.2 mm], [0, -11 mm]])
+  }
+  spring = extrude(side_view, 12 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(spring.front, at: [0, 0])
+}

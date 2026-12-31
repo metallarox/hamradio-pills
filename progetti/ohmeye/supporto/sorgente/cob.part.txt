@@ -1,0 +1,13 @@
+partdown 3
+part "Striscia LED COB 5 V, 50 mm" {
+  use lamp = part("lamp.part")
+  mass 1.5 g
+  color "#f4e3a0"
+  bought
+
+  // rough: typical strip. The length changes with the maker's cutting step
+  param length = 50 mm in 25..60 mm "Lunghezza"
+  sketch plan on xy { outline = rect(length, lamp.strip_w) }
+  strip = extrude(plan, 1.2 mm)
+  frame back_face = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

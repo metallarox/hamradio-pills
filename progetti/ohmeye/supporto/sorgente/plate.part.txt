@@ -1,0 +1,24 @@
+partdown 3
+part "Piazzola resistenze" {
+  use base = part("base.part")
+  material "PLA"
+  color "#2b2c2e"
+  made by print(walls: 3, infill: 30)
+  or made by laser, material "Acrylic" (density: 1190 kg/m3)
+
+  param groove_w = 4 mm in 2..8 mm "Larghezza scanalatura"
+
+  // Sits 3 mm proud of the base. Turn it over for a flat side
+  sketch plan on xy { outline = rect(base.plate_w, base.plate_d, corner: 5 mm) }
+  plate = extrude(plan, 6 mm)
+
+  // 90 degree groove that brings the resistor to the middle of the view
+  sketch groove_plan on yz { vee = polygon([[-groove_w / 2 - 0.5 mm, 6.5 mm], [groove_w / 2 + 0.5 mm, 6.5 mm], [0, 6 mm - groove_w / 2]]) }
+  groove = cut(groove_plan)
+
+  // Both faces can go down, so both rims are relieved
+  rims = chamfer(edges(plate.bottom, plate.sides), 0.6 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(plate.bottom, at: [0, 0])
+}
