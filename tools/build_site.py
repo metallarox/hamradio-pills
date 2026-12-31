@@ -377,8 +377,8 @@ PROJECTS=[
   tags=["attenuatore","HP 33304","HP 33305","DRV8871","74HC595","ESP8266","Wemos","OLED","KiCad","Python","stampa 3D"],body="tools/progetti/step-attenuator.html"),
  dict(id="zetastomp",cat="musica",dir="progetti/zeta-stomp",title="Zeta Stomp · pedaliera MIDI per chitarra",img="prj-zetastomp.jpg",
   meta="ESP32-S3 · MIDI USB e BLE · Raspberry Pi · guitarix",repo="https://github.com/metallarox/hamradio-pills/tree/main/progetti/zeta-stomp",
-  intro="Una pedaliera per comandare gli effetti di guitarix su un Raspberry Pi: 16 pulsanti, 10 manopole che seguono l'effetto acceso, display e memoria FRAM, con MIDI via USB, Bluetooth e DIN. Con una pedaliera virtuale da provare, il firmware e un approfondimento animato su come nasce la distorsione.",
-  tags=["chitarra","MIDI","guitarix","Raspberry Pi","ESP32-S3","T-Display S3","BLE","FRAM","WS2812","distorsione"],body="tools/progetti/zeta-stomp.html"),
+  intro="Un progetto di IW3SMV: una pedaliera per comandare gli effetti di guitarix su un Raspberry Pi, con 16 pulsanti, 10 manopole che seguono l'effetto acceso, display e memoria FRAM, con MIDI via USB, Bluetooth e DIN. Con una pedaliera virtuale da provare, il firmware e un approfondimento animato su come nasce la distorsione. IV3HGA collabora al nuovo PCB e al contenitore stampato in 3D.",
+  tags=["IW3SMV","chitarra","MIDI","guitarix","Raspberry Pi","ESP32-S3","T-Display S3","BLE","FRAM","WS2812","distorsione"],body="tools/progetti/zeta-stomp.html"),
 ]
 PRJ_CATS=[("lab","Strumenti e laboratorio","Strumenti da banco e hardware: schede, schemi, modelli 3D e le misure."),
           ("sw","Software e utility","Programmi e piccoli strumenti software per il laboratorio e per il banco, da scaricare e usare."),
