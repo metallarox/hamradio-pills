@@ -63,7 +63,7 @@ function pedal(root){
       const g=s.querySelector(".tgt");g.style.transform=`rotate(${ang(t===null?0:t)}deg)`;
       s.setAttribute("aria-valuenow",pos[p]);s.setAttribute("aria-valuetext",(name||"libera")+" "+pos[p]+(off?"":eng[p]?", agganciata":", da agganciare a "+t));
       d.children[1].textContent=name&&name!=="-"?name:"–";
-      d.children[2].textContent=off?"non usata":eng[p]?pos[p]:pos[p]+" → "+t});
+      d.children[2].textContent=off?"libera":eng[p]?pos[p]:pos[p]+" → "+t});
     S.forEach((b,i)=>{const a=i>7?i-8===bank:on[i];b.classList.toggle("on",a);b.setAttribute("aria-pressed",a)});
     const l=on.map((o,i)=>o?FX[i]:0).filter(Boolean);
     $(".zs-lcd").innerHTML=`<b>Preset: ${PS[bank]}</b><span>Banco: CUSTOM</span><span>Effetti attivi:</span>`+(l.length?l.map(x=>`<span>${x}</span>`).join(""):'<span class="r">(nessuno)</span>')+`<span class="cy">${last[0]}: ${last[1]}</span>`;
