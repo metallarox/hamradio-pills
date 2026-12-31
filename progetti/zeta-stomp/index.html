@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zeta Stomp · pedaliera MIDI per chitarra · Progetti · Ham Radio Pills</title><meta name="description" content="Una pedaliera per comandare gli effetti di guitarix su un Raspberry Pi: 16 pulsanti, 10 manopole che seguono l&#x27;effetto acceso, display e memoria FRAM, con MIDI via USB, Bluetooth e DIN. Con una pedaliera virtuale da provare, il firmware e un approfondimento animato su come nasce la distorsione."><meta property="og:title" content="Zeta Stomp · pedaliera MIDI per chitarra · Progetti · Ham Radio Pills"><meta property="og:description" content="Una pedaliera per comandare gli effetti di guitarix su un Raspberry Pi: 16 pulsanti, 10 manopole che seguono l&#x27;effetto acceso, display e memoria FRAM, con MIDI via USB, Bluetooth e DIN. Con una pedaliera virtuale da provare, il firmware e un approfondimento animato su come nasce la distorsione.">
+<link rel="icon" href="../../assets/logo.png"><link rel="stylesheet" href="../../assets/site.css?v=08ea99f5"><script src="../../assets/theme.js?v=28624b13"></script><link rel="canonical" href="https://metallarox.github.io/hamradio-pills/progetti/zeta-stomp/"><meta property="og:url" content="https://metallarox.github.io/hamradio-pills/progetti/zeta-stomp/"><meta property="og:type" content="website"><meta property="og:site_name" content="Ham Radio Pills · IV3HGA"><meta property="og:image" content="https://metallarox.github.io/hamradio-pills/assets/logo.png"></head><body><nav class="topbar"><div class="wrap"><a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="">Ham Radio <span>Pills</span></a><div class="crumbs"><a href="../../index.html">Home</a> <span>›</span> <a href="../../progetti/index.html">Progetti</a> <span>›</span> <b>Zeta Stomp · pedaliera MIDI per chitarra</b></div><div class="menu"><a href="../../corso/index.html">Corso</a><a href="../../progetti/index.html">Progetti</a></div></div></nav>
+<header class="chero"><div class="wrap"><span class="kicker">Progetti · ESP32-S3 · MIDI USB e BLE · Raspberry Pi · guitarix</span><h1>Zeta Stomp · pedaliera MIDI per chitarra</h1><p class="lead">Una pedaliera per comandare gli effetti di guitarix su un Raspberry Pi: 16 pulsanti, 10 manopole che seguono l'effetto acceso, display e memoria FRAM, con MIDI via USB, Bluetooth e DIN. Con una pedaliera virtuale da provare, il firmware e un approfondimento animato su come nasce la distorsione.</p>
+<div class="tags dark"><span>chitarra</span><span>MIDI</span><span>guitarix</span><span>Raspberry Pi</span><span>ESP32-S3</span><span>T-Display S3</span><span>BLE</span><span>FRAM</span><span>WS2812</span><span>distorsione</span></div></div></header>
+<style>
+.zs,.zd{--zg:#5f9e00}html[data-theme=dark] .zs,html[data-theme=dark] .zd{--zg:#b4ff00}
+.zs-logo{width:340px;max-width:85%;display:block;margin:0 0 18px;border-radius:14px}
+.zs-box{background:linear-gradient(#f5f7f9,#dfe4ea);border:1px solid #c3cbd5;border-radius:14px;padding:18px;color:#1b2430;margin-top:14px}
+.zs-top{display:grid;grid-template-columns:230px 1fr;gap:20px;align-items:start}
+.zs-lcd{background:#05070c;color:#fff;border:8px solid #22262d;border-radius:8px;padding:9px 11px;font:12.5px/1.45 ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;min-height:178px;display:flex;flex-direction:column}.zs-lcd b{font-size:15px;margin-bottom:3px}.zs-lcd .cy{color:#4ff;margin-top:auto}.zs-lcd .r{color:#ff6a5a}
+.zs-knobs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 6px;text-align:center}
+.zs-k svg{width:58px;height:58px;touch-action:none;cursor:ns-resize;border-radius:50%;display:block;margin:auto}.zs-k svg:focus-visible{outline:3px solid #1593d1}.zs-k b{display:block;font-size:13px}.zs-k small{font-size:12px;color:#4a5564;font-variant-numeric:tabular-nums}
+.zs-k .ring{fill:none;stroke:#b7c0cb;stroke-width:3}.zs-k .rot,.zs-k .tgt{transform-origin:32px 32px}.zs-k .tgt{fill:#e07a00}.zs-k.ok .ring{stroke:#4f9a10}.zs-k.ok .tgt,.zs-k.off .tgt{display:none}.zs-k.off{opacity:.45}
+.zs-sw{display:grid;grid-template-columns:repeat(8,1fr);gap:14px 6px;margin-top:18px}
+.zs-f{background:none;border:0;padding:4px 0;cursor:pointer;color:#1b2430;font:600 12.5px/1.2 inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;touch-action:manipulation}.zs-f i{width:13px;height:13px;border-radius:50%;background:#ff4a3a;box-shadow:0 0 9px #ff4a3a}.zs-f.on i{background:#2fe37a;box-shadow:0 0 11px #2fe37a}
+.zs-f u{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff,#b9bfc7 45%,#767d87);border:3px solid #8d949e}.zs-f:active u{transform:scale(.93)}.zs-f:focus-visible{outline:3px solid #1593d1;border-radius:8px}
+.zs-menu{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}.zs-menu button{border:1px solid var(--line);background:var(--ice);color:var(--ink);border-radius:9px;padding:9px 14px;font:600 14px inherit;font-family:inherit;cursor:pointer}.zs-menu button:disabled{opacity:.45;cursor:default}
+.zs-own{font-weight:600}.zs-log{margin-top:12px;background:#0a1a2e;color:#c9d6e6;border-radius:10px;padding:12px 14px;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;height:190px;overflow:hidden}.zs-log b{color:#b4ff00;display:inline-block;min-width:78px}
+.zd-g{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:12px}.zd svg{width:100%;height:auto;display:block}.zd svg text{fill:var(--mute);font:12px system-ui,sans-serif}.zd label{display:block;font-weight:600;margin-top:10px}.zd input{width:100%;accent-color:#6fae00;height:28px}.zd h5{margin:0 0 6px;font-size:14px;color:var(--mute)}.zd .d-t{font-size:22px;color:var(--ink)}
+.zs-tab{overflow-x:auto}.zs-foto img{aspect-ratio:4/3;object-fit:cover}.zs-flow{overflow-x:auto;margin:16px 0}.zs-flow svg{min-width:760px;width:100%;height:auto;display:block}.zs-flow rect{fill:var(--ice);stroke:#1593d1;stroke-width:1.5}.zs-flow text{fill:var(--ink);font:14px system-ui,sans-serif;text-anchor:middle}.zs-flow .t{font-weight:700;font-size:16px}.zs-flow .m{fill:var(--mute);font-size:13px}.zs-flow path{stroke:var(--ink);stroke-width:2;fill:none}.zs-flow .h{fill:var(--ink);stroke:none}
+@media (max-width:860px){.zs-top,.zd-g{grid-template-columns:minmax(0,1fr)}.zs-sw{grid-template-columns:repeat(4,minmax(0,1fr))}.zs-k svg{width:48px;height:48px}.zs-k small{font-size:11px}.zs-box{padding:14px 10px}}
+</style>
+<section class="prj"><div class="wrap">
+<div class="prj-intro"><div>
+<img class="zs-logo" src="img/logo.png" alt="Zeta Stomp, from equation to distortion">
+<h2>Gli effetti nel Raspberry, i comandi sotto i piedi</h2>
+<p>Un Raspberry Pi con <b>guitarix</b> può fare da amplificatore e da catena di effetti. Il problema è comandarlo mentre si suona: con le mani sulla chitarra il mouse non serve a niente.</p>
+<p><b>Zeta Stomp</b> è la pedaliera che risolve il problema: 16 pulsanti, 10 manopole e un display. Il suono non passa da qui. La pedaliera manda solo <b>comandi MIDI</b>, via USB, Bluetooth o presa DIN, e può quindi pilotare anche altri programmi che accettano il MIDI, come rakarrack.</p>
+<div class="btns"><a class="btn primary" href="#prova">Provala qui</a><a class="btn ghost" href="download/zeta_stomp_firmware.zip" download>⬇ Firmware</a></div>
+</div>
+<a class="prj-hero" href="img/foto/frontale.jpg" target="_blank" rel="noopener"><img src="img/foto/frontale_m.jpg" alt="La pedaliera Zeta Stomp accesa, con 16 pulsanti e LED, le manopole e il display"></a></div>
+
+<h2>Cosa fa</h2>
+<div class="grid3 prj-cards">
+<div class="card"><h4>Otto effetti, otto preset</h4><p>La fila in basso accende e spegne gli effetti, quella in alto richiama i preset. Ogni preset <b>ricorda quali effetti erano accesi</b>.</p></div>
+<div class="card"><h4>Manopole che seguono l'effetto</h4><p>Accendi il chorus e le prime manopole diventano Rate, Depth e Mix. Accendi il delay e diventano Time, Feedback e Mix.</p></div>
+<div class="card"><h4>Niente salti di suono</h4><p>Dopo un cambio la manopola non fa niente finché non ripassa dal <b>valore salvato</b>. Poi si aggancia e comanda.</p></div>
+</div>
+
+<h2 id="prova">La pedaliera virtuale</h2>
+<div class="nl-box"><h4>▶ Prova tu: pulsanti, manopole e messaggi MIDI</h4>
+<p class="small">La logica è quella del firmware; i valori salvati di partenza sono un esempio. Premi i pulsanti e trascina le manopole in su o in giù. Il punto arancione è il valore salvato: quando la manopola ci arriva, l'anello diventa verde.</p>
+<div class="zs" data-zs="pedal">
+<div class="zs-box"><div class="zs-top"><div class="zs-lcd" aria-live="off"></div><div class="zs-knobs"></div></div><div class="zs-sw"></div></div>
+<div class="zs-menu"><button type="button" class="zs-dyn"></button><button type="button" class="zs-ult"></button><span class="zs-own" aria-live="polite"></span></div>
+<div class="zs-log" aria-label="Ultimi messaggi MIDI"></div>
+</div></div>
+<p>Le due voci sotto la pedaliera sono nel menu dell'encoder, e valgono per ogni preset:</p>
+<ul><li><b>Modo manopole</b>: dinamico (DIN), con le manopole che seguono l'ultimo effetto acceso, oppure fisso (FIS), con le funzioni scritte sul pannello.</li>
+<li><b>Priorità</b>: con ULT gli effetti si sommano e l'ultimo acceso prende le manopole; con SNG ne resta acceso uno solo.</li></ul>
+</div></section>
+
+<section class="prj"><div class="wrap">
+<h2>Come è fatta</h2>
+<div class="zs-flow"><svg viewBox="0 0 1000 250" role="img" aria-label="Schema a blocchi: la pedaliera manda MIDI al Raspberry Pi, che elabora l'audio della chitarra attraverso la Scarlett 2i2">
+<rect x="20" y="30" width="230" height="90" rx="10"/><text class="t" x="135" y="68">Zeta Stomp</text><text class="m" x="135" y="92">pulsanti e manopole</text>
+<rect x="390" y="30" width="230" height="90" rx="10"/><text class="t" x="505" y="68">Raspberry Pi 4</text><text class="m" x="505" y="92">guitarix</text>
+<rect x="750" y="30" width="230" height="90" rx="10"/><text class="t" x="865" y="68">Scarlett 2i2</text><text class="m" x="865" y="92">48 kHz, 256 × 2</text>
+<path d="M250 75H380"/><path class="h" d="M390 75l-13-6v12z"/><text x="318" y="62">MIDI</text><text class="m" x="318" y="98">USB o BLE</text>
+<path d="M632 75H738"/><path class="h" d="M750 75l-13-6v12zM620 75l13-6v12z"/><text x="685" y="62">audio USB</text>
+<rect x="690" y="180" width="140" height="50" rx="10"/><text x="760" y="210">Chitarra</text><rect x="850" y="180" width="140" height="50" rx="10"/><text x="920" y="210">Uscita</text>
+<path d="M800 180V132"/><path class="h" d="M800 120l-6 13h12z"/><path d="M920 120V168"/><path class="h" d="M920 180l-6-13h12z"/></svg></div>
+<div class="zs-tab"><table><tr><th>Parte</th><th>Cosa c'è</th></tr>
+<tr><td>Cervello</td><td>LilyGO <b>T-Display S3</b>: ESP32-S3 con display a colori da 320 × 170</td></tr>
+<tr><td>Pulsanti</td><td>16, letti da due PCF8574 (<code>0x20</code>, <code>0x21</code>); un ingresso in più, su GPIO21, per accordatore e mute</td></tr>
+<tr><td>Manopole</td><td>10 su convertitori ADS1115 a 16 bit (<code>0x48</code>, <code>0x49</code>, <code>0x4A</code>), più due ingressi per volume e wah a pedale</td></tr>
+<tr><td>LED</td><td>17 WS2812 in catena su GPIO1: verde acceso, rosso spento, blu per l'accordatore</td></tr>
+<tr><td>Memoria</td><td>FRAM MB85RC256V (<code>0x50</code>)</td></tr>
+<tr><td>Uscite MIDI</td><td>USB nativa, Bluetooth LE e DIN a 5 poli su GPIO43, tutte insieme</td></tr>
+<tr><td>Alimentazione</td><td>A batteria, con un convertitore a 5 V; la tensione si legge sul display con un quarto ADS1115 (<code>0x4B</code>)</td></tr>
+<tr><td>Menu</td><td>Encoder con pulsante su GPIO2, 3 e 16</td></tr></table></div>
+<p>I moduli stanno tutti sullo stesso bus <b>I²C</b>, su GPIO17 e 18: due fili più l'alimentazione, e la scheda legge pulsanti, manopole e memoria.</p>
+<h3>Perché una FRAM</h3>
+<p>Ogni ritocco a una manopola viene scritto subito. La flash dell'ESP32 si consuma con le scritture, la <b>FRAM</b> in pratica no. Ci stanno 10 manopole per 8 effetti e 8 preset, più lo stato dell'ultima sessione: all'accensione la pedaliera riparte da dove l'avevi lasciata.</p>
+
+<h2>Dal truciolare al pannello</h2>
+<div class="gallery zs-foto">
+<a href="img/foto/prototipo.jpg" target="_blank" rel="noopener"><img src="img/foto/prototipo_m.jpg" alt="Cinque pulsanti e i moduli collegati su un pannello di truciolare" loading="lazy"><span>Il primo banco di prova: cinque pulsanti, la T-Display e i moduli I²C.</span></a>
+<a href="img/foto/scheda.jpg" target="_blank" rel="noopener"><img src="img/foto/scheda_m.jpg" alt="Il retro della scheda LilyGO T-Display S3" loading="lazy"><span>Il retro della T-Display S3.</span></a>
+<a href="img/foto/moduli.jpg" target="_blank" rel="noopener"><img src="img/foto/moduli_m.jpg" alt="Un modulo ADC e un modulo PCF8574 affiancati" loading="lazy"><span>Convertitore per le manopole ed espansore per i pulsanti.</span></a>
+<a href="img/foto/interno.jpg" target="_blank" rel="noopener"><img src="img/foto/interno_m.jpg" alt="L'interno della pedaliera durante il cablaggio" loading="lazy"><span>L'interno durante il cablaggio.</span></a>
+<a href="img/foto/montaggio.jpg" target="_blank" rel="noopener"><img src="img/foto/montaggio_m.jpg" alt="Il pannello bianco con parte dei pulsanti ancora da montare" loading="lazy"><span>Il pannello a metà lavoro, con le scritte provvisorie sul nastro.</span></a>
+<a href="img/foto/profilo.jpg" target="_blank" rel="noopener"><img src="img/foto/profilo_m.jpg" alt="La pedaliera di profilo con i fianchi in lamiera piegata" loading="lazy"><span>I fianchi in lamiera piegata danno l'inclinazione.</span></a>
+<a href="img/foto/menu.jpg" target="_blank" rel="noopener"><img src="img/foto/menu_m.jpg" alt="Il menu sul display" loading="lazy"><span>Il menu, in una delle prime versioni del firmware.</span></a>
+<a href="img/foto/display.jpg" target="_blank" rel="noopener"><img src="img/foto/display_m.jpg" alt="Il display con il preset Lead e gli effetti attivi" loading="lazy"><span>Effetti attivi, Bluetooth, memoria libera e tensione.</span></a>
+<a href="img/foto/setup.jpg" target="_blank" rel="noopener"><img src="img/foto/setup_m.jpg" alt="La pedaliera con il Raspberry Pi e la scheda audio Scarlett" loading="lazy"><span>Tutto insieme: pedaliera, Raspberry Pi e Scarlett.</span></a>
+</div>
+</div></section>
+
+<section class="vezzo" id="distorsione"><div class="wrap">
+<span class="kicker">Approfondimento</span>
+<h2>Dall'equazione alla distorsione</h2>
+<p class="lead2">In un amplificatore vero la distorsione nasce quando il segnale non ci sta più. In un programma è una funzione applicata a ogni campione.</p>
+<div class="mgrid2"><div>
+<p>Una delle più semplici è la <b>tangente iperbolica</b>. Per segnali piccoli è quasi una retta, e il suono passa pulito. Per segnali grandi si appiattisce verso ±1: le creste si schiacciano, un po' come in una valvola che satura.</p>
+<p>Il <b>drive</b> <i>g</i> decide quanto si entra nella curva. Il <b>bias</b> <i>b</i> la sposta di lato, e le due semionde vengono schiacciate in modo diverso.</p>
+</div><div><div class="nl-eq">y[n] = tanh(g · x[n] + b) − tanh(b)</div>
+<p>Una nota pura ha una sola frequenza. Piegandola compaiono le <b>armoniche</b>, multipli interi della nota: sono loro il carattere del distorsore.</p></div></div>
+<div class="nl-box"><h4>▶ Prova tu: piega la sinusoide</h4>
+<div class="zd" data-zs="dist"><div class="zd-g"><div><h5>Ingresso (tratteggio) e uscita, normalizzata</h5><svg class="d-w" viewBox="0 0 520 220" role="img" aria-label="Forma d'onda prima e dopo la distorsione"></svg></div>
+<div><h5>Armoniche, in dB rispetto alla nota</h5><svg class="d-s" viewBox="0 0 520 205" role="img" aria-label="Livello delle prime dodici armoniche"></svg></div></div>
+<div class="zd-g"><label>Drive <span class="d-gv"></span><input class="d-g" type="range" min="0.1" max="20" step="0.1" value="4"></label><label>Bias <span class="d-bv"></span><input class="d-b" type="range" min="0" max="1.5" step="0.05" value="0"></label></div>
+<p>Distorsione armonica totale: <b class="d-t"></b></p></div></div>
+<p>Con il bias a zero la curva è simmetrica e restano solo le armoniche <b>dispari</b> (verdi). Appena si sposta il bias arrivano anche le <b>pari</b> (arancioni). È un modello didattico: guitarix usa modelli di circuiti più elaborati.</p>
+<p>C'è anche una trappola. A 48 kHz non può esistere niente sopra i <b>24 kHz</b>: le armoniche che ci finirebbero si ripiegano verso il basso, su frequenze che con la nota non c'entrano. È l'<b>aliasing</b>, e si riduce calcolando la distorsione a una frequenza di campionamento più alta.</p>
+<h3>Quanto si aspetta</h3>
+<p>Il Raspberry lavora a blocchi. Con 256 campioni, due periodi in uscita e 48 kHz:</p>
+<div class="nl-eq">un blocco: 256 / 48000 = 5,3 ms<br>ingresso + uscita: (1 + 2) · 256 / 48000 = 16 ms</div>
+<p>È il ritardo nominale dei buffer, a cui si aggiungono convertitori e USB: circa quello di stare a cinque metri e mezzo dall'amplificatore. Blocchi più piccoli lo accorciano, ma lasciano meno tempo al processore.</p>
+</div></section>
+
+<section class="prj"><div class="wrap">
+<h2>I messaggi MIDI</h2>
+<div class="zs-tab"><table><tr><th>Comando</th><th>Messaggio</th></tr>
+<tr><td>Effetti</td><td>CC 20–27, valore 0 o 127</td></tr>
+<tr><td>Preset</td><td>Bank Select (CC 0), poi Program Change 0–7</td></tr>
+<tr><td>Manopole, modo fisso</td><td>CC 1–10</td></tr>
+<tr><td>Pedali volume e wah</td><td>CC 11 e 12</td></tr>
+<tr><td>Manopole, modo dinamico</td><td>CC 40–119, dieci per ogni effetto</td></tr>
+<tr><td>Spegnimento del Raspberry</td><td>CC 13 con valore 127, dal menu e con conferma</td></tr></table></div>
+<p>In guitarix ogni CC si assegna al suo parametro con la funzione <b>MIDI Learn</b>. Per lo spegnimento serve uno script sul Raspberry che ascolti quel messaggio.</p>
+<h3>I nomi dei banchi senza scriverli a mano</h3>
+<p>Il display mostra i nomi veri di banchi e preset. Uno script Python li chiede a guitarix, avviato con la porta RPC 7000, e scrive le tabelle già pronte per <code>config.h</code>:</p>
+<pre>python3 generate_preset_tables.py &gt; tabelle_generate.txt</pre>
+<h2>Scarica</h2>
+<p>Lo ZIP contiene il progetto PlatformIO e lo script per il Raspberry. Pin, indirizzi e messaggi sono tutti in <code>config.h</code>; i nomi dei banchi sono i miei, da rigenerare con i tuoi. L'USB deve restare in modalità OTG, come nel <code>platformio.ini</code>, altrimenti il firmware non parte.</p>
+<div class="btns"><a class="btn primary" href="download/zeta_stomp_firmware.zip" download>⬇ Firmware e script (ZIP)</a><a class="btn ghost" href="https://github.com/metallarox/hamradio-pills/tree/main/progetti/zeta-stomp/firmware" target="_blank" rel="noopener">Il codice su GitHub</a></div>
+<p class="vnote">Creato da Elia Parussini, IV3HGA. Guitarix, rakarrack, Focusrite Scarlett e LilyGO sono marchi o progetti dei rispettivi autori.</p>
+</div></section>
+<script src="zeta-lab.js?v=1" defer></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script><script type="module" src="../../assets/viewer3d.js?v=3389465e"></script><script src="../../assets/needle-lab.js?v=d8bd5ae2" defer></script><script src="../../assets/eload-lab.js?v=3153212b" defer></script><script src="../../assets/box-lab.js?v=15a22d97" defer></script><div class="wrap"><div class="pager"><a class="pg prev" href="../../progetti/step-attenuator/index.html"><small>← precedente</small><b>Step Attenuator · 121 dB con una manopola</b></a><span></span></div><div style="height:30px"></div></div>
+<footer><div class="wrap"><div><b>Ham Radio Pills</b> · a cura di Elia, IV3HGA · 73!</div><div><a href="https://github.com/metallarox/hamradio-pills">github.com/metallarox/hamradio-pills</a></div></div></footer></body></html>
