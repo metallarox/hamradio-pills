@@ -49,7 +49,7 @@ async function start() {
     cur.foot.position.z = cur.dz * k; cur.foot.visible = load > .02;
   };
   const view = () => { under = !!(cur && cur.c.u); home(); };
-  const home = () => { const s = size * (stage.clientWidth < 520 ? 1.45 : .92); camera.position.set(-.35 * s, (under ? -.55 : -1.35) * s, (under ? -1.75 : 1.25) * s); ctl.target.set(0, 0, -12); ctl.update(); $('.fem-under').classList.toggle('on', under); };
+  const home = () => { const s = size * (stage.clientWidth < 520 ? 1.5 : .95) * (under ? 1.15 : 1); camera.position.set(-.35 * s, (under ? -.55 : -1.35) * s, (under ? -1.75 : 1.25) * s); ctl.target.set(0, 0, -12); ctl.update(); $('.fem-under').classList.toggle('on', under); };
   function press() {
     cancelAnimationFrame(anim); const t0 = performance.now();
     const step = t => { const k = Math.min(1, Math.max(0, (t - t0) / 2600)); load = k < .45 ? Math.sin(k / .45 * Math.PI / 2) : k < .6 ? 1 : k < .8 ? 1 - (k - .6) / .2 : (k - .8) / .2; if (k >= 1) load = 1; paint(); if (k < 1) anim = requestAnimationFrame(step); };
