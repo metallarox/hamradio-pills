@@ -37,6 +37,10 @@ schede comandi uguali, la seconda con il ponte A0 chiuso). Per ognuna, in
 incastri a dita su tutti gli spigoli. `ZetaStomp_studio_strutturale.zip`
 raccoglie le simulazioni (VTK, per ParaView). Sono bozze mai costruite.
 
+**Batteria:** usare solo una 18650 con circuito di protezione, con fusibile da 2 A e
+interruttore nel filo positivo, e controllare la polarità con il tester. Leggere il
+`LEGGIMI.txt` del contenitore prima di collegarla.
+
 ## Struttura del repository
 
 ```

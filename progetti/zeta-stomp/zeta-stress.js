@@ -31,7 +31,7 @@ async function start() {
   const cache = new Map();
   async function get(f) {
     if (cache.has(f)) return cache.get(f);
-    const r = await fetch(`3d/studio/${f}.bin?v=1`); if (!r.ok) throw Error(f);
+    const r = await fetch(`3d/studio/${f}.bin?v=2`); if (!r.ok) throw Error(f);
     const b = await r.arrayBuffer(), n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)));
     let o = 4 + n; const tri = h.idx === 4 ? new Uint32Array(b, o, h.nt * 3) : new Uint16Array(b, o, h.nt * 3);
     o += tri.byteLength; o += (4 - o % 4) % 4;
@@ -65,18 +65,18 @@ async function start() {
     geo.computeBoundingBox(); const bb = geo.boundingBox, cx = (bb.min.x + bb.max.x) / 2; size = bb.max.x - bb.min.x;
     const group = new THREE.Group(), mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; group.add(mesh); group.position.x = -cx;
     const sup = new THREE.Group(); group.add(sup);
-    for (const s of h.sup) { const [x0, y0, z0, x1, y1, z1] = s.b, post = s.r && s.n !== 'Parete' && s.n !== 'Fianco', edge = s.n === 'Bordo inferiore';
+    for (const s of h.sup) { const [x0, y0, z0, x1, y1, z1] = s.b, post = s.r && s.n !== 'Parete' && s.n !== 'Fianco', edge = s.n === 'Bordo inferiore', rub = /^(Striscia|Tassello)/.test(s.n);
       if (edge) continue;
       const g = post ? new THREE.BoxGeometry(x1 - x0, y1 - y0, 9) : new THREE.BoxGeometry(Math.max(2, x1 - x0), Math.max(2, y1 - y0), 2.5);
-      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: post ? 0x2f9e5a : 0x1d6fc2, roughness: .7 })); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, post ? z0 - 5 : z0 - 1.6); sup.add(m); }
+      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: rub ? 0x3a3f45 : post ? 0x2f9e5a : 0x1d6fc2, roughness: .7 })); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, post ? z0 - 5 : z0 - 1.6); sup.add(m); }
     sup.visible = $('.fem-sup').checked;
     const foot = new THREE.Group(), fm = new THREE.MeshStandardMaterial({ color: 0x0b2a4a, roughness: .5 });
     const cone = new THREE.Mesh(new THREE.ConeGeometry(7, 16, 24), fm), rod = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 26, 16), fm);
     cone.rotation.x = -Math.PI / 2; cone.position.z = 9; rod.rotation.x = Math.PI / 2; rod.position.z = 30; foot.add(cone, rod);
-    const inner = new THREE.Group(); inner.add(foot); inner.position.set(h.spot[0], h.spot[1], 0); group.add(inner);
+    const inner = new THREE.Group(); inner.add(foot); inner.position.set(h.spot[0], h.spot[1], h.spot[2] || 0); group.add(inner);
     const pk = new THREE.Mesh(new THREE.SphereGeometry(2.4, 20, 14), new THREE.MeshBasicMaterial({ color: 0xe0007a })); pk.position.set(...h.at); group.add(pk);
     world.rotation.x = h.tilt * Math.PI / 180; world.add(group);
-    let dz = 0, best = 1e9; for (let i = 0; i < d.ut.length; i++) { const q = (d.pos[3 * i] - h.spot[0]) ** 2 + (d.pos[3 * i + 1] - h.spot[1]) ** 2 + d.pos[3 * i + 2] ** 2; if (q < best) { best = q; dz = d.mv[3 * i + 2]; } }
+    let dz = 0, best = 1e9; for (let i = 0; i < d.ut.length; i++) { const q = (d.pos[3 * i] - h.spot[0]) ** 2 + (d.pos[3 * i + 1] - h.spot[1]) ** 2 + (d.pos[3 * i + 2] - (h.spot[2] || 0)) ** 2; if (q < best) { best = q; dz = d.mv[3 * i + 2]; } }
     cur = { c, d, geo, group, mesh, foot, dz, sup }; paint(); view();
     let mm = 0; for (let i = 0; i < d.mv.length; i += 3) mm = Math.max(mm, Math.hypot(d.mv[i], d.mv[i + 1], d.mv[i + 2]));
     const ok = h.factor >= 2;
