@@ -29,6 +29,14 @@ Tutti gli indirizzi I2C, i pin GPIO usati e il motivo di ogni scelta sono
 documentati nei commenti di `config.h` e nel foglio di calcolo allegato
 (`pedaliera_impostazioni.xlsx`).
 
+## Le tre misure (schede nuove, passo 53 mm)
+
+Piccola (scheda madre), media (madre + 1 scheda comandi), grande (madre + 2
+schede comandi uguali, la seconda con il ponte A0 chiuso). Per ognuna, in
+`download/`, c'è il contenitore stampato in 3D e quello in compensato con
+incastri a dita su tutti gli spigoli. `ZetaStomp_studio_strutturale.zip`
+raccoglie le simulazioni (VTK, per ParaView). Sono bozze mai costruite.
+
 ## Struttura del repository
 
 ```
