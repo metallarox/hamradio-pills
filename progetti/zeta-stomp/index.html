@@ -140,6 +140,7 @@
 <div class="nl-eq" style="text-align:left;overflow-x:auto;white-space:pre">~/avvia_guitarix.sh &gt; ~/avvia_log.txt 2&gt;&amp;1 &amp;
 python3 -u ~/midi_preset_bridge.py &gt; ~/bridge_log.txt 2&gt;&amp;1 &amp;
 ~/midi_shutdown_listener.sh &amp;</div>
+<p>Se la pedaliera si scollega e poi torna, via Bluetooth o via USB, gli script la ritrovano da soli in pochi secondi. Questa parte è provata solo con dispositivi simulati.</p>
 <p>I due file di log servono quando qualcosa non parte: senza, gli errori all'avvio non si vedono. Se la corrente può mancare all'improvviso, l'<b>Overlay File System</b> di <code>raspi-config</code> tiene la scheda SD in sola lettura.</p>
 <div class="btns"><a class="btn primary" href="download/zeta_stomp_raspberry.zip" download>⬇ Script per il Raspberry</a><a class="btn ghost" href="https://github.com/metallarox/hamradio-pills/blob/main/progetti/zeta-stomp/README.md" target="_blank" rel="noopener">Guida completa</a></div>
 <h2 id="contenitore">La nuova versione</h2>
@@ -196,6 +197,8 @@ python3 -u ~/midi_preset_bridge.py &gt; ~/bridge_log.txt 2&gt;&amp;1 &amp;
 <tr><td><a href="download/ZetaStomp_KiCad_50_rev0.1.zip" download>Schede 50 mm</a></td><td>KiCad 10, rev 0.1, con lista componenti</td></tr>
 <tr><td><a href="download/ZetaStomp_laser.zip" download>Contenitore in legno</a></td><td>SVG e DXF per LightBurn, con e senza kerf, e montaggio. Per le schede da 50 mm</td></tr></table></div>
 <div class="btns"><a class="btn ghost" href="https://github.com/metallarox/hamradio-pills/tree/main/progetti/zeta-stomp" target="_blank" rel="noopener">Tutto su GitHub</a></div>
+<h3>Licenza</h3>
+<p>La Zeta Stomp è open source. Software (firmware e script): <a href="LICENSE-software-MIT.txt">MIT</a>. Hardware e documentazione (schede, contenitori, guida): <a href="LICENSE-hardware-CERN-OHL-S-2.0.txt">CERN-OHL-S-2.0</a>.</p>
 <p class="vnote">Un progetto di IW3SMV. Guitarix, rakarrack, Focusrite Scarlett e LilyGO sono marchi o progetti dei rispettivi autori.</p>
 </div></section>
 <script src="zeta-lab.js?v=3" defer></script>

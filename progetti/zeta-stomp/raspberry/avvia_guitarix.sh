@@ -130,9 +130,18 @@ if [ "$APP" = "guitarix" ]; then
 
     # Il numero tra parentesi quadre nel nome della porta MIDI Bluetooth
     # (es. "Pedale [128]") e' un ID assegnato da ALSA che puo' cambiare da un
-    # riavvio all'altro: lo cerchiamo qui al momento, invece di scriverlo fisso.
-    PEDALE_PORT=$(jack_lsp 2>/dev/null | grep "a2j:Pedale.*capture" | head -n1)
-    [ -n "$PEDALE_PORT" ] && jack_connect "$PEDALE_PORT" gx_head_amp:midi_in_1 2>/dev/null
+    # collegamento all'altro. Per questo la porta si cerca di continuo: cosi'
+    # la pedaliera torna a funzionare anche se si accende dopo, o se cade il
+    # Bluetooth e poi ritorna.
+    while kill -0 "$APP_PID" 2>/dev/null; do
+      # "Pedale" e' il nome via Bluetooth, "Pedaliera Chitarra" quello via USB.
+      PEDALE_PORT=$(jack_lsp 2>/dev/null | grep "a2j:Pedale.*capture" | head -n1)
+      [ -z "$PEDALE_PORT" ] && PEDALE_PORT=$(jack_lsp 2>/dev/null | grep "a2j:Pedaliera.*capture" | head -n1)
+      if [ -n "$PEDALE_PORT" ] && ! jack_lsp -c "$PEDALE_PORT" 2>/dev/null | grep -q "gx_head_amp:midi_in_1"; then
+        jack_connect "$PEDALE_PORT" gx_head_amp:midi_in_1 2>/dev/null && echo "Pedaliera collegata: $PEDALE_PORT"
+      fi
+      sleep 2
+    done
   ) &
 fi
 

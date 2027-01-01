@@ -12,9 +12,13 @@
 # L'UNICA cosa da tenere aggiornata a mano e' il file pedal_banks.txt
 # (un nome di banco per riga, nello stesso ordine dei numeri banco della
 # pedaliera) -- stesso ordine/nomi di GUITARIX_BANK_NAMES nel firmware.
+#
+# Se la pedaliera si scollega (Bluetooth caduto, cavo staccato, spenta), lo
+# script la cerca di nuovo e riprende da solo. Lo stesso vale per Guitarix.
 # ============================================================
 import socket
 import json
+import select
 import subprocess
 import re
 import time
@@ -22,6 +26,8 @@ import os
 
 RPC_PORT = 7000
 BANK_NAMES_FILE = os.path.expanduser("~/pedal_banks.txt")
+PEDALE_NAMES = ("Pedale", "Pedaliera")   # nome via Bluetooth e nome via USB
+RETRY_S = 2   # ogni quanti secondi cercare la pedaliera, e controllare che ci sia ancora
 
 
 def load_bank_names():
@@ -66,16 +72,74 @@ def rpc_notify(sock, method, params):
 
 
 def get_pedale_port():
-    """Trova il nome della porta ALSA della pedaliera (creata da a2jmidid
-    quando la pedaliera e' connessa via Bluetooth/USB)."""
+    """Numero del client ALSA della pedaliera, oppure None se non c'e'."""
     try:
-        out = subprocess.check_output(["aconnect", "-i"]).decode()
-    except subprocess.CalledProcessError:
+        out = subprocess.check_output(["aconnect", "-i"], text=True, errors="replace")
+    except (subprocess.CalledProcessError, OSError):
         return None
-    for line in out.splitlines():
-        if "Pedale" in line:
-            return line.split()[1].rstrip(":")
+    for name in PEDALE_NAMES:
+        m = re.search(rf"^client (\d+): '.*{name}", out, re.M)
+        if m:
+            return m.group(1)
     return None
+
+
+def wait_pedale():
+    """Aspetta che la pedaliera sia collegata e restituisce il suo client."""
+    port = get_pedale_port()
+    if port is None:
+        print("Pedaliera non collegata, la cerco...")
+    while port is None:
+        time.sleep(RETRY_S)
+        port = get_pedale_port()
+    print(f"Pedaliera trovata: client {port}")
+    return port
+
+
+def midi_lines(port):
+    """Righe di aseqdump, finche' la pedaliera resta collegata.
+
+    Oltre alla pedaliera si ascolta la porta 0:1, su cui ALSA annuncia i
+    dispositivi che se ne vanno: serve perche' una pedaliera che torna subito
+    puo' riavere lo stesso numero, e un controllo periodico non lo vedrebbe."""
+    gone = re.compile(rf"(Client exit\s+client {port}\b|Port exit\s+{port}:)")
+    proc = subprocess.Popen(["aseqdump", "-p", f"0:1,{port}"], stdout=subprocess.PIPE)
+    fd = proc.stdout.fileno()
+    buf = b""
+    try:
+        while True:
+            if not select.select([fd], [], [], RETRY_S)[0]:
+                if get_pedale_port() != port:
+                    return
+                continue
+            chunk = os.read(fd, 4096)
+            if not chunk:            # aseqdump e' terminato
+                return
+            buf += chunk
+            *lines, buf = buf.split(b"\n")
+            for raw in lines:
+                line = raw.decode(errors="replace")
+                if gone.search(line):
+                    return
+                yield line
+    finally:
+        proc.kill()
+        proc.wait()
+
+
+def load_preset(sock, bank_name, program):
+    """Carica il preset numero "program" del banco "bank_name"."""
+    banks = rpc_call(sock, "banks", [])["result"]
+    bank_entry = next((b for b in banks if b.get("name") == bank_name), None)
+    if bank_entry is None:
+        print(f"Banco '{bank_name}' non trovato in Guitarix in questo momento.")
+        return
+    presets = bank_entry.get("presets", [])
+    if program >= len(presets):
+        print(f"Banco '{bank_name}': preset numero {program} non esiste (ne ha solo {len(presets)}).")
+        return
+    rpc_notify(sock, "setpreset", [bank_name, presets[program]])
+    print(f"Caricato: {bank_name} / {presets[program]}")
 
 
 def main():
@@ -85,58 +149,29 @@ def main():
     sock = connect_rpc()
     print("Connesso alla porta RPC di Guitarix.")
 
-    port = None
-    while port is None:
-        port = get_pedale_port()
-        if port is None:
-            print("Porta MIDI della pedaliera non trovata, riprovo tra 5s...")
-            time.sleep(5)
-    print(f"Porta MIDI della pedaliera trovata: {port}")
-
-    pending_bank_select = None  # ultimo valore di Bank Select (CC0) ricevuto
-
-    proc = subprocess.Popen(["aseqdump", "-p", port], stdout=subprocess.PIPE, text=True)
-    for line in proc.stdout:
-        m_cc = re.search(r"Control change.*controller (\d+), value (\d+)", line)
-        m_pc = re.search(r"Program change.*program (\d+)", line)
-
-        if m_cc:
-            cc_num, cc_val = int(m_cc.group(1)), int(m_cc.group(2))
-            if cc_num == 0:  # Bank Select
-                pending_bank_select = cc_val
-
-        if m_pc:
-            program = int(m_pc.group(1))
-            if pending_bank_select is None:
-                pending_bank_select = None
+    while True:
+        bank = None  # ultimo valore di Bank Select (CC0) ricevuto
+        for line in midi_lines(wait_pedale()):
+            m_cc = re.search(r"Control change.*controller (\d+), value (\d+)", line)
+            if m_cc and int(m_cc.group(1)) == 0:
+                bank = int(m_cc.group(2))
+            m_pc = re.search(r"Program change.*program (\d+)", line)
+            if not m_pc or bank is None:
                 continue
-            bank_index = pending_bank_select
-            pending_bank_select = None
-
-            if bank_index >= len(bank_names):
-                print(f"Banco numero {bank_index} non presente in {BANK_NAMES_FILE}, ignorato.")
+            index, bank = bank, None
+            if index >= len(bank_names):
+                print(f"Banco numero {index} non presente in {BANK_NAMES_FILE}, ignorato.")
                 continue
-            bank_name = bank_names[bank_index]
-
-            try:
-                banks = rpc_call(sock, "banks", [])["result"]
-            except (ConnectionError, OSError, KeyError):
-                print("Connessione RPC persa, mi ricollego...")
-                sock = connect_rpc()
-                continue
-
-            bank_entry = next((b for b in banks if b.get("name") == bank_name), None)
-            if bank_entry is None:
-                print(f"Banco '{bank_name}' non trovato in Guitarix in questo momento.")
-                continue
-            presets = bank_entry.get("presets", [])
-            if program >= len(presets):
-                print(f"Banco '{bank_name}': preset numero {program} non esiste (ne ha solo {len(presets)}).")
-                continue
-
-            preset_name = presets[program]
-            rpc_notify(sock, "setpreset", [bank_name, preset_name])
-            print(f"Caricato: {bank_name} / {preset_name}")
+            for _ in range(2):       # se Guitarix e' stato riavviato, ricollega e riprova
+                try:
+                    load_preset(sock, bank_names[index], int(m_pc.group(1)))
+                    break
+                except (OSError, KeyError, ValueError):
+                    print("Connessione RPC persa, mi ricollego...")
+                    sock.close()
+                    sock = connect_rpc()
+        print("Pedaliera scollegata.")
+        time.sleep(1)
 
 
 if __name__ == "__main__":

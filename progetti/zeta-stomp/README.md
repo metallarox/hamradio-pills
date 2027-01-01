@@ -158,6 +158,9 @@ connetti/disconnetti), aggiorna BlueZ all'ultima versione:
 sudo apt update && sudo apt install --only-upgrade bluez
 ```
 
+Se la pedaliera si scollega e poi torna, via Bluetooth o via USB, gli
+script la ritrovano da soli in pochi secondi.
+
 ### Spegnimento pulito senza monitor né tastiera
 
 `dtoverlay=gpio-shutdown` (la soluzione "ufficiale" di Raspberry Pi OS) è
@@ -210,3 +213,13 @@ Scheda avviata via ALSA/JACK diretto (non PulseAudio/PipeWire), 48kHz,
 buffer 256 campioni × 2 periodi (alzato da 128 per eliminare xrun/crepitii
 sotto carico sulla Raspberry Pi — se la tua Pi è più potente o il tuo
 progetto più leggero, puoi provare ad abbassarlo per meno latenza).
+
+## Licenza
+
+Progetto open source:
+
+- **Software** (firmware e script): MIT, vedi `LICENSE-software-MIT.txt`.
+- **Hardware e documentazione** (schede, contenitori, guida): CERN-OHL-S-2.0,
+  vedi `LICENSE-hardware-CERN-OHL-S-2.0.txt`.
+
+Librerie e programmi usati dal progetto restano con le loro licenze.
