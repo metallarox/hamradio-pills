@@ -14,7 +14,7 @@
 .zs-own{font-weight:600}.zs-lcd{height:226px;box-sizing:border-box;overflow:hidden}.zs-mn{display:flex;flex-direction:column;position:relative;white-space:nowrap;font-size:11px;line-height:1.36}.zs-mn b{color:#ffe34a;font-size:14px!important;margin:0!important}.zs-mn em{position:absolute;right:0;top:0;color:#ffe34a;font-style:normal}.zs-mn .g{color:#4dff6a}.zs-mn .c{color:#4ff}.zs-mn.t2{font-size:14px;line-height:1.75}.zs-mn.t2 b{font-size:19px!important;line-height:1.5}
 .zs-enc{display:grid;grid-template-columns:44px 68px 44px 1fr;gap:6px;align-items:center;margin-top:12px}.zs-enc svg{width:68px;height:68px;border-radius:50%;cursor:pointer;touch-action:none}.zs-enc .rot{transform-origin:32px 32px}.zs-enc button{height:44px;border:1px solid #b7c0cb;border-radius:9px;background:#fff;color:#1b2430;font:600 14px inherit;font-family:inherit;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;padding:0}.zs-enc svg:focus-visible,.zs-enc button:focus-visible{outline:3px solid #1593d1}.zs-enc small{grid-column:1/-1;font-size:12px;color:#4a5564}.zs-log{margin-top:12px;background:#0a1a2e;color:#c9d6e6;border-radius:10px;padding:12px 14px;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;height:190px;overflow:hidden}.zs-log b{color:#b4ff00;display:inline-block;min-width:78px}
 .zd-g{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:12px}.zd svg{width:100%;height:auto;display:block}.zd svg text{fill:var(--mute);font:12px system-ui,sans-serif}.zd label{display:block;font-weight:600;margin-top:10px}.zd input{width:100%;accent-color:#6fae00;height:28px}.zd h5{margin:0 0 6px;font-size:14px;color:var(--mute)}.zd .d-t{font-size:22px;color:var(--ink)}
-.zs-aut{background:var(--ice);border-left:5px solid #7fbf00;border-radius:0 12px 12px 0;padding:14px 18px;font-size:16px!important}.zs-tab{overflow-x:auto}.zs-foto img{aspect-ratio:4/3;object-fit:cover}.zs-flow{overflow-x:auto;margin:16px 0}.zs-flow svg{min-width:760px;width:100%;height:auto;display:block}.zs-flow rect{fill:var(--ice);stroke:#1593d1;stroke-width:1.5}.zs-flow text{fill:var(--ink);font:14px system-ui,sans-serif;text-anchor:middle}.zs-flow .t{font-weight:700;font-size:16px}.zs-flow .m{fill:var(--mute);font-size:13px}.zs-flow path{stroke:var(--ink);stroke-width:2;fill:none}.zs-flow .h{fill:var(--ink);stroke:none}
+.zs-aut{background:var(--ice);border-left:5px solid #7fbf00;border-radius:0 12px 12px 0;padding:14px 18px;font-size:16px!important}.zs-tab{overflow-x:auto}@media (max-width:600px){.zs-tab td:first-child{width:42%}.zs-tab td code{overflow-wrap:anywhere;white-space:normal}}.zs-foto img{aspect-ratio:4/3;object-fit:cover}.zs-flow{overflow-x:auto;margin:16px 0}.zs-flow svg{min-width:760px;width:100%;height:auto;display:block}.zs-flow rect{fill:var(--ice);stroke:#1593d1;stroke-width:1.5}.zs-flow text{fill:var(--ink);font:14px system-ui,sans-serif;text-anchor:middle}.zs-flow .t{font-weight:700;font-size:16px}.zs-flow .m{fill:var(--mute);font-size:13px}.zs-flow path{stroke:var(--ink);stroke-width:2;fill:none}.zs-flow .h{fill:var(--ink);stroke:none}
 @media (max-width:860px){.zs-top,.zd-g{grid-template-columns:minmax(0,1fr)}.zs-sw{grid-template-columns:repeat(4,minmax(0,1fr))}.zs-k svg{width:48px;height:48px}.zs-k small{font-size:11px}.zs-box{padding:14px 10px}}
 </style>
 <section class="prj"><div class="wrap">
@@ -115,10 +115,27 @@
 <tr><td>Pedali volume e wah</td><td>CC 11 e 12</td></tr>
 <tr><td>Manopole, modo dinamico</td><td>CC 40–119, dieci per ogni effetto</td></tr>
 <tr><td>Spegnimento del Raspberry</td><td>CC 13 con valore 127, dal menu e con conferma</td></tr></table></div>
-<p>In guitarix ogni CC si assegna al suo parametro con la funzione <b>MIDI Learn</b>. Per lo spegnimento serve uno script sul Raspberry che ascolti quel messaggio.</p>
+<p>In guitarix ogni CC si assegna al suo parametro con la funzione <b>MIDI Learn</b>. Lo spegnimento lo esegue uno <a href="#raspberry">script sul Raspberry</a> che ascolta quel messaggio.</p>
 <h3>I nomi dei banchi senza scriverli a mano</h3>
 <p>Il display mostra i nomi veri di banchi e preset. Uno script Python li chiede a guitarix, avviato con la porta RPC 7000, e scrive le tabelle già pronte per <code>config.h</code>:</p>
 <pre>python3 generate_preset_tables.py &gt; tabelle_generate.txt</pre>
+<h2 id="raspberry">Il Raspberry parte da solo</h2>
+<p>Sul palco non ci sono monitor né tastiera: si dà corrente e si suona. Il Raspberry entra da solo nel desktop e avvia tre script.</p>
+<div class="zs-tab"><table><tr><th>File</th><th>Cosa fa</th></tr>
+<tr><td><code>avvia_guitarix.sh</code></td><td>Avvia JACK, il ponte MIDI e guitarix (o rakarrack), poi ricollega scheda audio e pedaliera</td></tr>
+<tr><td><code>midi_preset_bridge.py</code></td><td>Carica banchi e preset <b>per nome</b>: se in guitarix cambi l'ordine dei banchi, la pedaliera trova ancora quello giusto</td></tr>
+<tr><td><code>midi_shutdown_listener.sh</code></td><td>Aspetta il comando «Spegni Raspberry» del menu e spegne in modo pulito</td></tr>
+<tr><td><code>shutdown-pedaliera</code></td><td>Il permesso per spegnere senza password</td></tr></table></div>
+<h3>Come si installa</h3>
+<ol><li>Su Raspberry Pi OS Bookworm attiva l'accesso automatico al desktop: <code>raspi-config</code>, System Options, Boot / Auto Login.</li>
+<li>Copia gli script e <code>pedal_banks.txt</code> nella tua cartella. In <code>avvia_guitarix.sh</code> scrivi il nome della scheda audio, che trovi con <code>cat /proc/asound/cards</code>.</li>
+<li>In <code>shutdown-pedaliera</code> sostituisci <code>UTENTE</code> con il tuo nome utente, controllalo con <code>visudo -cf shutdown-pedaliera</code> e installalo con <code>sudo install -m 440 shutdown-pedaliera /etc/sudoers.d/</code>.</li>
+<li>Aggiungi queste righe a <code>~/.config/labwc/autostart</code>:</li></ol>
+<div class="nl-eq" style="text-align:left;overflow-x:auto;white-space:pre">~/avvia_guitarix.sh &gt; ~/avvia_log.txt 2&gt;&amp;1 &amp;
+python3 -u ~/midi_preset_bridge.py &gt; ~/bridge_log.txt 2&gt;&amp;1 &amp;
+~/midi_shutdown_listener.sh &amp;</div>
+<p>I due file di log servono quando qualcosa non parte: senza, gli errori all'avvio non si vedono. Se la corrente può mancare all'improvviso, l'<b>Overlay File System</b> di <code>raspi-config</code> tiene la scheda SD in sola lettura.</p>
+<div class="btns"><a class="btn primary" href="download/zeta_stomp_raspberry.zip" download>⬇ Script per il Raspberry</a><a class="btn ghost" href="https://github.com/metallarox/hamradio-pills/blob/main/progetti/zeta-stomp/README.md" target="_blank" rel="noopener">Guida completa</a></div>
 <h2 id="contenitore">La nuova versione</h2>
 <p>Il prototipo è cablato a mano. La nuova versione divide la pedaliera in <b>due schede affiancate</b> da 8 pulsanti: la prima con logica, display, manopole, encoder e LED, la seconda solo con comandi e LED. Le collega un cavetto con I²C e alimentazione. La batteria è una 18650, caricata dalla T-Display.</p>
 <p class="zs-aut"><b>È ancora una bozza.</b> Schede e contenitori non sono mai stati costruiti: prima di ordinare o stampare, controlla le misure con i componenti che hai in mano. Il firmware attuale vale per il prototipo e va adattato alle schede nuove.</p>
@@ -163,8 +180,10 @@
 <a href="img/schema_comandi53.png" target="_blank" rel="noopener"><img src="img/schema_comandi53.png" alt="Schema elettrico della scheda comandi" loading="lazy"><span>Schema della scheda comandi.</span></a></div>
 <h2 id="scarica">Tutti i file</h2>
 <div class="zs-tab"><table><tr><th>File</th><th>Cosa contiene</th></tr>
-<tr><td><a href="download/zeta_stomp_firmware.zip" download>Firmware</a></td><td>Progetto PlatformIO del prototipo e script per il Raspberry. Pin, indirizzi e messaggi sono in <code>config.h</code>; i nomi dei banchi vanno rigenerati con i tuoi. L'USB deve restare in modalità OTG, come nel <code>platformio.ini</code></td></tr>
-<tr><td><a href="download/zeta_stomp_firmware_da_provare.zip" download>Firmware corretto, da provare</a></td><td>Lettura più veloce, ripristino della sessione completo, un CC doppio in meno. Compila, ma non è ancora stato provato sulla pedaliera</td></tr>
+<tr><td><a href="download/zeta_stomp_firmware.zip" download>Firmware</a></td><td>Progetto PlatformIO del prototipo, con gli script per il Raspberry, la guida e le impostazioni. Pin, indirizzi e messaggi sono in <code>config.h</code>; i nomi dei banchi vanno rigenerati con i tuoi. L'USB deve restare in modalità OTG, come nel <code>platformio.ini</code></td></tr>
+<tr><td><a href="download/zeta_stomp_raspberry.zip" download>Script per il Raspberry</a></td><td>Avvio automatico, banchi per nome, spegnimento dal menu, tabelle dei nomi</td></tr>
+<tr><td><a href="pedaliera_impostazioni.xlsx" download>Tabella delle impostazioni</a></td><td>Pin, indirizzi, soglie e comandi MIDI, con il punto in cui si cambiano</td></tr>
+<tr><td><a href="download/zeta_stomp_firmware_da_provare.zip" download>Firmware corretto, da provare</a></td><td>Lettura più veloce, ripristino della sessione completo, un CC doppio in meno (il Tuner passa dal 100 al 14). Compila, ma non è ancora stato provato sulla pedaliera</td></tr>
 <tr><td><a href="download/ZetaStomp_contenitore_53_pannello.zip" download>Contenitore 53 mm</a></td><td>Comandi a pannello: 3MF a due colori, STL, STEP e montaggio</td></tr>
 <tr><td><a href="download/ZetaStomp_KiCad_53_rev0.2P.zip" download>Schede 53 mm</a></td><td>KiCad 10, rev 0.2P, con lista componenti</td></tr>
 <tr><td><a href="download/ZetaStomp_contenitore_50.zip" download>Contenitore 50 mm</a></td><td>Manopole ed encoder saldati sul PCB: 3MF, STL, STEP e montaggio</td></tr>

@@ -1,0 +1,15 @@
+CUSTOM
+Boogie
+Metallica
+Scratchpad-1
+Default
+scratchpad1
+musiclab-DavidGilmour
+musiclab-Santana
+random_sounds
+musiclab-MarkKnopfler
+ACDC
+warrior
+metalpack-v1
+Scratchpad
+Musiclab
