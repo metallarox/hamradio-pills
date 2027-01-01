@@ -15,7 +15,6 @@ async function init(box) {
   const { MeshoptDecoder } = await import(CDN + 'examples/jsm/libs/meshopt_decoder.module.js');
   const { OrbitControls } = await import(CDN + 'examples/jsm/controls/OrbitControls.js');
   const parts = JSON.parse(box.dataset.parts);       // [{id, file, color, label, explode}]
-  const base = box.dataset.base;
   const stage = box.querySelector('.v3d-stage');
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
@@ -39,7 +38,7 @@ async function init(box) {
   const cutPlane = new THREE.Plane(new THREE.Vector3(...num(box.dataset.cut, [0, 1, 0])), 0);
   const stl = new STLLoader(), gltf = new GLTFLoader(); gltf.setMeshoptDecoder(MeshoptDecoder);
   const meshes = {}, mats = {};
-  await Promise.all(parts.map(async p => {
+  const load = base => Promise.all(parts.map(async p => {
     let obj;
     if (/\.glb$/i.test(p.file)) { obj = (await gltf.loadAsync(base + p.file)).scene; }
     else { const geo = await stl.loadAsync(base + p.file); geo.computeVertexNormals(); obj = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: p.color })); }
@@ -49,8 +48,11 @@ async function init(box) {
       if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
       if (p.color) o.material = new THREE.MeshStandardMaterial({ color: p.color, roughness: p.rough ?? .55, metalness: p.metal ?? .05 });
       o.material.side = THREE.DoubleSide; o.material.clippingPlanes = []; list.push(o.material); } });
-    obj.userData = p; scene.add(obj); meshes[p.id] = obj; mats[p.id] = list;
+    if (p.edges) { const g = obj.geometry, l = new THREE.LineSegments(new THREE.EdgesGeometry(g, 30), new THREE.LineBasicMaterial({ color: p.edges, transparent: true, opacity: .55 })); list.push(l.material); l.material.clippingPlanes = []; obj.add(l); }   // spigoli in evidenza
+    obj.userData = p; return [p.id, obj, list];
   }));
+  const show = all => { for (const [id, obj, list] of all) { scene.add(obj); meshes[id] = obj; mats[id] = list; } };
+  show(await load(box.dataset.base));
   // stato
   let t = 0, cut = false, playing = null;
   const slider = box.querySelector('.v3d-explode');
@@ -77,7 +79,22 @@ async function init(box) {
   const rot = box.querySelector('.v3d-rotate');
   rot?.addEventListener('click', () => { controls.autoRotate = !controls.autoRotate; rot.classList.toggle('on', controls.autoRotate); });
   for (const cb of box.querySelectorAll('.v3d-legend input')) cb.addEventListener('change', () => { for (const id of cb.value.split(',')) meshes[id].visible = cb.checked; });
-  for (const cb of box.querySelectorAll('.v3d-legend input')) for (const id of cb.value.split(',')) meshes[id].visible = cb.checked;
+  const legend = () => { for (const cb of box.querySelectorAll('.v3d-legend input')) for (const id of cb.value.split(',')) meshes[id].visible = cb.checked; };
+  legend();
+  // cambio modello: pulsanti .v3d-size con data-base, data-cam (facoltativo data-target)
+  let turn = 0;
+  for (const b of box.querySelectorAll('.v3d-size button')) b.addEventListener('click', async () => {
+    const n = ++turn, tag = box.querySelector('.v3d-size');
+    for (const o of tag.children) { o.classList.toggle('on', o === b); o.setAttribute('aria-pressed', o === b); }
+    tag.classList.add('busy');
+    try {
+      const all = await load(b.dataset.base); if (n !== turn) return;
+      for (const m of Object.values(meshes)) { scene.remove(m); m.traverse(o => { if (o.geometry) { o.geometry.dispose(); o.material.dispose(); } }); }
+      show(all); setCut(cut); legend(); apply();
+      home.set(...num(b.dataset.cam, home.toArray())); camera.position.copy(home); controls.target.copy(tgt); controls.update();
+    } catch (e) { console.warn(e); }
+    if (n === turn) tag.classList.remove('busy');
+  });
   const resize = () => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
   new ResizeObserver(resize).observe(stage); resize();
   box.classList.add('v3d-ready');
